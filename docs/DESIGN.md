@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the overall direction is approved. Its first detailed version, round 2, is in review. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are in review. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -28,7 +28,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | Round | Result | Design link | Status |
 | --- | --- | --- | --- |
 | 1 | Three directions | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), closed after screen 1 | Hybrid of A and B chosen |
-| 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), five screens | In review |
+| 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | D1 to D5 approved, E1 to E8 in review |
 | 3 | Design system | | Open |
 | 4 | v0.1 screens and later studies | | Open |
 
@@ -36,21 +36,32 @@ Source of truth for approved visual decisions, tokens, components and interactio
 
 | ID | Question | Recommendation | Decide in | Status |
 | --- | --- | --- | --- | --- |
-| D1 | Visual direction | A hybrid: time and intention sit directly on the scene as in Clear Air, while buttons, dock and tools use framed windows from Same World. No pixel art | MD.3 | Approved |
-| D2 | Light and dark themes, one tone, or scene-driven tone | Windows keep one dark tone in every scene. Text placed on a scene is light or dark, as declared by that scene | MD.3 | Proposed |
+| D1 | Visual direction | A hybrid with a night city mood. The timer, the dock and every tool are softly framed, slightly transparent windows with rounded corners over the scene. No pixel art, peach or pastel tones | MD.3 | Approved |
+| D2 | Light and dark themes, one tone, or scene-driven tone | Windows keep one dark tone in every scene. No text sits directly on a scene | MD.3 | Approved |
 | D3 | Visibility of the thebeet.dev brand | No explicit reference, because friends use Flow too | MD.3 | Approved |
-| D4 | Accent color | One warm peach accent, used for the main action, selection and progress | MD.4 | Proposed |
-| D5 | Typefaces | Onest for everything. It covers Latin and Cyrillic | MD.4 | Proposed |
-| D6 | Widget placement | Designed zones in v0.1. Movable panels stay in the backlog | MD.5 | Proposed |
-| D7 | Backdrop blur | Avoid by default. Use mostly opaque tinted surfaces | MD.4 | Proposed |
+| D4 | Accent color | One street light blue, used for the main action, selection and progress. Peach was rejected | MD.4 | Approved |
+| D5 | Typefaces | Onest for everything. It covers Latin and Cyrillic | MD.4 | Approved |
+| D6 | Window placement | Fixed default positions in v0.1, with collapse and hide. Moving windows comes in a later release | MD.5 | Approved |
+| D7 | Backdrop blur | No blur. Windows are 84% opaque, which keeps text readable over any scene | MD.4 | Approved |
 | D8 | Who produces scene art | The owner generates it and refines it in Photoshop | MD.3 | Approved |
 | D9 | Scene style and master size | Realistic, on a theme the owner picks. For size, see [scene art](#scene-art) | MD.4 | Style approved, size proposed |
 | D10 | Icon style | Word labels in the dock. Lucide where an icon is needed | MD.4 | Proposed |
 | D11 | Scene construction | Layered scenes with optional details, see [layered scenes](#layered-scenes). Work on them starts after the interface design is approved | MD.9 | Proposed |
+| D12 | Break color | Teal for break actions, label and progress, always with the cup icon and the word break | MD.4 | Proposed |
 
 ## Design tokens
 
-Values are intentionally absent until MD.4. The colors, radius and fonts now in app/globals.css and app/layout.tsx are scaffold defaults and carry no design approval.
+The values below come from round 2. MD.4 completes the set and maps it to variables. The colors, radius and fonts now in app/globals.css and app/layout.tsx are scaffold defaults and carry no design approval.
+
+| Use | Value | Status |
+| --- | --- | --- |
+| Window | `rgba(12, 18, 31, 0.84)`, no blur | Approved |
+| Window border | 1 px `rgba(164, 190, 235, 0.24)` | Approved |
+| Window corners and shadow | 16 px, `0 16px 40px rgba(2, 5, 12, 0.42)` | Approved |
+| Raised area | `rgba(150, 180, 235, 0.12)`, 12 px corners | Approved |
+| Text and muted text | `#eef3fb`, `#b3c0d6` | Approved |
+| Accent, text on it, accent as text | `#4f8fff`, `#050d1c`, `#8db8ff` | Approved |
+| Break, text on it, break as text | `#2fb89c`, `#050d1c`, `#6fd8c2` | Proposed |
 
 Reuse the existing shadcn/ui variable names so that components keep working. Add a token only when no existing role fits.
 
@@ -60,7 +71,6 @@ Reuse the existing shadcn/ui variable names so that components keep working. Add
 | Text | foreground, muted-foreground, card-foreground | Contrast is measured on the final composited surface |
 | Actions | primary, secondary, accent, destructive | Each with a readable foreground pair |
 | Lines and focus | border, input, ring | The ring must be visible over every scene |
-| Scene overlay | text placed directly on a scene, and its scrim if one is needed | New. Needed only if the direction places text without a panel |
 | Session states | focus, break, paused, completed | New. Always paired with a label or icon |
 | Type | families, scale, timer sizes | Timer size responds to viewport width and height |
 | Space and shape | spacing steps, radii, border widths | Prefer Tailwind's 4 px spacing scale |
@@ -74,13 +84,13 @@ Scenes are realistic images that the owner generates and refines in Photoshop. U
 **Proposed requirements for a scene:**
 
 - Master size of at least 3440×1440, ideally 3840×2160, so that 16:9 and ultrawide screens can crop from one file. Check the 390×844 crop separately.
-- The upper left area is quiet, because time and intention sit there. Text on it needs a contrast of 4.5:1, and the large timer 3:1, at the worst point.
-- Each scene declares whether text on it is light or dark. If a scene is too busy or mid-toned for either, darken or lighten the image itself.
+- The upper left area is quiet, because the timer window opens there by default. Text always sits on a window, so a scene does not need to be darkened for it.
 - Provide one flattened still for reduced motion and as the first image to load.
 - Record source, author, rights, generation tool, dimensions and fallback color, as required by [Security](SECURITY.md).
 
 | Placeholder | Author and source | License |
 | --- | --- | --- |
+| Winter Bus Stop | Original 3D render made in Blender for this project. The original project inspired only the subject | Own work |
 | Evening lake | David Menke, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_snow_covered_mountains_dusk_scenics.jpg) | Public domain |
 | Snowy valley | Emily Morter, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Snow_covered_forest_in_Austria_(Unsplash).jpg) | CC0 |
 
@@ -133,9 +143,9 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 
 | Pattern | To define |
 | --- | --- |
-| Mode changes | What leaves, what stays and how a person returns from Focus and Zen |
+| Mode changes | Zen controls are proposed in E7. Still open: what leaves, what stays and how a person returns from Focus and Zen |
 | Opening panels | Placement, stacking limit, focus movement and closing order for Escape |
-| Session completion | How it gets attention without an alarm |
+| Session completion | Proposed in E3 and E5: the message replaces the digits and stays until the person acts |
 | Changing scenes | Transition, loading and failure |
 | Hiding controls in Zen | Delay, wake-up and behavior while an element has focus |
 | Unsaved or failed data | Where the notice appears and how it is resolved |
@@ -159,5 +169,10 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 | --- | --- | --- | --- |
 | 2026-12-24 | Hybrid of Clear Air and Same World (D1) | Clear Air suits the atmosphere, Same World gives tools clear edges | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | No thebeet.dev references (D3) | Friends will use Flow too | |
-| 2026-12-24 | Realistic scenes instead of pixel art (D9) | Owner preference. Supersedes the pixel art direction in the Vision, whose text still needs an approved update | |
+| 2026-12-24 | Realistic scenes instead of pixel art (D9) | Owner preference. Supersedes the pixel art direction. Vision is updated | |
 | 2026-12-24 | The owner produces the final scene art (D8) | Generated, then refined by hand in Photoshop | |
+| 2026-12-24 | Soft translucent windows and a dark night city mood, without peach or pastel tones (D1) | Owner feedback on round 2 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | The timer is a window too. Windows can be moved, collapsed and hidden (D1, D6) | A person arranges the room as needed, even if a window covers the scene. Supersedes time and intention placed directly on the scene | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Window style, blue accent, Onest and no blur (D1, D2, D4, D5, D7) | The owner approved the second pass of round 2 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Moving windows waits for a later release (D6) | Not needed at first | |
+| 2026-12-24 | A new render stands in for Winter Bus Stop | The owner will choose the final scene later | |

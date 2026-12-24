@@ -165,8 +165,8 @@ Users should be able to save and restore custom sound mixes.
 A collection of immersive environments with subtle animations
 and a consistent artistic identity.
 
-The initial visual direction explores original pixel art
-environments with atmospheric lighting and natural movement.
+The visual direction uses realistic environments with
+atmospheric lighting and natural movement.
 
 Potential environments include:
 
@@ -302,12 +302,11 @@ Interface elements remain hidden until requested.
 
 ## Visual identity
 
-Flow should have a recognizable visual identity within
-The Beet personal brand ecosystem.
+Flow should have a recognizable visual identity of its own.
 
 The initial design direction combines:
 
-- Original atmospheric pixel art
+- Realistic atmospheric scenes with a dark night city mood
 - Modern typography
 - Minimalist interface elements
 - Floating widgets
