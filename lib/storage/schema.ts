@@ -1,22 +1,36 @@
+import type { Weather } from "@/lib/scenes/weather";
 import type { Durations } from "@/lib/timer/durations";
 import type { FocusRecord, Interval, TimerState } from "@/lib/timer/timer";
 
+import { DEFAULT_SCENE_ID } from "@/lib/scenes/catalog";
+import { DEFAULT_WEATHER, isWeather } from "@/lib/scenes/weather";
 import { DEFAULT_DURATIONS, isDuration } from "@/lib/timer/durations";
 
+/** Version of the timer and of completed sessions. */
 export const SCHEMA_VERSION = 1;
 
+/** Version 2 added the scene and the weather. */
+export const SETTINGS_VERSION = 2;
+
 export const MAX_INTENTION_LENGTH = 200;
+
+const MAX_SCENE_ID_LENGTH = 64;
 
 export type Settings = {
   durations: Durations;
   intention: string;
   notify: boolean;
+  /** May name a scene that has left the catalog. See findScene. */
+  scene: string;
+  weather: Weather;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   durations: DEFAULT_DURATIONS,
   intention: "",
   notify: false,
+  scene: DEFAULT_SCENE_ID,
+  weather: DEFAULT_WEATHER,
 };
 
 export type StoredSettings = Settings & { schemaVersion: number };
@@ -34,8 +48,7 @@ export type StoredCompletion = FocusRecord & { schemaVersion: number };
 export class UnreadableDataError extends Error {}
 
 export function parseSettings(value: unknown): Settings {
-  const record = asCurrentRecord(value);
-  const { durations, intention, notify } = record;
+  const { durations, intention, notify, scene, weather } = migrateSettings(value);
 
   if (
     !isRecord(durations)
@@ -45,6 +58,9 @@ export function parseSettings(value: unknown): Settings {
     || typeof intention !== "string"
     || intention.length > MAX_INTENTION_LENGTH
     || typeof notify !== "boolean"
+    || typeof scene !== "string"
+    || scene.length > MAX_SCENE_ID_LENGTH
+    || !isWeather(weather)
   ) {
     throw new UnreadableDataError("Invalid settings");
   }
@@ -57,11 +73,22 @@ export function parseSettings(value: unknown): Settings {
     },
     intention,
     notify,
+    scene,
+    weather: { kind: weather.kind, intensity: weather.intensity },
   };
 }
 
+/** Brings older settings to the current version. The next save writes the result. */
+function migrateSettings(value: unknown): Record<string, unknown> {
+  if (isRecord(value) && value.schemaVersion === 1) {
+    return { ...value, scene: DEFAULT_SETTINGS.scene, weather: DEFAULT_SETTINGS.weather };
+  }
+
+  return asRecord(value, SETTINGS_VERSION);
+}
+
 export function parseTimer(value: unknown): StoredTimer {
-  const { revision, state } = asCurrentRecord(value);
+  const { revision, state } = asRecord(value, SCHEMA_VERSION);
 
   if (!isCount(revision) || !isTimerState(state)) {
     throw new UnreadableDataError("Invalid timer");
@@ -107,8 +134,8 @@ function isInterval(value: unknown): value is Interval {
     && isCount(value.startedAt);
 }
 
-function asCurrentRecord(value: unknown): Record<string, unknown> {
-  if (!isRecord(value) || value.schemaVersion !== SCHEMA_VERSION) {
+function asRecord(value: unknown, version: number): Record<string, unknown> {
+  if (!isRecord(value) || value.schemaVersion !== version) {
     throw new UnreadableDataError("Unknown schema version");
   }
 

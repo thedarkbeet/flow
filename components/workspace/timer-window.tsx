@@ -21,7 +21,9 @@ const SETTINGS_ID = "timer-settings";
 
 type TimerWindowProps = {
   controls: TimerControls;
+  ref: Ref<HTMLElement>;
   shown: boolean;
+  zen: boolean;
   collapsed: boolean;
   focusMode: boolean;
   settingsOpen: boolean;
@@ -44,7 +46,9 @@ type TimerWindowProps = {
 
 export function TimerWindow({
   controls,
+  ref,
   shown,
+  zen,
   collapsed,
   focusMode,
   settingsOpen,
@@ -83,12 +87,15 @@ export function TimerWindow({
 
   return (
     <section
+      ref={ref}
       aria-label="Timer"
       data-shown={shown}
       className={cn(
         windowSurface,
         "presence absolute top-(--edge-top) left-(--edge-x) flex max-h-[calc(100dvh-var(--edge-top)-var(--edge-bottom)-72px)] flex-col",
-        "max-sm:visible! max-sm:right-(--edge-x) max-sm:opacity-100! sm:w-104 sm:data-[shown=false]:translate-y-2 ultrawide:w-134",
+        "max-sm:right-(--edge-x) sm:w-104 sm:data-[shown=false]:translate-y-2 ultrawide:w-134",
+        // On a phone the timer collapses but does not hide.
+        !zen && "max-sm:visible! max-sm:opacity-100!",
       )}
       onFocus={onFocus}
       onBlur={onBlur}
@@ -278,7 +285,8 @@ function OtherTabNote() {
   );
 }
 
-function collapsedDetail({ timer, settings }: TimerControls): string {
+/** The line beside the digits when there is room for only one. */
+export function collapsedDetail({ timer, settings }: TimerControls): string {
   if (timer.status === "completed") {
     return timer.interval.kind === "focus"
       ? formatWords(timer.interval.durationMs / 1000)

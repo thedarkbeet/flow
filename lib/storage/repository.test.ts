@@ -10,7 +10,7 @@ import { createIdleTimer, remainingMs } from "@/lib/timer/timer";
 import type { Repository, Unsaved } from "./repository";
 
 import { createRepository } from "./repository";
-import { DEFAULT_SETTINGS, UnreadableDataError } from "./schema";
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, UnreadableDataError } from "./schema";
 
 import "fake-indexeddb/auto";
 
@@ -197,12 +197,36 @@ describe("t08: unreadable data", () => {
     [
       "a newer settings schema",
       "settings",
-      { ...DEFAULT_SETTINGS, schemaVersion: 2 },
+      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION + 1 },
     ],
     [
       "damaged settings",
       "settings",
-      { ...DEFAULT_SETTINGS, schemaVersion: 1, intention: 5 },
+      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, intention: 5 },
+    ],
+    [
+      "damaged settings of the first version",
+      "settings",
+      {
+        durations: DEFAULT_DURATIONS,
+        intention: 5,
+        notify: false,
+        schemaVersion: 1,
+      },
+    ],
+    [
+      "damaged weather",
+      "settings",
+      {
+        ...DEFAULT_SETTINGS,
+        schemaVersion: SETTINGS_VERSION,
+        weather: { kind: "fog", intensity: 35 },
+      },
+    ],
+    [
+      "settings without a scene",
+      "settings",
+      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, scene: undefined },
     ],
   ];
 
@@ -237,6 +261,48 @@ describe("t08: unreadable data", () => {
     expect((await openTab().applyCommand(startFocus("a"), START)).timer.status).toBe("running");
     expect(await readRaw("timer")).toEqual(value);
   });
+});
+
+describe("settings from the first version", () => {
+  const first = {
+    schemaVersion: 1,
+    durations: { ...DEFAULT_DURATIONS, focus: 50 * MINUTE },
+    intention: "Read",
+    notify: true,
+  };
+
+  beforeEach(async () => {
+    await tabA.load(nothing, START);
+    await writeRaw("settings", first);
+  });
+
+  it("are read with the default scene and weather", async () => {
+    const { schemaVersion, ...saved } = first;
+
+    expect((await tabA.load(nothing, START)).settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      ...saved,
+    });
+    expect(await readRaw("settings")).toEqual(first);
+  });
+
+  it("are written in the current version by the next change", async () => {
+    await tabA.saveSettings({ scene: "evening-lake" });
+
+    expect(await readRaw("settings")).toEqual({
+      ...first,
+      schemaVersion: SETTINGS_VERSION,
+      scene: "evening-lake",
+      weather: DEFAULT_SETTINGS.weather,
+    });
+    expect((await openTab().load(nothing, START)).settings.scene).toBe("evening-lake");
+  });
+});
+
+it("keeps the ID of a scene that has left the catalog", async () => {
+  await tabA.saveSettings({ scene: "removed" });
+
+  expect((await openTab().load(nothing, START)).settings.scene).toBe("removed");
 });
 
 describe("saving again after a failure", () => {

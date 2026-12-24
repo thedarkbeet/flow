@@ -1,5 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import type { Weather } from "@/lib/scenes/weather";
 import type { Channel, FlowStore } from "@/lib/storage/flow-store";
 import type { Durations } from "@/lib/timer/durations";
 
@@ -31,19 +32,37 @@ export function useTimer() {
     [store, timer],
   );
 
+  const workerRef = useRef<Worker | null>(null);
+
+  // Created before the first session, because a session must not need the network.
   useEffect(() => {
-    if (timer.status !== "running" || typeof Worker === "undefined") {
+    if (typeof Worker === "undefined") {
       return;
     }
 
     const worker = new Worker(new URL("./expiry-worker.ts", import.meta.url));
+
+    workerRef.current = worker;
+
+    return () => {
+      workerRef.current = null;
+      worker.terminate();
+    };
+  }, []);
+
+  useEffect(() => {
+    const worker = workerRef.current;
+
+    if (timer.status !== "running" || !worker) {
+      return;
+    }
 
     function check() {
       const remaining = remainingMs(timer, Date.now());
 
       // A timeout can end slightly before the deadline.
       if (remaining > 0) {
-        worker.postMessage(remaining);
+        worker!.postMessage(remaining);
       }
       else {
         void store.send({ type: "reconcile" });
@@ -53,7 +72,10 @@ export function useTimer() {
     worker.onmessage = check;
     check();
 
-    return () => worker.terminate();
+    return () => {
+      worker.onmessage = null;
+      worker.postMessage(null);
+    };
   }, [store, timer]);
 
   const intervalId = timer.status === "idle"
@@ -64,6 +86,14 @@ export function useTimer() {
     ...snapshot,
     setIntention: (intention: string) => store.changeSettings({ intention }),
     setNotify: (notify: boolean) => store.changeSettings({ notify }),
+    setScene: (scene: string) => store.changeSettings({ scene }),
+    setWeather: (weather: Partial<Weather>) =>
+      store.changeSettings({
+        weather: {
+          ...settings.weather,
+          ...weather,
+        },
+      }),
     setDuration: (key: keyof Durations, value: number) =>
       store.changeSettings({
         durations: { ...settings.durations, [key]: value },

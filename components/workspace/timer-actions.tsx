@@ -92,7 +92,8 @@ export function ResetConfirmation({ elapsedSeconds, keepRef, onKeep, onReset }: 
   );
 }
 
-function primaryAction({ timer, settings: { durations }, ...send }: TimerControls): Action {
+/** What the main button does now. Zen offers the same action. */
+export function primaryAction({ timer, settings: { durations }, ...send }: TimerControls): Action {
   if (timer.status === "idle") {
     return { label: "Start", onClick: send.startFocus };
   }

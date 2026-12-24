@@ -8,7 +8,7 @@ import { createIdleTimer, transition } from "@/lib/timer/timer";
 
 import type { Settings, StoredCompletion, StoredSettings, StoredTimer } from "./schema";
 
-import { DEFAULT_SETTINGS, parseSettings, parseTimer, SCHEMA_VERSION } from "./schema";
+import { DEFAULT_SETTINGS, parseSettings, parseTimer, SCHEMA_VERSION, SETTINGS_VERSION } from "./schema";
 
 const DATABASE_VERSION = 1;
 const DEFAULT_NAME = "flow";
@@ -116,7 +116,7 @@ export function createRepository(name: DatabaseName) {
         ...patch,
       };
 
-      await tx.store.put({ ...settings, schemaVersion: SCHEMA_VERSION }, KEY);
+      await tx.store.put({ ...settings, schemaVersion: SETTINGS_VERSION }, KEY);
 
       return settings;
     });
@@ -156,7 +156,7 @@ export function createRepository(name: DatabaseName) {
       }
 
       if (Object.keys(unsaved.settings).length > 0) {
-        await tx.objectStore("settings").put({ ...settings, schemaVersion: SCHEMA_VERSION }, KEY);
+        await tx.objectStore("settings").put({ ...settings, schemaVersion: SETTINGS_VERSION }, KEY);
       }
 
       if (settled.state === saved.timer && !unsaved.timer && credits.size === 0) {
