@@ -4,16 +4,16 @@
 
 - Project phase: Development
 - Active milestone: M3 — Release v0.1 for daily use. M0, M1 and M2 are done
-- Next task: M3.1, the scene catalog
-- Implementation status: A saved timer with breaks, settings, notifications and Focus. There are no scenes yet
+- Next task: M3.4, five real focus sessions by the owner
+- Implementation status: v0.1 is feature complete. A saved timer with breaks, three scenes, rain and snow, Focus and Zen
 
 ## Current objective
 
-Add scenes, weather and Zen, then use v0.1 for real sessions.
+Use v0.1 for five real sessions and fix what gets in the way.
 
 The project has been initialized with Next.js, TypeScript,
-Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, the timer in lib/timer/
-and saving in lib/storage/.
+Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
+the timer in lib/timer/ and saving in lib/storage/.
 
 ## Design handoff
 
@@ -46,16 +46,16 @@ Read this before implementing or changing the design.
 
 **Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6 and G1 to G10. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** M3. Scene and Zen appear in the dock when they work.
+**Next.** Nothing is left to design for v0.1. Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
 
-Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. The final scene art is not needed before M3.
+Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. v0.1 has static scenes, and layered scenes wait until after it.
 
 **Git.** The owner allows edits, commits, pushes and pull requests for this work. Pull requests go to main and only the owner merges them.
 
 ## Next tasks
 
-- [ ] M3.1: the typed scene catalog.
-- [ ] M3.2 to M3.4: weather, Zen, scene settings and the v0.1 checklist.
+- [ ] M3.4: the owner uses Flow for five focus sessions and records friction in the session log. The automated part of the checklist is done.
+- [ ] M3.4: check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
 ## Session entry point
@@ -77,9 +77,9 @@ Do not implement entries marked Open or Proposed in Design.
 ## Open questions
 
 - Flow is the working name from package.json. Confirm public branding before publishing.
-- Confirm which artwork and audio can be distributed before bundling assets. A neutral fallback unblocks timer work.
-- Winter Bus Stop is the default scene. An original 3D render stands in for it on the canvas. The owner will create the final art and the other v0.1 scenes.
-- The owner wants layered scenes with switchable details, such as a passing train. Decide how much of this belongs in v0.1 before M3.1. The proposed model is in [Design](DESIGN.md#layered-scenes).
+- Confirm which audio can be distributed before bundling it in M4.
+- Winter Bus Stop is the default scene. An original 3D render stands in for it, and two free photos stand in for the others. The owner will create the final art.
+- The owner wants layered scenes with switchable details, such as a passing train. The proposed model is in [Design](DESIGN.md#layered-scenes). Review it after v0.1.
 
 ## Session log
 
@@ -173,6 +173,17 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 63 unit tests and build. Scripts drove the production build in Edge on Windows at 390×844, 820×1180, 1180×820, 1440×900, 1920×1080, 3440×1440 and 720×450 with a controlled clock: every timer state, sleep, reload, two tabs, blocked, failing and damaged storage, notification permissions, keyboard order, Escape and reduced motion. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within 0.2 seconds of the deadline.
 - Not tested: a system notification on screen (the scripts replaced the browser API), real sleep of a computer, a tab hidden for more than five minutes, screen readers, touch devices, WebKit and Firefox. Browsers on Android do not support this kind of notification, so the setting is absent there.
 - Next: M3.1. Ask the owner how much of the [layered scenes](DESIGN.md#layered-scenes) belongs in v0.1, then define the scene catalog type and its fallback color.
+
+### 2026-12-24 · M3.1 to M3.3 · done, M3.4 · partial
+
+- Added the scene catalog in lib/scenes/, the images in public/scenes/, the backdrop and weather in components/scenes/, and the Scene window, Zen and the scene notice in components/workspace/. Settings moved to version 2, and data saved by M2 is migrated.
+- The owner decided: static scenes in v0.1, the three placeholders from the canvas under their own names, and a master of 3840×2160 with a minimum of 3440×1440. Snowy valley is 3264×1836, because its original is not larger.
+- The design did not define how notices share the corner with Scene, notices in Zen, or which window collapses on overlap. The choices are in [Design](DESIGN.md#notices). Weather is off by default, as on the idle screens.
+- The worker that ends a session now loads with the page. Before, the first Start requested it from the network.
+- Found and fixed while checking: a window kept its buttons in the tab order for a moment after it was hidden, so Tab in Zen could land on a hidden scene card.
+- Checks: lint, typecheck, 89 unit tests and build. Scripts drove the production build in Edge on Windows at 390×844, 820×1180, 1180×820, 1440×900, 1920×1080, 3440×1440 and 720×450: scenes, weather, Zen with mouse, keyboard and emulated touch, failed images, reduced motion, hidden tabs, migration and all checks from M2. A session and a break ran offline in an open tab without a request. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within half a second of the deadline. Text contrast, measured on the rendered pixels over all three scenes without weather at 1440×900 and 390×844, was at least 6.2:1. Twenty rounds through all modes left no extra listeners or nodes. Drawing 900 snowflakes at 3440×1440 took 0.2 ms a frame.
+- Not tested: the owner's five sessions, a system notification on screen, real sleep of a computer, a tab hidden for more than five minutes, real browser zoom, screen readers, real touch devices, WebKit and Firefox.
+- Next: M3.4. Start a real session with the usual work, then note here what got in the way.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

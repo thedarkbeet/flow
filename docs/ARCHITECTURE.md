@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, hooks/, lib/timer/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
@@ -12,6 +12,7 @@ The application uses the root app/ directory, components/ui/, components/workspa
 | hooks/                | Browser lifecycle, display refresh, commands, notifications |
 | lib/storage/          | Validation, transactions, tab coordination, later backup  |
 | components/scenes/    | Scene rendering and weather lifecycle                     |
+| lib/scenes/           | Scene catalog, crossfade steps and particle positions     |
 | lib/audio/            | Audio graph and source adapters                           |
 | lib/workspaces/       | Selection, ownership and preset application               |
 
@@ -38,11 +39,19 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - Skipping a break and ending it early both return to idle. Neither gives credit or asks for confirmation.
 - The count of completed focus sessions continues across days, resets and skipped breaks.
 - Focus can last 5 to 180 minutes, a long break 5 to 60 minutes, both in steps of 5. A short break lasts 1 to 30 minutes.
-- Only the components that show the time rerender each second. A small worker reports the end of an interval, because browsers delay timers of hidden pages by up to a minute.
+- Only the components that show the time rerender each second. A small worker reports the end of an interval, because browsers delay timers of hidden pages by up to a minute. It loads with the page, so a session needs no network.
+
+## Scenes and weather
+
+- lib/scenes/catalog.ts lists the scenes with their files, rights and fallback colors. The first one is the default. The images are in public/scenes/, and next/image serves the size a window needs.
+- The scene is requested once settings have loaded, so only the chosen one downloads. The small pictures wait until the Scene window opens.
+- lib/scenes/layers.ts decides which images are on the screen. The old scene stays until the new one has loaded and faded in, or for good if loading fails.
+- Rain and snow are drawn on one canvas. Positions depend only on the time that has passed, so a new intensity moves nothing. At most 900 particles are drawn. Frames stop in a hidden tab, and with reduced motion one still picture is drawn.
+- Neither the image nor the canvas rerenders when the timer ticks.
 
 ## Persistence
 
-lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer and completions. Each record holds a schema version and is validated when read. lib/storage/flow-store.ts keeps one tab in step with it.
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer and completions. Each record holds a schema version and is validated when read. Settings are at version 2, which added the scene and the weather. Version 1 is migrated on reading and written back with the next change. The timer and completions are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
 
 - **Several tabs.** Every command is applied to the saved timer inside one transaction, so all tabs can control the timer. BroadcastChannel tells the others to read again.
 - **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.
@@ -52,7 +61,7 @@ The rules below also apply to later milestones.
 
 Prefer IndexedDB for records that must change atomically. Keep one active interval per browser origin across workspaces. A transaction reads the latest revision, verifies ID and status, writes a completion keyed by interval ID and updates active state. Broadcast changes after commit. Other tabs refresh from storage. A stale action must not resurrect a completed session.
 
-- Settings store schema version, selected workspace, scene, effect intensity and durations.
+- Settings store schema version, selected workspace, scene, weather and durations. The scene is an ID. If it has left the catalog, the default is shown and the saved ID stays.
 - A completed focus record includes interval ID, workspace ID, optional task ID, duration and completion timestamp. Derive totals from records.
 - A workspace owns task and note IDs. A preset contains presentation choices and duration defaults only. Never copy private records when sharing a preset.
 - Store instants in UTC. Group history in the selected display timezone, initially the device timezone. Use the actual deadline when recovering a late completion.

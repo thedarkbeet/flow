@@ -21,17 +21,19 @@ Inject a fake clock. Exercise the reducer without waiting for a real timer.
 | T09 | Import invalid data and retry a valid import                  | No partial writes or duplicate session IDs            |
 | T10 | Finish at 23:59 and recover after midnight                    | Credit belongs to the deadline day in the chosen zone |
 
-T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T07 covers the duration, and the workspace part waits for M6. T09 and T10 belong to later milestones.
+T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T07 covers the duration, and the workspace part waits for M6. T09 and T10 belong to later milestones. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts.
 
 ## v0.1 browser checklist
 
-- [ ] On a clean profile, start without signup, set an intention and pause with the keyboard.
-- [ ] Type the letter D into an input. Confirm no global shortcut fires.
-- [ ] Reload running and paused states. Background the tab and return. Verify the title and remaining time.
-- [ ] Test a real focus cycle and short break. Deny notifications. Completion stays visible.
-- [ ] Switch scenes and weather repeatedly. Simulate a failed image. Disable motion and verify rendering stops.
-- [ ] Check 390×844, 820×1180, 1180×820, 1440×900, 1920×1080 and 3440×1440, plus a short 720×450 window. Test zoom at 200%, visible focus, keyboard escape and contrast.
-- [ ] Inspect a production build for hydration warnings, repeated timers and detached listeners.
+Run by scripts against the production build in Edge on Windows on 2026-12-24, see [Status](STATUS.md). The five real sessions of M3.4 belong to the owner and are not part of this list.
+
+- [x] On a clean profile, start without signup, set an intention and pause with the keyboard.
+- [x] Type the letter D into an input. Confirm no global shortcut fires.
+- [x] Reload running and paused states. Background the tab and return. Verify the title and remaining time.
+- [x] Test a real focus cycle and short break. Deny notifications. Completion stays visible.
+- [x] Switch scenes and weather repeatedly. Simulate a failed image. Disable motion and verify rendering stops.
+- [ ] Check 390×844, 820×1180, 1180×820, 1440×900, 1920×1080 and 3440×1440, plus a short 720×450 window. Test zoom at 200%, visible focus, keyboard escape and contrast. Everything here passed except real browser zoom, which 720×450 stood in for.
+- [x] Inspect a production build for hydration warnings, repeated timers and detached listeners.
 
 ## Later releases
 

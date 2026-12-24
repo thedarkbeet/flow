@@ -2,7 +2,7 @@
 
 A personal workspace for focused work. Pick a task, set a timer and settle into a scene you can return to tomorrow.
 
-**Planning stage.** The inspected baseline is a Next.js starter. The first usable release targets one complete local focus session. No account or external service is required for that release.
+**v0.1 is being tested.** It has a focus and break timer that survives reloads, three scenes, rain and snow, and the Focus and Zen modes. Everything stays in the browser, without an account or external service.
 
 ## Local development
 

@@ -8,7 +8,7 @@ Treat imports, stored values, Markdown and media URLs as untrusted input. Valida
 
 ## Media review before release
 
-Maintain an asset inventory with source, author, license or owner permission, required attribution and bundled path. Do not redistribute media without rights. Do not upload user-selected local files automatically.
+Maintain an asset inventory with source, author, license or owner permission, required attribution and bundled path. For scenes the inventory is lib/scenes/catalog.ts, and none of the three bundled images requires attribution. Do not redistribute media without rights. Do not upload user-selected local files automatically.
 
 - Use official provider interfaces. Recheck [Spotify access](https://developer.spotify.com/personal) and [YouTube requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) at implementation time. Record the review date and supported behavior.
 - Load third-party frames only when the user activates that provider. Keep the YouTube player visible and unobstructed during playback. Never extract audio or bypass playback restrictions.
