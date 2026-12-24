@@ -3,8 +3,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { SceneBackdrop } from "@/components/scenes/scene-backdrop";
 import { Button } from "@/components/ui/button";
 import { useTimer } from "@/hooks/use-timer";
+import { DEFAULT_SCENE_ID, findScene } from "@/lib/scenes/catalog";
 import { remainingMs } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +15,8 @@ import { SavingNotice } from "./saving-notice";
 import { TimerStatus } from "./timer-status";
 import { TimerWindow } from "./timer-window";
 import { windowSurface } from "./window";
+
+function ignore() {}
 
 export function Workspace() {
   const controls = useTimer();
@@ -25,6 +29,7 @@ export function Workspace() {
   const [resettingId, setResettingId] = useState<string | null>(null);
   const [noticeHidden, setNoticeHidden] = useState(false);
 
+  const sceneRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const collapseButtonRef = useRef<HTMLButtonElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
@@ -152,6 +157,15 @@ export function Workspace() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">Flow</h1>
+      <SceneBackdrop
+        ref={sceneRef}
+        scene={controls.loading
+          ? null
+          : findScene(DEFAULT_SCENE_ID)}
+        attempt={0}
+        onLoad={ignore}
+        onFail={ignore}
+      />
       <TimerStatus controls={controls} />
       <TimerWindow
         controls={controls}
