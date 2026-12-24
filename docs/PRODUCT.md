@@ -5,6 +5,7 @@ and release boundaries for Flow.
 
 For the long-term product direction, feature concepts and
 design philosophy, see [Product Vision](VISION.md).
+For approved visual decisions, see [Design](DESIGN.md).
 
 Flow helps a person start a focused session quickly and return to the same environment later. The primary users are the owner and friends working independently. Sharing a URL to the app must never reveal the owner's notes.
 
@@ -29,7 +30,7 @@ Flow helps a person start a focused session quickly and return to the same envir
 
 - Workspace shows the dock and selected panels. Focus keeps time and the active intention visible. Zen hides controls until pointer activity, keyboard focus or Escape. Never trap keyboard users.
 - Start with fixed responsive positions. On narrow screens show one panel at a time. Consider movable widgets only after real usage reveals a layout problem.
-- Use restrained pixel art, a readable timer, neutral surfaces and consistent contrast across scenes. Keep text out of background assets. Honor reduced motion and allow all effects to be disabled.
+- Use realistic atmospheric scenes, a readable timer, neutral surfaces and consistent contrast across scenes. Keep text out of background assets. Honor reduced motion and allow all effects to be disabled.
 - Proposed defaults are 25 minutes of focus, 5 minutes of short break and 15 minutes of long break after four completed focus sessions. Durations are editable for the next interval.
 - A reset discards the current interval after confirmation if progress exists. Skipping a break does not award focus credit.
 

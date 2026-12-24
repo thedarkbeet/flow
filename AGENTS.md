@@ -13,6 +13,7 @@ Use Russian for discussion by default. Write code, UI copy, documentation and co
 | --------------------------------- | -------------------------------------- | --------------------------------------------------- |
 | Product vision and direction      | [Vision](docs/VISION.md)               | Product philosophy, experience and long-term goals  |
 | Scope and UX                      | [Product](docs/PRODUCT.md)             | app/page.tsx, app/globals.css                       |
+| Visual design and tokens          | [Design](docs/DESIGN.md)               | app/globals.css, components/ui/                     |
 | State, boundaries and time        | [Architecture](docs/ARCHITECTURE.md)   | app/layout.tsx, components/, lib/                   |
 | Setup and checks                  | [Development](docs/DEVELOPMENT.md)     | package.json, eslint.config.mjs, .github/workflows/ |
 | Regression coverage               | [Testing](docs/TESTING.md)             | actual test scripts and fixtures                    |
@@ -27,6 +28,8 @@ Use Russian for discussion by default. Write code, UI copy, documentation and co
   personalization of Flow.
 - Treat VISION.md as the long-term product direction.
 - Treat PRODUCT.md as the current product requirements.
+- Treat DESIGN.md as the source of approved visual decisions.
+  Do not implement entries marked Open or Proposed.
 - Treat ROADMAP.md as the implementation sequence.
 - Treat STATUS.md as the current development handoff.
 - Do not interpret every feature described in the vision
