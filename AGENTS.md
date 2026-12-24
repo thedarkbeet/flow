@@ -11,12 +11,29 @@ Use Russian for discussion by default. Write code, UI copy, documentation and co
 
 | Topic                             | Read                                   | Inspect                                             |
 | --------------------------------- | -------------------------------------- | --------------------------------------------------- |
+| Product vision and direction      | [Vision](docs/VISION.md)               | Product philosophy, experience and long-term goals  |
 | Scope and UX                      | [Product](docs/PRODUCT.md)             | app/page.tsx, app/globals.css                       |
 | State, boundaries and time        | [Architecture](docs/ARCHITECTURE.md)   | app/layout.tsx, components/, lib/                   |
 | Setup and checks                  | [Development](docs/DEVELOPMENT.md)     | package.json, eslint.config.mjs, .github/workflows/ |
 | Regression coverage               | [Testing](docs/TESTING.md)             | actual test scripts and fixtures                    |
 | Media, privacy, sync              | [Security](docs/SECURITY.md)           | relevant adapters and storage code                  |
 | Technology stack and dependencies | [Technology Stack](docs/TECH_STACK.md) | package.json, pnpm-lock.yaml                        |
+
+## Product direction
+
+- Review [Vision](docs/VISION.md) before making significant
+  product, UX, design or architectural decisions.
+- Preserve the intended atmosphere, simplicity and
+  personalization of Flow.
+- Treat VISION.md as the long-term product direction.
+- Treat PRODUCT.md as the current product requirements.
+- Treat ROADMAP.md as the implementation sequence.
+- Treat STATUS.md as the current development handoff.
+- Do not interpret every feature described in the vision
+  as an immediate implementation requirement.
+- Identify conflicts between product vision, documentation
+  and implementation before making significant changes.
+- Avoid expanding the current milestone without explicit approval.
 
 ## Engineering agreements
 
@@ -53,6 +70,18 @@ Use Russian for discussion by default. Write code, UI copy, documentation and co
 - Separate application state, persistent data and rendering state.
 - Discuss significant architectural changes before implementation.
 - Document decisions that affect future development.
+
+## Documentation maintenance
+
+- Keep documentation aligned with implemented behavior.
+- Update relevant documents when changing functionality,
+  architecture or development conventions.
+- Keep long-term vision separate from implementation details.
+- Avoid duplicating information across multiple documents.
+- Use relative Markdown links between related documents.
+- Preserve existing documentation structure and terminology.
+- Do not modify the product vision without explicit approval.
+- Keep documentation concise, accurate and written in English.
 
 ## Finish a session
 

@@ -1,12 +1,50 @@
 # Project handoff
 
-**Active milestone** M0 · **Next task** M0.1 · **Last inspected** 2026-12-23
+## Current status
 
-The inspected tree was clean on dev at 226b967 before this documentation pack. Verify the current checkout. The starter has a sample button and theme toggle. No product feature or runtime check has been verified by this pack.
+- Project phase: Pre-development
+- Active milestone: M0 — Foundation
+- Next objective: Design preparation
+- Implementation status: Not started
 
-## First project chat
+## Current objective
 
-> Read AGENTS.md, docs/STATUS.md and the M0 section of docs/ROADMAP.md. Inspect the current working tree and compare it with the recorded baseline. Complete M0.1 only. Run the baseline checks, record evidence and separate existing issues from changes you made. Update the roadmap and handoff. Explain the result in Russian.
+Prepare the initial visual direction and design workflow
+before implementing application features.
+
+The project has been initialized with Next.js, TypeScript,
+Tailwind CSS and shadcn/ui.
+
+Core development tooling and project documentation are in place.
+
+The next step is to prepare the project for visual exploration
+using Claude Design.
+
+## Next tasks
+
+- [ ] Review the existing documentation and repository.
+- [ ] Review the product vision and requirements.
+- [ ] Introduce a dedicated design milestone.
+- [ ] Prepare DESIGN_BRIEF.md.
+- [ ] Prepare DESIGN.md.
+- [ ] Establish the design review workflow.
+- [ ] Complete the technical foundation milestone.
+
+## Session entry point
+
+Read the following documents before making significant changes:
+
+- [Contributor Guide](../AGENTS.md)
+- [Product Vision](VISION.md)
+- [Product Requirements](PRODUCT.md)
+- [Technology Stack](TECH_STACK.md)
+- [Roadmap](ROADMAP.md)
+
+Inspect the current repository state and verify assumptions
+before proceeding.
+
+Do not begin application UI implementation until the initial
+visual direction has been reviewed and approved.
 
 ## Open questions
 

@@ -1,5 +1,11 @@
 # Product brief
 
+This document defines the product requirements, user experience
+and release boundaries for Flow.
+
+For the long-term product direction, feature concepts and
+design philosophy, see [Product Vision](VISION.md).
+
 Flow helps a person start a focused session quickly and return to the same environment later. The primary users are the owner and friends working independently. Sharing a URL to the app must never reveal the owner's notes.
 
 ## First session
