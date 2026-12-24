@@ -4,7 +4,7 @@
 
 - Project phase: Pre-development
 - Active milestones: M0 — Establish a reproducible baseline, and MD — Design & Visual Direction, in parallel
-- Next task: MD.4, design system
+- Next task: the owner reviews F1 to F6 and G1 to G10
 - Implementation status: Not started
 
 ## Current objective
@@ -25,7 +25,7 @@ Its first version is on the [design canvas](https://claude.ai/artifact/UD6a7rbDQ
 
 Read this first when continuing the design in a new session.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 2 is current, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 3, v0.1 holds the new screens, page Round 2 the approved ones, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -42,20 +42,23 @@ Read this first when continuing the design in a new session.
 | Zen, controls hidden | E6-zen.dc.html |
 | Zen, controls shown | E7-zen-controls.dc.html |
 | Loading, long duration, long break, collapsed, no intention, hidden | E8-timer-states.dc.html |
+| Tokens and component states | F1-tokens-components.dc.html |
+| Storage unavailable, second tab, scene failed | F2-not-saved, F3-second-tab, F4-scene-failed |
+| Other notices | F5-other-notices.dc.html |
+| Changing modes, working prototype | F6-modes.dc.html |
+| Phone: running, settings, Focus, Zen, done, not saved | G1 to G6 |
+| Tablet upright and sideways | G7, G8 |
+| Short window or 200% zoom | G9, G10 |
 
-**Style.** All screens, D1 to D5 and E1 to E8, are approved. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
+**Style.** Screens D1 to D5 and E1 to E8 are approved. F1 to F6 and G1 to G10 are proposed. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** Finish only what v0.1 needs, then start development:
+**Next.**
 
-1. MD.4: complete the tokens and the component states, mapped to the shadcn/ui variables.
-2. MD.6: notices for failed storage, a second tab and a failed scene, plus transitions between modes.
-3. MD.7: v0.1 layouts for tablet and phone. The phone has one screen so far.
-4. MD.8 and MD.9: accessibility checks and the final review.
-5. M0.1 to M0.4, then M1.
+1. The owner reviews the Round 3 page. Apply the feedback and mark the proposed entries in Design as approved.
+2. Close MD.4 to MD.9 and align the viewports in Testing.
+3. M0.1 to M0.4 as a separate pull request, then M1.
 
-M0 does not depend on the design and can be done at any point before M1. Proposed, not yet confirmed by the owner: postpone the MD.6 studies of sounds, notes, workspaces, music and history until after v0.1. The final scene art is not needed before M3.
-
-Render each new screen and check contrast before showing it.
+Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. The final scene art is not needed before M3.
 
 **Git.** The owner allows edits, commits, pushes and pull requests for this work. Pull requests go from dev to main.
 
@@ -145,6 +148,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint. Documentation only.
 - Remaining: how elements leave and return between Workspace, Focus and Zen, which moves to the transitions work in MD.6.
 - Next: MD.4, starting with the token list mapped to the shadcn/ui variables.
+
+### 2026-12-24 · MD.4, MD.6, MD.7, MD.8 · partial, awaiting review
+
+- Added sixteen screens to the same canvas on a new page: tokens and states, notices, a working mode prototype, phone, tablet and short windows. Recorded them in Design as proposed. The owner postponed studies for later releases until after v0.1.
+- Checks: rendered every screen in Edge and inspected it. Calculated contrast with pure white behind a window: at least 5.1:1 for text at rest. Ran F6 with the canvas runtime and scripted clicks: Focus, Zen, fading after 3 seconds, waking and leaving work. Documentation only in the repository.
+- Remaining: owner approval. Keyboard paths, screen readers and real zoom can only be tested in the built application. The screens were not opened in the canvas itself.
+- Next: apply the review, then M0.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

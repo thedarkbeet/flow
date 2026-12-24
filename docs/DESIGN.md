@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and awaits the owner's review. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -29,8 +29,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | --- | --- | --- | --- |
 | 1 | Three directions | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), closed after screen 1 | Hybrid of A and B chosen |
 | 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
-| 3 | Design system | | Open |
-| 4 | v0.1 screens and later studies | | Open |
+| 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Proposed |
+| 4 | Studies for later releases | | After v0.1 |
 
 ## Decisions to make
 
@@ -63,19 +63,40 @@ The values below come from round 2. MD.4 completes the set and maps it to variab
 | Accent, text on it, accent as text | `#4f8fff`, `#050d1c`, `#8db8ff` | Approved |
 | Break, text on it, break as text | `#2fb89c`, `#050d1c`, `#6fd8c2` | Approved |
 
-Reuse the existing shadcn/ui variable names so that components keep working. Add a token only when no existing role fits.
+### Variables
 
-| Group | Roles to define | Notes |
+**Proposed, screen F1.** Reuse the shadcn/ui names so that components keep working. There is one set of values, because windows keep one dark tone in every scene.
+
+| Variable | Value | Use |
 | --- | --- | --- |
-| Surfaces | background, card, popover, muted | background is also the fallback when a scene fails |
-| Text | foreground, muted-foreground, card-foreground | Contrast is measured on the final composited surface |
-| Actions | primary, secondary, accent, destructive | Each with a readable foreground pair |
-| Lines and focus | border, input, ring | The ring must be visible over every scene |
-| Session states | focus, break, paused, completed | New. Always paired with a label or icon |
-| Type | families, scale, timer sizes | Timer size responds to viewport width and height |
-| Space and shape | spacing steps, radii, border widths | Prefer Tailwind's 4 px spacing scale |
-| Elevation | panel, dialog | At most two or three levels |
-| Motion | durations, easing | With reduced-motion equivalents |
+| background | `#0a101d` | Page behind the scene. Each scene also records its own fallback color |
+| foreground, card-foreground, popover-foreground, secondary-foreground, accent-foreground | `#eef3fb` | Text |
+| card, popover | `rgba(12, 18, 31, 0.84)` | Windows |
+| secondary, muted | `rgba(150, 180, 235, 0.12)` | Raised areas, secondary buttons, fields |
+| accent | `rgba(150, 180, 235, 0.2)` | Hover on a raised area. Not the brand accent |
+| muted-foreground | `#b3c0d6` | Secondary text and quiet icons |
+| primary, primary-foreground | `#4f8fff`, `#050d1c` | Main action, selection, progress |
+| border, input | `rgba(164, 190, 235, 0.24)` | Lines and control edges |
+| ring | `#8db8ff` | 3 px outline, 2 px offset. Also links and accent text |
+| destructive | `#eef3fb` | v0.1 has no red. Warnings use an icon and words |
+| break, break-foreground, break-text (new) | `#2fb89c`, `#050d1c`, `#6fd8c2` | Breaks |
+| track (new) | `rgba(179, 192, 214, 0.28)` | Unfilled progress and slider track |
+| radius | 12 px | Controls. Windows use 16 px, segments 9 px |
+
+| Group | Proposed values |
+| --- | --- |
+| Type | Timer 136/117 at weight 300, phone `clamp(72px, 30vw, 118px)`. Over an hour 98, phone 86. Message 46/54, intention 19/27, body and buttons 16/24, field 17, window title and labels 15/24. Tabular digits |
+| Space | Steps of 4 px. Window padding 24, phone 20. Controls 48 px high, main action on a phone 52, icon buttons 44 |
+| Motion | Hover and leaving 140 ms, entering and collapsing 200 ms, scene change 600 ms. Easing `cubic-bezier(0.2, 0, 0, 1)` |
+
+| State | Main and break action | Secondary | Icon and dock item | Field |
+| --- | --- | --- | --- | --- |
+| Hover | `#6ba1ff`, `#46c9ae` | 20% fill | 12% fill | Border at 50%, same fill |
+| Pressed | `#3f7ff0`, `#27a58b` | 28% fill | 20% fill | |
+| Focus | Ring | Ring | Ring | Ring |
+| Disabled | 45% opacity | 45% opacity | 45% opacity | 45% opacity |
+
+Contrast calculated with pure white behind a window: at least 5.1:1 for muted text, 8.4:1 for main text and 5.1:1 on filled buttons. Muted text on a 20% fill drops to 4.4:1, so a hovered field changes its border and not its fill.
 
 ## Scene art
 
@@ -120,16 +141,16 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 
 | Component | First needed | Status |
 | --- | --- | --- |
-| Button and icon button | M1 | Scaffold default exists, restyle in MD.4 |
-| Dock | M1 | Open |
-| Timer display and controls | M1 | Open |
-| Intention field | M1 | Open |
-| Panel or sheet | M1 | Open |
-| Duration settings | M2 | Open |
-| Confirmation dialog | M2 | Open |
-| Status notice | M2 | Open |
-| Scene picker | M3 | Open |
-| Slider for weather and sound levels | M3 | Open |
+| Button and icon button | M1 | Proposed, F1 |
+| Dock | M1 | Approved in D1, states proposed in F1 |
+| Timer display and controls | M1 | Approved in D1 and E1 to E8 |
+| Intention field | M1 | Approved in E1, states proposed in F1 |
+| Panel or sheet | M1 | Approved in D2 and D5 |
+| Duration settings | M2 | Approved in E1 |
+| Confirmation dialog | M2 | Approved in E2 |
+| Status notice | M2 | Proposed, F2 to F5 |
+| Scene picker | M3 | Approved in D2, failure proposed in F5 |
+| Slider for weather and sound levels | M3 | Approved in D2 |
 | Sound mixer | M4 | Open |
 | Task card and board | M5 | Open |
 | Note editor | M5 | Open |
@@ -141,14 +162,56 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 
 Behavior already required by the [Product brief](PRODUCT.md) applies in every direction. The patterns below still need a design.
 
-| Pattern | To define |
-| --- | --- |
-| Mode changes | Zen controls are approved in E7. Still open: what leaves, what stays and how a person returns from Focus and Zen |
-| Opening panels | Placement, stacking limit, focus movement and closing order for Escape |
-| Session completion | Approved in E3 and E5: the message replaces the digits and stays until the person acts |
-| Changing scenes | Transition, loading and failure |
-| Hiding controls in Zen | Delay, wake-up and behavior while an element has focus |
-| Unsaved or failed data | Where the notice appears and how it is resolved |
+| Pattern | Rule | Status |
+| --- | --- | --- |
+| Session completion | The message replaces the digits and stays until the person acts | Approved in E3 and E5 |
+| Changing modes | See below, F6 is a working prototype | Proposed |
+| Opening panels | A window fades in and rises 8 px, and fades out in place. Focus moves to its title, and returns to the control that opened it | Proposed |
+| Escape | Closes one thing at a time: confirmation, timer settings, Scene window, then Focus. It never hides the timer. In Zen it first shows the controls and then leaves | Proposed |
+| Changing scenes | Crossfade once the new image has loaded. The old scene stays until then | Proposed |
+| Problems | See [notices](#notices) | Proposed |
+
+### Changing modes
+
+| | Workspace | Focus | Zen |
+| --- | --- | --- | --- |
+| Stays | Everything | Timer window in the same place, collapse, Pause or Resume | Scene and weather |
+| Leaves | | Dock, Scene window, timer settings, hide, Reset | Every window |
+| Appears | | Exit focus: top right, on a phone in place of the dock | Zen controls at the bottom |
+
+- What stays does not move. The rest fades, and Pause widens into the space of Reset.
+- Leaving a mode restores the windows that were open before it. A hidden timer appears in Focus and hides again afterwards.
+- Zen controls show for 3 seconds on entry, then fade. Pointer movement, touch, Tab or Escape brings them back. They stay while hovered, while they hold focus and while a finished session waits for an answer.
+- On entry, focus goes to the scene region and not to a button, so that keyboard users also get a clear view.
+- With reduced motion, everything switches at once, scenes included, and weather stands still.
+
+### Notices
+
+A notice is an ordinary window with an icon, a title, one or two sentences and its actions. It never blocks the timer and never disappears by itself. One shows at a time, and saving problems come before scene problems.
+
+| Problem | Where | Actions | Screen |
+| --- | --- | --- | --- |
+| Storage is unavailable or a write failed | Bottom right. On narrow screens above the dock | Try again, hide. After hiding, "Not saved" stays in the timer title and reopens it | F2, F5, G6 |
+| Saved data cannot be read | Same place | Try again, or start fresh. The old data is set aside and not deleted | F5 |
+| Flow is open in another tab without safe coordination | Inside the timer, in place of the buttons | None. Controls return when the other tab closes. Settings and Scene are not offered | F3 |
+| The scene did not load | Same place as storage, and on the scene card | Try again, choose a scene | F4, F5 |
+| Notifications are blocked | Under the setting | None, the checkbox is disabled | F5 |
+| Weather stands still because of reduced motion | In place of intensity | None | F5 |
+
+## Layouts
+
+**Proposed.** Positions follow the size of the window, not the device.
+
+| Window | Margin | Layout | Screens |
+| --- | --- | --- | --- |
+| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom with Scene, Focus and Zen. The timer collapses but does not hide. Scene is a sheet over the dock | D5, G1 to G6 |
+| 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left | G7 |
+| 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right | G8 |
+| 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right | D1 to E8 |
+| 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
+| Under 560 px high, 640 px or wider | 12 | Scene opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
+
+A window taller than the free space scrolls inside. A laptop at 200% zoom gets the short layout.
 
 ## Review and handoff checklist
 
@@ -176,4 +239,5 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 | 2026-12-24 | Window style, blue accent, Onest and no blur (D1, D2, D4, D5, D7) | The owner approved the second pass of round 2 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Timer states, breaks and Zen, with teal for breaks (D12) | The owner approved screens E1 to E8 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Moving windows waits for a later release (D6) | Not needed at first | |
+| 2026-12-24 | Studies of sounds, notes, workspaces, music and history wait until v0.1 is released | The owner wants v0.1 first. The D4 study already shows that the style holds dense tools | |
 | 2026-12-24 | A new render stands in for Winter Bus Stop | The owner will choose the final scene later | |

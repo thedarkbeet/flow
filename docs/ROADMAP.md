@@ -19,14 +19,14 @@ Read [Status](STATUS.md) before choosing work. The baseline is an existing Next.
 
 **Requires** Start here, runs in parallel with M0
 
-Design v0.1 completely and later releases only as structural studies. Follow the rounds in the [Design brief](DESIGN_BRIEF.md) and record approvals in [Design](DESIGN.md). The owner makes every creative decision. This milestone changes no application code.
+Design v0.1 completely. Structural studies for later releases wait until v0.1 is released. Follow the rounds in the [Design brief](DESIGN_BRIEF.md) and record approvals in [Design](DESIGN.md). The owner makes every creative decision. This milestone changes no application code.
 
 - [ ] **MD.1** Prepare the design brief, kickoff prompt and reference list. The owner reviews them and corrects anything that misrepresents the product.
 - [x] **MD.2** Explore three distinct visual directions in Claude Design with the same screen and content. The owner chose a hybrid after the first screen. The bright scene check moved to MD.3.
 - [x] **MD.3** Review the directions side by side. Select one or define a hybrid, and record the reason. Decide the theme model, brand presence and who produces the scene art.
 - [ ] **MD.4** Develop the design system: color, type, spacing, shape, elevation and motion tokens, mapped to the existing shadcn/ui variables, plus core component states.
 - [ ] **MD.5** Design the main workspace with Workspace, Focus and Zen modes, every timer state and the scene picker.
-- [ ] **MD.6** Design widgets and interactions: panels, dock, settings, confirmations, notices and transitions. Add structural studies for sounds, tasks, notes, workspaces, music and history.
+- [ ] **MD.6** Design widgets and interactions: panels, dock, settings, confirmations, notices and transitions. Studies for sounds, notes, workspaces, music and history are postponed until after v0.1.
 - [ ] **MD.7** Complete responsive v0.1 layouts for mobile, tablet, laptop, desktop and 3440×1440 ultrawide.
 - [ ] **MD.8** Verify contrast over dark and bright scenes, focus visibility, keyboard paths, touch targets, 200% zoom and reduced motion. Fix failures in the design.
 - [ ] **MD.9** Run the review and handoff checklist in Design. Record approved decisions, reconcile Product and Testing, and list what M1 implements first.
