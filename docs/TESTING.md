@@ -2,7 +2,7 @@
 
 ## Current checks
 
-For code changes run `pnpm lint`, `pnpm typecheck` and `pnpm build`. Check package.json for available tests. Introduce unit tests in M0 and browser automation for critical flows once the timer exists. Never assume a proposed script is installed. For docs-only changes verify links, paths, commands and status consistency.
+For code changes run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Introduce browser automation for critical flows once the timer exists. Never assume a proposed script is installed. For docs-only changes verify links, paths, commands and status consistency.
 
 ## Deterministic tests
 

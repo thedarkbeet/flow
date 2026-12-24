@@ -14,6 +14,7 @@ Baseline inspected at 226b967. Recheck the current manifest before installing an
 | pnpm dev       | Local development                                     |
 | pnpm lint      | ESLint checks                                         |
 | pnpm typecheck | TypeScript without emit                               |
+| pnpm test      | Unit tests, one run without watching                  |
 | pnpm build     | Production build                                      |
 | pnpm start     | Serve an existing production build                    |
 | pnpm lint:fix  | Mutating fixes, review the diff                       |
@@ -21,9 +22,9 @@ Baseline inspected at 226b967. Recheck the current manifest before installing an
 ## Repository conventions
 
 - Follow Antfu ESLint, two spaces, double quotes, semicolons, kebab-case filenames for source and type aliases. Use the existing @/ imports. Inspect the actual config for exceptions.
-- The baseline ignores tests/* in ESLint. Check coverage explicitly when introducing tests. No test script or database exists in the inspected manifest.
+- Unit tests run on Vitest and sit next to the code as `name.test.ts`, where ESLint checks them. ESLint still ignores tests/*, so do not put tests there.
 - Husky runs lint-staged. The baseline wildcard invokes pnpm lint. Verify how staged paths are forwarded if documentation triggers warnings.
-- The lint workflow runs on pull requests into main. It currently runs lint only. Treat local typecheck and build as separate checks.
+- The Checks workflow runs lint, typecheck, unit tests and build as separate jobs on pull requests into main, on Node 22.x and the pnpm version from package.json. The supported Node versions are in `engines`.
 - pnpm-lock.yaml is the only lockfile. Do not commit package-lock.json. Avoid unrelated dependency upgrades.
 - Read installed Next.js documentation for the area being changed. Keep framework-managed AGENTS.md sections intact.
 
