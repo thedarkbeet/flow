@@ -29,7 +29,7 @@ Flow helps a person start a focused session quickly and return to the same envir
 ## Interaction rules
 
 - Workspace shows the dock and selected panels. Focus keeps time and the active intention visible. Zen hides controls until pointer activity, keyboard focus or Escape. Never trap keyboard users.
-- Start with fixed responsive positions. On narrow screens show one panel at a time. Consider movable widgets only after real usage reveals a layout problem.
+- In v0.1 windows open in fixed responsive positions. A person can collapse or hide any window, and the dock brings it back. In Focus the timer can be collapsed but not hidden. On narrow screens show one panel at a time. Moving windows is planned for a later release.
 - Use realistic atmospheric scenes, a readable timer, neutral surfaces and consistent contrast across scenes. Keep text out of background assets. Honor reduced motion and allow all effects to be disabled.
 - Proposed defaults are 25 minutes of focus, 5 minutes of short break and 15 minutes of long break after four completed focus sessions. Durations are editable for the next interval.
 - A reset discards the current interval after confirmation if progress exists. Skipping a break does not award focus credit.

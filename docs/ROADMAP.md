@@ -23,7 +23,7 @@ Design v0.1 completely and later releases only as structural studies. Follow the
 
 - [ ] **MD.1** Prepare the design brief, kickoff prompt and reference list. The owner reviews them and corrects anything that misrepresents the product.
 - [x] **MD.2** Explore three distinct visual directions in Claude Design with the same screen and content. The owner chose a hybrid after the first screen. The bright scene check moved to MD.3.
-- [ ] **MD.3** Review the directions side by side. Select one or define a hybrid, and record the reason. Decide the theme model, brand presence and who produces the scene art.
+- [x] **MD.3** Review the directions side by side. Select one or define a hybrid, and record the reason. Decide the theme model, brand presence and who produces the scene art.
 - [ ] **MD.4** Develop the design system: color, type, spacing, shape, elevation and motion tokens, mapped to the existing shadcn/ui variables, plus core component states.
 - [ ] **MD.5** Design the main workspace with Workspace, Focus and Zen modes, every timer state and the scene picker.
 - [ ] **MD.6** Design widgets and interactions: panels, dock, settings, confirmations, notices and transitions. Add structural studies for sounds, tasks, notes, workspaces, music and history.
@@ -144,5 +144,5 @@ Design v0.1 completely and later releases only as structural studies. Follow the
 
 - Expand the scene collection with Rainy Tokyo, Calgary Downtown, Space Station, Cozy Workspace and Japanese Countryside. Prioritize based on pilot choices.
 - Try fog, leaves, fireflies and day/night variants within the established rendering budget.
-- Consider movable panels, subtasks, estimates, stopwatch, automatic cycles, a command palette and installable offline support individually.
+- Add movable windows, which the owner has approved for a later release. Consider subtasks, estimates, stopwatch, automatic cycles, a command palette and installable offline support individually.
 - Public presets should contain allowlisted presentation settings only. Shared rooms, synced timers and native companions each need separate scoping.

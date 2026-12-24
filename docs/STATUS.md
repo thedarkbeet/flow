@@ -4,7 +4,7 @@
 
 - Project phase: Pre-development
 - Active milestones: M0 — Establish a reproducible baseline, and MD — Design & Visual Direction, in parallel
-- Next task: MD.3, owner review of the hybrid in round 2
+- Next task: MD.4, design system. The owner reviews screens E1 to E8 in parallel
 - Implementation status: Not started
 
 ## Current objective
@@ -34,18 +34,22 @@ Read this first when continuing MD.3 in a new session.
 | Focus, paused, bright scene | D3-focus-paused.dc.html |
 | Ultrawide, tasks and sounds, v0.2 study | D4-ultrawide-tools.dc.html |
 | Phone, idle, scene sheet | D5-mobile-scene.dc.html |
+| Idle, settings open | E1-idle-settings.dc.html |
+| Reset confirmation | E2-reset-confirm.dc.html |
+| Session done | E3-focus-complete.dc.html |
+| Short break running | E4-break-running.dc.html |
+| Break is over | E5-break-complete.dc.html |
+| Zen, controls hidden | E6-zen.dc.html |
+| Zen, controls shown | E7-zen-controls.dc.html |
+| Loading, long duration, long break, collapsed, no intention, hidden | E8-timer-states.dc.html |
 
-**Style shown in round 2, not yet approved.** Onest. Windows `#141a26` with raised areas `#1f2838`, text `#f1f4f9`, 2 px borders from `#8390aa` to `#414b61`, square corners and a solid 6 px offset shadow `#070a11`. Peach accent `#ffcfae` with text `#1a1410`. Text on scenes is `#f7f9fc` or `#0d1a2e`. The evening photo has a flat `#050914` layer at 46% so that text stays readable.
+**Style.** Screens D1 to D5 are approved. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Waiting for the owner.**
+**Waiting for the owner.** Feedback on E1 to E8, especially the teal break color, the completion message and the Zen controls.
 
-1. Feedback on round 2, especially the strict frames and the peach accent.
-2. The theme of the first scene, and whether Winter Bus Stop stays the default.
-3. Permission to edit Vision: replace pixel art with realistic scenes and remove the tie to The Beet brand.
+**Then.** Apply the feedback, then start MD.4 with the full token set and component states. Layered scenes wait until the interface design is approved. Render each screen and check contrast before showing it.
 
-**Then.** Apply the feedback, record decisions in [Design](DESIGN.md), and design the remaining timer states, breaks and Zen. Layered scenes wait until the interface design is approved. Render each screen and measure text contrast on scenes before showing it.
-
-**Working copy.** All documentation changes from this work are uncommitted. DESIGN.md and DESIGN_BRIEF.md are untracked. Commit only when the owner asks.
+**Git.** The owner allows edits, commits, pushes and pull requests for this work. Pull requests go from dev to main.
 
 ## Next tasks
 
@@ -54,8 +58,10 @@ Read this first when continuing MD.3 in a new session.
 - [x] Introduce a dedicated design milestone.
 - [x] Draft DESIGN_BRIEF.md and DESIGN.md with a review workflow.
 - [ ] MD.1: the owner reviews the [Design brief](DESIGN_BRIEF.md), especially sections 10 and 13.
-- [ ] MD.3: the owner reviews round 2 and settles D2, D4 and D5 in [Design](DESIGN.md).
-- [ ] Owner approval is needed to update the pixel art and The Beet brand passages in Vision.
+- [x] MD.3: the owner approved the direction and the window style.
+- [ ] MD.4: complete the tokens and component states.
+- [ ] MD.5: the owner reviews screens E1 to E8.
+- [x] Update the pixel art and The Beet brand passages in Vision.
 - [ ] M0.1: record the technical baseline. This can happen at any time.
 
 ## Session entry point
@@ -80,8 +86,7 @@ visual direction has been reviewed and approved.
 - Flow is the working name from package.json. Confirm public branding before publishing.
 - Both lockfiles are tracked. Verify install and CI behavior before proposing cleanup.
 - Confirm which artwork and audio can be distributed before bundling assets. A neutral fallback unblocks timer work.
-- Winter Bus Stop is the default scene, but the original image has no recorded source or license. The owner will create the replacement and the other v0.1 scenes.
-- The vision describes customizable widget layouts. The product brief starts with fixed positions. The design brief follows the product brief for v0.1.
+- Winter Bus Stop is the default scene. An original 3D render stands in for it on the canvas. The owner will create the final art and the other v0.1 scenes.
 - The theme model is undefined. The scaffold has light, dark and system themes, while scenes can be dark or bright regardless of theme.
 - The owner wants layered scenes with switchable details, such as a passing train. Decide how much of this belongs in v0.1 before M3.1. The proposed model is in [Design](DESIGN.md#layered-scenes).
 - The viewports in Testing do not include a tablet. Align them in MD.9.
@@ -110,6 +115,20 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: rendered every screen in Edge. Measured contrast of text placed on scenes at the worst pixel: at least 4.7:1 for small text and 4.3:1 for the timer. The evening placeholder had to be darkened to reach this.
 - Remaining: Vision still describes pixel art and The Beet brand identity, which contradicts these decisions.
 - Next: apply feedback on round 2, then design the remaining timer states and Zen.
+
+### 2026-12-24 · MD.3 · partial, second pass
+
+- Applied the owner's feedback to the five round 2 screens on the same canvas: soft translucent windows, a night city palette without peach, and the timer in its own window. Replaced the evening photo with an original Blender render of a winter bus stop. No application code changed.
+- Checks: rendered every screen in Edge and inspected it. Calculated text contrast with pure white behind a window, the worst possible scene: at least 4.6:1 for all text. The screens were not opened in the canvas itself.
+- Remaining: approval of the style. The remaining timer states, breaks and Zen have not been started.
+- Next: apply feedback on the second pass, then design those states.
+
+### 2026-12-24 · MD.3 · done, MD.5 · partial
+
+- The owner approved D1 to D5 and postponed moving windows. Added eight screens to the canvas: idle with settings, reset, completion, breaks, Zen and a sheet of other timer states. Removed grips from the v0.1 screens and added a settings button to the timer. Updated Vision, Product, Roadmap and Design.
+- Checks: rendered the new screens in Edge and inspected them. Calculated contrast of the break colors with pure white behind a window: at least 6.8:1. No application code changed.
+- Remaining: the new screens are not approved. Storage, second tab and scene failure notices have no design yet.
+- Next: MD.4, starting with the token list mapped to the shadcn/ui variables.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
