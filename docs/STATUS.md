@@ -3,23 +3,23 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M3 — Release v0.1 for daily use. M0, M1 and M2 are done
-- Next task: M3.4, five real focus sessions by the owner
-- Implementation status: v0.1 is feature complete. A saved timer with breaks, three scenes, rain and snow, Focus and Zen
+- Active milestone: M4 — Mix ambient sounds. M0 to M3 are done, and M4 is built
+- Next task: M4.1, the owner listens to the loops on headphones. Then M5.1, whose design is still Open
+- Implementation status: v0.1 is complete. After it, three ambient sounds with saved mixes
 
 ## Current objective
 
-Use v0.1 for five real sessions and fix what gets in the way.
+Confirm the sounds by ear, then design tasks and notes.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/ and saving in lib/storage/.
 
 ## Design handoff
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 3, v0.1 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -43,19 +43,21 @@ Read this before implementing or changing the design.
 | Phone: running, settings, Focus, Zen, done, not saved | G1 to G6 |
 | Tablet upright and sideways | G7, G8 |
 | Short window or 200% zoom | G9, G10 |
+| Sounds: window, other states, phone | H1 to H3 |
 
-**Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6 and G1 to G10. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
+**Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10 and H1 to H3. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** Nothing is left to design for v0.1. Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
+**Next.** Tasks and notes need a design before M5. D4 shows an early study of both. Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
 
-Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. v0.1 has static scenes, and layered scenes wait until after it.
+Decided by the owner: studies of notes, workspaces, music and history wait until v0.1 is released. v0.1 has static scenes, and layered scenes wait until after it.
 
 **Git.** The owner allows edits, commits, pushes and pull requests for this work. Pull requests go to main and only the owner merges them.
 
 ## Next tasks
 
-- [ ] M3.4: the owner uses Flow for five focus sessions and records friction in the session log. The automated part of the checklist is done.
-- [ ] M3.4: check by hand what scripts could not, listed in the last log entry.
+- [ ] M4.1: the owner listens to the three sounds in the application on headphones, including where the loops join.
+- [ ] M5.1: agree on the design of tasks with the owner, then add create, edit, complete and archive.
+- [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
 ## Session entry point
@@ -77,7 +79,6 @@ Do not implement entries marked Open or Proposed in Design.
 ## Open questions
 
 - Flow is the working name from package.json. Confirm public branding before publishing.
-- Confirm which audio can be distributed before bundling it in M4.
 - Winter Bus Stop is the default scene. An original 3D render stands in for it, and two free photos stand in for the others. The owner will create the final art.
 - The owner wants layered scenes with switchable details, such as a passing train. The proposed model is in [Design](DESIGN.md#layered-scenes). Review it after v0.1.
 
@@ -184,6 +185,22 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 89 unit tests and build. Scripts drove the production build in Edge on Windows at 390×844, 820×1180, 1180×820, 1440×900, 1920×1080, 3440×1440 and 720×450: scenes, weather, Zen with mouse, keyboard and emulated touch, failed images, reduced motion, hidden tabs, migration and all checks from M2. A session and a break ran offline in an open tab without a request. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within half a second of the deadline. Text contrast, measured on the rendered pixels over all three scenes without weather at 1440×900 and 390×844, was at least 6.2:1. Twenty rounds through all modes left no extra listeners or nodes. Drawing 900 snowflakes at 3440×1440 took 0.2 ms a frame.
 - Not tested: the owner's five sessions, a system notification on screen, real sleep of a computer, a tab hidden for more than five minutes, real browser zoom, screen readers, real touch devices, WebKit and Firefox.
 - Next: M3.4. Start a real session with the usual work, then note here what got in the way.
+
+### 2026-12-24 · M3.4 · done
+
+- The owner reported the focus sessions as done, with no friction and no data loss. Nothing was changed.
+- Not tested, carried over: a system notification on screen, real sleep of a computer, a tab hidden for more than five minutes, real browser zoom, screen readers, real touch devices, WebKit and Firefox.
+- Next: M4.1.
+
+### 2026-12-24 · M4.2 and M4.3 · done, M4.1 · partial
+
+- Added the sound catalog, engine and mixes in lib/audio/, three loops in public/sounds/ and the Sounds window. Settings moved to version 3, and versions 1 and 2 are migrated. Scene and Sounds share components/workspace/tool-window.tsx.
+- The owner approved H1 to H3 and chose attic rain, wood fire and winter wind, all CC0. Rain and wind were cut from the MP3 previews on Freesound, because the originals need an account. All three are 128 kbit/s MP3, 2.3 MB together.
+- What the design did not define is listed in [Design](DESIGN.md#sounds).
+- Found and fixed while checking: in a short window the dock could cover part of the Scene window when the timer was hidden.
+- Checks: lint, typecheck, 121 unit tests and build. All browser scripts from M2 and M3 and new ones for sounds passed against the production build in Edge on Windows, see [Testing](TESTING.md#sounds-checklist). Text contrast in the Sounds window was at least 6.2:1 over all three scenes. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within half a second of the deadline.
+- Not tested: listening in the application itself, a phone with its screen locked, and everything carried over from M3.4.
+- Next: M4.1. Play all three sounds on headphones for a few minutes. After that, study the task card and board for M5.1 on the design canvas.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
@@ -13,7 +13,7 @@ The application uses the root app/ directory, components/ui/, components/workspa
 | lib/storage/          | Validation, transactions, tab coordination, later backup  |
 | components/scenes/    | Scene rendering and weather lifecycle                     |
 | lib/scenes/           | Scene catalog, crossfade steps and particle positions     |
-| lib/audio/            | Audio graph and source adapters                           |
+| lib/audio/            | Sound catalog, audio engine and mixes                     |
 | lib/workspaces/       | Selection, ownership and preset application               |
 
 Keep server-rendered markup deterministic. Read browser state after hydration, show a neutral loading state and prevent default settings from overwriting stored values before loading finishes. Start with a reducer and narrow subscriptions. Introduce Zustand only when shared consumers justify it. Never rerender the entire scene on each timer tick.
@@ -49,9 +49,20 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - Rain and snow are drawn on one canvas. Positions depend only on the time that has passed, so a new intensity moves nothing. At most 900 particles are drawn. Frames stop in a hidden tab, and with reduced motion one still picture is drawn.
 - Neither the image nor the canvas rerenders when the timer ticks.
 
+## Sounds
+
+- lib/audio/catalog.ts lists the sounds with their files, loop points and rights. The files are in public/sounds/. Each recording continues past both loop points, because decoders may shift an MP3 slightly.
+- lib/audio/engine.ts owns one audio graph per page, with a gain for each sound and one for the volume and mute. hooks/use-sounds.ts keeps it above the windows, so closing one does not interrupt playback.
+- The graph is created by the first Play. Before it nothing plays and nothing is requested. A sound that is off is not requested until it is turned up.
+- Playing and mute belong to the page and are not saved. A reload is silent, and Play brings back the saved levels.
+- A sound that did not load waits for Try again or the next Play. The others continue.
+- When another tab starts to play, this one stops. A tab that becomes read-only stops too, because it has no controls.
+- The decoded recordings take up to 56 MB of memory while the page is open.
+- lib/audio/mix.ts holds the rules for levels and mixes. A mix is identified by its name, ignoring case, and saving under an existing name replaces it.
+
 ## Persistence
 
-lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer and completions. Each record holds a schema version and is validated when read. Settings are at version 2, which added the scene and the weather. Version 1 is migrated on reading and written back with the next change. The timer and completions are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer and completions. Each record holds a schema version and is validated when read. Settings are at version 3. Version 2 added the scene and the weather, and version 3 the sounds. Older versions are migrated on reading and written back with the next change. The timer and completions are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
 
 - **Several tabs.** Every command is applied to the saved timer inside one transaction, so all tabs can control the timer. BroadcastChannel tells the others to read again.
 - **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.
@@ -61,7 +72,7 @@ The rules below also apply to later milestones.
 
 Prefer IndexedDB for records that must change atomically. Keep one active interval per browser origin across workspaces. A transaction reads the latest revision, verifies ID and status, writes a completion keyed by interval ID and updates active state. Broadcast changes after commit. Other tabs refresh from storage. A stale action must not resurrect a completed session.
 
-- Settings store schema version, selected workspace, scene, weather and durations. The scene is an ID. If it has left the catalog, the default is shown and the saved ID stays.
+- Settings store schema version, selected workspace, scene, weather, durations, sound levels, volume and mixes. The scene is an ID. If it has left the catalog, the default is shown and the saved ID stays.
 - A completed focus record includes interval ID, workspace ID, optional task ID, duration and completion timestamp. Derive totals from records.
 - A workspace owns task and note IDs. A preset contains presentation choices and duration defaults only. Never copy private records when sharing a preset.
 - Store instants in UTC. Group history in the selected display timezone, initially the device timezone. Use the actual deadline when recovering a late completion.

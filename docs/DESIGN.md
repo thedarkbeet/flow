@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -30,7 +30,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 1 | Three directions | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), closed after screen 1 | Hybrid of A and B chosen |
 | 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
-| 4 | Studies for later releases | | After v0.1 |
+| 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
+| 5 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -154,7 +155,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Status notice | M2 | Approved, F2 to F5 |
 | Scene picker | M3 | Approved in D2, failure in F5 |
 | Slider for weather and sound levels | M3 | Approved in D2 |
-| Sound mixer | M4 | Open |
+| Sound mixer | M4 | Approved, H1 to H3 |
 | Task card and board | M5 | Open |
 | Note editor | M5 | Open |
 | Workspace switcher | M6 | Open |
@@ -203,13 +204,30 @@ A notice is an ordinary window with an icon, a title, one or two sentences and i
 
 The Scene window uses the same corner as notices. While it is open, a saving problem shows as "Not saved" in the timer title, and the notice returns when Scene closes. Zen shows no notices, and they return after it.
 
+### Sounds
+
+**Approved, H1 to H3.** The window sits in the same corner as Scene, so opening one closes the other.
+
+- Saved mixes are buttons above the sliders. The selected one has a delete button. Changing a level clears the selection.
+- A level of zero reads Off. A failed sound shows its message and Try again in place of its slider.
+- Play is the main action and Stop is secondary. Mute stays pressed while it is on.
+- The name of a new mix takes the place of the buttons. An existing name changes Save to Replace.
+- Sound continues in Focus, in Zen and with the window closed. The dock then says On beside Sounds.
+
+The design did not define these points, and they were chosen while building:
+
+- A sound that is still loading shows "…" in place of its percentage.
+- On a phone the mixes show two rows and scroll. The dock does not say On there, but screen readers hear it.
+- The dock has less padding on a phone, from 1024 to 1119 px, and in a short window under 1024 px. In that short window an open tool also hides On and the time of a hidden timer.
+- Notices sit above the dock up to 1023 px instead of 863 px, because the dock is wider.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.
 
 | Window | Margin | Layout | Screens |
 | --- | --- | --- | --- |
-| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom with Scene, Focus and Zen. The timer collapses but does not hide. Scene is a sheet over the dock | D5, G1 to G6 |
+| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom with Scene, Sounds, Focus and Zen. The timer collapses but does not hide. Scene is a sheet over the dock | D5, G1 to G6 |
 | 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left | G7 |
 | 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right | G8 |
 | 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right | D1 to E8 |
@@ -263,3 +281,5 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | Static scenes in v0.1, layers later (D11) | Layers need art that does not exist yet, and v0.1 should reach daily use first | |
 | 2026-12-24 | Scene master of 3840×2160, at least 3440×1440 (D9) | One file covers 16:9 and ultrawide screens | |
 | 2026-12-24 | v0.1 ships the three placeholders from the canvas under their own names | Their rights are known, and the names stay true | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Sounds window with mixes, mute and failures | The owner approved H1 to H3 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Attic rain, wood fire and winter wind as the first sounds | The owner chose from seven CC0 recordings | |
