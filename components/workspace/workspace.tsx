@@ -8,8 +8,10 @@ import { WeatherCanvas } from "@/components/scenes/weather-canvas";
 import { Button } from "@/components/ui/button";
 import { useOverlap } from "@/hooks/use-overlap";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useSounds } from "@/hooks/use-sounds";
 import { useTimer } from "@/hooks/use-timer";
 import { useZenControls } from "@/hooks/use-zen-controls";
+import { SOUNDS } from "@/lib/audio/catalog";
 import { findScene } from "@/lib/scenes/catalog";
 import { remainingMs } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,7 @@ import { Dock } from "./dock";
 import { SAVING_PROBLEM_TITLES, SavingNotice } from "./saving-notice";
 import { SceneNotice } from "./scene-notice";
 import { SceneWindow } from "./scene-window";
+import { SoundsWindow } from "./sounds-window";
 import { TimerStatus } from "./timer-status";
 import { TimerWindow } from "./timer-window";
 import { windowSurface } from "./window";
@@ -25,7 +28,10 @@ import { ZenControls } from "./zen-controls";
 
 type Mode = "workspace" | "focus" | "zen";
 
-/** Below this width one panel shows at a time, and Scene is a sheet over the dock. */
+/** Windows that open from the dock in the same corner, one at a time. */
+type Tool = "scene" | "sounds";
+
+/** Below this width one panel shows at a time, and a tool is a sheet over the dock. */
 const PHONE = "(width < 40rem)";
 
 export function Workspace() {
@@ -33,6 +39,7 @@ export function Workspace() {
   const { loading, timer, settings, problem, readOnly } = controls;
   const scene = findScene(settings.scene);
   const reducedMotion = useReducedMotion();
+  const sounds = useSounds(settings.sounds, !readOnly);
 
   const [mode, setMode] = useState<Mode>("workspace");
   const [timerHidden, setTimerHidden] = useState(false);
@@ -40,25 +47,28 @@ export function Workspace() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resettingId, setResettingId] = useState<string | null>(null);
   const [noticeHidden, setNoticeHidden] = useState(false);
-  const [sceneOpen, setSceneOpen] = useState(false);
+  const [tool, setTool] = useState<Tool | null>(null);
   const [sceneOpened, setSceneOpened] = useState(false);
-  const [sceneCollapsed, setSceneCollapsed] = useState(false);
+  const [toolCollapsed, setToolCollapsed] = useState(false);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const [failedSceneId, setFailedSceneId] = useState<string | null>(null);
   const [sceneNoticeHidden, setSceneNoticeHidden] = useState(false);
 
-  // In a small window the timer and Scene can cover each other. The one that
-  // was opened first then shows collapsed until the other one closes.
-  const [squeezed, setSqueezed] = useState<"timer" | "scene" | null>(null);
-  const openedLast = useRef<"timer" | "scene">("timer");
+  // In a small window the timer and the open tool can cover each other. The one
+  // that was opened first then shows collapsed until the other one closes.
+  const [squeezed, setSqueezed] = useState<"timer" | "tool" | null>(null);
+  const openedLast = useRef<"timer" | "tool">("timer");
 
   const sceneRef = useRef<HTMLElement>(null);
   const timerWindowRef = useRef<HTMLElement>(null);
   const sceneWindowRef = useRef<HTMLElement>(null);
+  const soundsWindowRef = useRef<HTMLElement>(null);
   const zenControlsRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sceneTitleRef = useRef<HTMLHeadingElement>(null);
+  const soundsTitleRef = useRef<HTMLHeadingElement>(null);
   const sceneButtonRef = useRef<HTMLButtonElement>(null);
+  const soundsButtonRef = useRef<HTMLButtonElement>(null);
   const zenButtonRef = useRef<HTMLButtonElement>(null);
   const collapseButtonRef = useRef<HTMLButtonElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
@@ -77,17 +87,19 @@ export function Workspace() {
   const focusMode = mode === "focus";
   const zen = mode === "zen";
   const timerShown = focusMode || (mode === "workspace" && !timerHidden);
-  const sceneShown = mode === "workspace" && sceneOpen && !readOnly;
-  const timerIsCollapsed = timerCollapsed || (sceneShown && squeezed === "timer");
-  const sceneIsCollapsed = sceneCollapsed || (timerShown && squeezed === "scene");
+  const toolShown = mode === "workspace" && tool !== null && !readOnly;
+  const sceneShown = toolShown && tool === "scene";
+  const soundsShown = toolShown && tool === "sounds";
+  const timerIsCollapsed = timerCollapsed || (toolShown && squeezed === "timer");
+  const toolIsCollapsed = toolCollapsed || (timerShown && squeezed === "tool");
   const timerOpen = timerShown && !timerIsCollapsed;
 
   // Only the tab that controls the timer has anything to save.
   const notSaved = problem !== null && !readOnly;
 
-  // Notices and the Scene window share a corner. The timer title keeps the
-  // warning, and the notice returns once Scene is closed. Zen shows no windows.
-  const cornerFree = !zen && !sceneShown;
+  // Notices and tools share a corner. The timer title keeps the warning, and
+  // the notice returns once the tool is closed. Zen shows no windows.
+  const cornerFree = !zen && !toolShown;
   const noticeShown = notSaved && cornerFree && !(noticeHidden && problem === "unavailable");
   const sceneNoticeShown = failedSceneId === scene.id && !sceneNoticeHidden && cornerFree && !noticeShown;
 
@@ -98,13 +110,16 @@ export function Workspace() {
     sceneRef,
   });
 
-  useOverlap(timerWindowRef, sceneWindowRef, timerShown && sceneShown, () => {
+  function squeeze() {
     if (!isPhone()) {
-      setSqueezed(openedLast.current === "scene"
+      setSqueezed(openedLast.current === "tool"
         ? "timer"
-        : "scene");
+        : "tool");
     }
-  });
+  }
+
+  useOverlap(timerWindowRef, sceneWindowRef, timerShown && sceneShown, squeeze);
+  useOverlap(timerWindowRef, soundsWindowRef, timerShown && soundsShown, squeeze);
 
   const onSceneLoad = useCallback(() => setFailedSceneId(null), []);
   const onSceneFail = useCallback((id: string) => {
@@ -145,37 +160,46 @@ export function Workspace() {
     zenButtonRef.current?.focus();
   }
 
-  function openScene() {
-    openedLast.current = "scene";
+  function openTool(next: Tool) {
+    openedLast.current = "tool";
     flushSync(() => {
       setMode("workspace");
-      setSceneOpen(true);
-      setSceneOpened(true);
-      setSceneCollapsed(false);
+      setTool(next);
+      setToolCollapsed(false);
       setSqueezed(null);
+
+      if (next === "scene") {
+        setSceneOpened(true);
+      }
 
       if (isPhone()) {
         setSettingsOpen(false);
       }
     });
-    sceneTitleRef.current?.focus();
+    (next === "scene"
+      ? sceneTitleRef
+      : soundsTitleRef).current?.focus();
   }
 
-  function closeScene() {
+  function closeTool() {
+    const button = tool === "sounds"
+      ? soundsButtonRef
+      : sceneButtonRef;
+
     flushSync(() => {
-      setSceneOpen(false);
+      setTool(null);
       setSqueezed(null);
     });
-    sceneButtonRef.current?.focus();
+    button.current?.focus();
   }
 
-  function toggleSceneCollapsed() {
-    if (sceneIsCollapsed) {
-      openedLast.current = "scene";
+  function toggleToolCollapsed() {
+    if (toolIsCollapsed) {
+      openedLast.current = "tool";
       setSqueezed(null);
     }
 
-    setSceneCollapsed(!sceneIsCollapsed);
+    setToolCollapsed(!toolIsCollapsed);
   }
 
   /** Choosing the scene that failed tries it again. */
@@ -202,7 +226,7 @@ export function Workspace() {
     setSettingsOpen(!settingsOpen);
 
     if (isPhone()) {
-      setSceneOpen(false);
+      setTool(null);
     }
   }
 
@@ -258,7 +282,7 @@ export function Workspace() {
   function showNotice() {
     flushSync(() => {
       setNoticeHidden(false);
-      setSceneOpen(false);
+      setTool(null);
       setSqueezed(null);
     });
     noticeTitleRef.current?.focus();
@@ -297,8 +321,8 @@ export function Workspace() {
     else if (settingsOpen && timerOpen && !focusMode && !readOnly) {
       closeSettings();
     }
-    else if (sceneShown) {
-      closeScene();
+    else if (toolShown) {
+      closeTool();
     }
     else if (zen && !zenControls.visible) {
       zenControls.wake();
@@ -377,12 +401,20 @@ export function Workspace() {
         shown={mode === "workspace"}
         controls={controls}
         sceneShown={sceneShown}
+        soundsShown={soundsShown}
+        soundsPlaying={sounds.playing}
         timerShown={!timerHidden}
         sceneButtonRef={sceneButtonRef}
+        soundsButtonRef={soundsButtonRef}
         timerButtonRef={timerButtonRef}
         focusButtonRef={focusButtonRef}
         zenButtonRef={zenButtonRef}
-        onToggleScene={sceneShown ? closeScene : openScene}
+        onToggleScene={() => sceneShown
+          ? closeTool()
+          : openTool("scene")}
+        onToggleSounds={() => soundsShown
+          ? closeTool()
+          : openTool("sounds")}
         onToggleTimer={toggleTimer}
         onEnterFocus={enterFocus}
         onEnterZen={enterZen}
@@ -391,17 +423,30 @@ export function Workspace() {
         <SceneWindow
           ref={sceneWindowRef}
           shown={sceneShown}
-          collapsed={sceneIsCollapsed}
+          collapsed={sceneShown && toolIsCollapsed}
           withPictures={sceneOpened}
           sceneId={scene.id}
           failedSceneId={failedSceneId}
           weather={settings.weather}
           reducedMotion={reducedMotion}
           titleRef={sceneTitleRef}
-          onToggleCollapsed={toggleSceneCollapsed}
-          onHide={closeScene}
+          onToggleCollapsed={toggleToolCollapsed}
+          onHide={closeTool}
           onChooseScene={chooseScene}
           onChangeWeather={controls.setWeather}
+        />
+      )}
+      {!readOnly && (
+        <SoundsWindow
+          ref={soundsWindowRef}
+          shown={soundsShown}
+          collapsed={soundsShown && toolIsCollapsed}
+          sounds={settings.sounds}
+          controls={sounds}
+          titleRef={soundsTitleRef}
+          onToggleCollapsed={toggleToolCollapsed}
+          onHide={closeTool}
+          onChange={controls.setSounds}
         />
       )}
       <ZenControls
@@ -423,11 +468,16 @@ export function Workspace() {
           />
         )}
         {notSaved && !cornerFree && <p className="sr-only">{SAVING_PROBLEM_TITLES[problem]}</p>}
+        {SOUNDS.filter(({ id }) => sounds.status[id] === "failed").map(({ id, name }) => (
+          <p key={id} className="sr-only">{`${name} did not load`}</p>
+        ))}
         {sceneNoticeShown && (
           <SceneNotice
             name={scene.name}
             onRetry={() => leaveSceneNotice(() => chooseScene(scene.id))}
-            onChoose={readOnly ? undefined : openScene}
+            onChoose={readOnly
+              ? undefined
+              : () => openTool("scene")}
             onHide={() => leaveSceneNotice(() => setSceneNoticeHidden(true))}
           />
         )}

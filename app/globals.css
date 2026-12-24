@@ -151,7 +151,7 @@
     width: 440px;
   }
   /* Too narrow to fit beside the dock. */
-  @media (width < 54rem) {
+  @media (width < 64rem) {
     .notice {
       bottom: calc(var(--edge-bottom) + 70px);
     }
@@ -171,8 +171,27 @@
     }
   }
 
+  /* Five words need less padding where a window opens beside them. */
+  @media (width < 40rem) {
+    .dock {
+      --dock-padding: 8px;
+    }
+  }
+  @media (40rem <= width < 64rem) and (height < 35rem), (64rem <= width < 70rem) {
+    .dock {
+      --dock-padding: 10px;
+    }
+  }
+
+  /* No room for them there. The page title still has the time. */
+  @media (40rem <= width < 64rem) and (height < 35rem) {
+    .dock[data-tool="true"] :is(.dock-time, .dock-extra) {
+      display: none;
+    }
+  }
+
   /* A sheet over the dock on a phone, above the dock on a tablet, then bottom right. */
-  .scene-window {
+  .tool-window {
     position: absolute;
     right: 0;
     bottom: 0;
@@ -185,11 +204,11 @@
     height: 80px;
   }
   @media (width >= 40rem) {
-    .scene-window {
+    .tool-window {
       right: auto;
       bottom: calc(var(--edge-bottom) + 74px);
       left: var(--edge-x);
-      width: 468px;
+      width: var(--tool-width);
       max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 74px);
       border-width: 1px;
       border-radius: 16px;
@@ -199,7 +218,7 @@
     }
   }
   @media (width >= 64rem) {
-    .scene-window {
+    .tool-window {
       right: var(--edge-x);
       bottom: var(--edge-bottom);
       left: auto;
@@ -208,11 +227,11 @@
   }
   /* In a short window it opens to the right of the dock, below the collapsed timer. */
   @media (width >= 40rem) and (height < 35rem) {
-    .scene-window {
+    .tool-window {
       right: var(--edge-x);
       bottom: var(--edge-bottom);
       left: auto;
-      width: min(342px, calc(100vw - 2 * var(--edge-x) - 21.5rem));
+      width: min(342px, calc(100vw - 2 * var(--edge-x) - 23.5rem));
       max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 66px);
     }
     .scene-picture {
