@@ -8,10 +8,10 @@ Read [Status](STATUS.md) before choosing work. The baseline is an existing Next.
 
 **Requires** Start here
 
-- [ ] **M0.1** Inspect the branch, diff, tracked files, package manager, Node version, installed dependencies and CI. Run lint, typecheck and build. Record exact failures and environment constraints before fixing anything.
-- [ ] **M0.2** Reconcile npm and pnpm lockfiles. Check consumers, verify a frozen pnpm install in a clean checkout and document the canonical workflow. Keep any approved removal isolated.
-- [ ] **M0.3** Introduce a minimal TypeScript unit runner such as Vitest, a non-watch test script and a smoke test for a real pure helper. Verify the test directory is linted or document the gap.
-- [ ] **M0.4** Extend PR checks to cover lint, typecheck, unit tests and build. Match the supported Node and pnpm versions. Keep this local release free of database services.
+- [x] **M0.1** Inspect the branch, diff, tracked files, package manager, Node version, installed dependencies and CI. Run lint, typecheck and build. Record exact failures and environment constraints before fixing anything.
+- [x] **M0.2** Reconcile npm and pnpm lockfiles. Check consumers, verify a frozen pnpm install in a clean checkout and document the canonical workflow. Keep any approved removal isolated.
+- [x] **M0.3** Introduce a minimal TypeScript unit runner such as Vitest, a non-watch test script and a smoke test for a real pure helper. Verify the test directory is linted or document the gap.
+- [x] **M0.4** Extend PR checks to cover lint, typecheck, unit tests and build. Match the supported Node and pnpm versions. Keep this local release free of database services.
 
 **Exit condition** A fresh checkout has documented commands and green checks, or explicitly tracked external failures with owners. Never mark failed checks as passed.
 

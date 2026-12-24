@@ -1,13 +1,21 @@
-name: Lint
+name: Checks
 
 on:
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  check:
+    name: ${{ matrix.check }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, typecheck, test, build]
     steps:
       - uses: actions/checkout@v5
       - name: Install pnpm
@@ -18,5 +26,5 @@ jobs:
         with:
           node-version: 22.x
           cache: pnpm
-      - run: pnpm i
-      - run: pnpm lint
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm ${{ matrix.check }}

@@ -151,7 +151,7 @@ workspace functionality.
 
 | Technology | Purpose | Status | Milestone |
 | --- | --- | --- | --- |
-| Vitest | Unit testing | Planned | M0 |
+| Vitest | Unit testing | Adopted | M0 |
 | Testing Library | Component testing | Candidate | M1 |
 | Playwright | End-to-end testing | Planned | M2 |
 

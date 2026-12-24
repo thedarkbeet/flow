@@ -2,15 +2,15 @@
 
 ## Current status
 
-- Project phase: Pre-development
-- Active milestone: M0 — Establish a reproducible baseline. The v0.1 design is approved
-- Next task: M0.1, record the technical baseline
-- Implementation status: Not started
+- Project phase: Development
+- Active milestone: M1 — Build the workspace shell. M0 is done
+- Next task: M1.1, the responsive shell
+- Implementation status: Tooling only
 
 ## Current objective
 
-Establish a reproducible baseline in M0, as its own pull request,
-then build the workspace shell in M1 from the approved design.
+Build the workspace shell in M1 from the approved design,
+as its own pull request.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. No application UI exists yet.
@@ -46,7 +46,7 @@ Read this before implementing or changing the design.
 
 **Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6 and G1 to G10. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** M0.1 to M0.4 as a separate pull request, then M1. [What M1 implements first](DESIGN.md#what-m1-implements-first) lists the order.
+**Next.** M1. [What M1 implements first](DESIGN.md#what-m1-implements-first) lists the order.
 
 Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. The final scene art is not needed before M3.
 
@@ -54,8 +54,6 @@ Decided by the owner: studies of sounds, notes, workspaces, music and history wa
 
 ## Next tasks
 
-- [ ] M0.1: record the technical baseline.
-- [ ] M0.2 to M0.4: lockfiles, unit tests and pull request checks.
 - [ ] M1.1 to M1.3: the workspace shell.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M0 or M1.
 
@@ -78,7 +76,6 @@ Do not implement entries marked Open or Proposed in Design.
 ## Open questions
 
 - Flow is the working name from package.json. Confirm public branding before publishing.
-- Both lockfiles are tracked. Verify install and CI behavior before proposing cleanup.
 - Confirm which artwork and audio can be distributed before bundling assets. A neutral fallback unblocks timer work.
 - Winter Bus Stop is the default scene. An original 3D render stands in for it on the canvas. The owner will create the final art and the other v0.1 scenes.
 - Icon style (D10) is still proposed: words in the dock and Lucide elsewhere, as the approved screens show. Confirm before M1.
@@ -144,6 +141,21 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint. Documentation only.
 - Remaining: icon style, layered scenes and the scene master size are still proposed. Accessibility needs testing in the application.
 - Next: M0.1. Inspect versions, lockfiles and CI, then run lint, typecheck and build and record the results before fixing anything.
+
+### 2026-12-24 · M0.1 · done
+
+- Baseline recorded on main at 7354420, before any fix. Windows 11, Node 26.8.1, pnpm 12.30.1. CI uses Ubuntu with Node 22.x and runs lint only. The last pull request run passed.
+- Checks: `pnpm lint`, `pnpm typecheck` and `pnpm build` each exited 0 with no warnings, both in the working copy and in a clean clone after `pnpm install --frozen-lockfile`. There was nothing to fix.
+- Constraints: no test script exists. Fonts come from next/font/google, so a build needs network access when the font cache is empty. package-lock.json dates from the first commit and no longer matches package.json, and `npm ci` fails with it.
+- Next: M0.2, remove the unused npm lockfile.
+
+### 2026-12-24 · M0.2 to M0.4 · done
+
+- Removed package-lock.json with the owner's approval. Nothing used it: CI, hooks and docs use pnpm, and the repository has no deployments or webhooks.
+- Added Vitest, `pnpm test` and a test of `cn`. Moved @types/node from 20 to 22, which Vitest requires and which matches Node in CI. Recorded supported Node versions in `engines`. Pull requests now run lint, typecheck, test and build as separate jobs.
+- Checks: all four exited 0 locally on Node 26.8.1.
+- Remaining: `pnpm peers check` reports three ESLint plugins that do not list ESLint 10 yet and @vitest/eslint-plugin asking for TypeScript 6. Lint works, so no versions were changed.
+- Next: M1.1. Read the installed Next.js guides, then replace the starter page with the shell.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
