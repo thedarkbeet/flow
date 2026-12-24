@@ -24,7 +24,7 @@ Baseline inspected at 226b967. Recheck the current manifest before installing an
 - The baseline ignores tests/* in ESLint. Check coverage explicitly when introducing tests. No test script or database exists in the inspected manifest.
 - Husky runs lint-staged. The baseline wildcard invokes pnpm lint. Verify how staged paths are forwarded if documentation triggers warnings.
 - The lint workflow runs on pull requests into main. It currently runs lint only. Treat local typecheck and build as separate checks.
-- Both package-lock.json and pnpm-lock.yaml are tracked. Use pnpm for normal work and coordinate cleanup separately. Avoid unrelated dependency upgrades.
+- pnpm-lock.yaml is the only lockfile. Do not commit package-lock.json. Avoid unrelated dependency upgrades.
 - Read installed Next.js documentation for the area being changed. Keep framework-managed AGENTS.md sections intact.
 
 No service credentials should be needed for the first release. Add an example environment file with empty values only when a feature introduces a real configuration requirement.
