@@ -21,6 +21,8 @@ Inject a fake clock. Exercise the reducer without waiting for a real timer.
 | T09 | Import invalid data and retry a valid import                  | No partial writes or duplicate session IDs            |
 | T10 | Finish at 23:59 and recover after midnight                    | Credit belongs to the deadline day in the chosen zone |
 
+T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T07 covers the duration, and the workspace part waits for M6. T09 and T10 belong to later milestones.
+
 ## v0.1 browser checklist
 
 - [ ] On a clean profile, start without signup, set an intention and pause with the keyboard.

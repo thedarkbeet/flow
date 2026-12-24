@@ -2,15 +2,15 @@
 
 ## Baseline and proposed structure
 
-The baseline uses the root app/ directory, components/ui/, components/workspace/, hooks/ and lib/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, hooks/, lib/timer/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
 | app/page.tsx          | Compose the workspace and initial fallback                |
 | components/workspace/ | Dock, intention, panel visibility and accessible controls |
 | lib/timer/            | Pure transitions, duration validation and derived time    |
-| hooks/use-timer.ts    | Browser lifecycle, display refresh and user commands      |
-| lib/storage/          | Schema validation, migrations, transactions and backup    |
+| hooks/                | Browser lifecycle, display refresh, commands, notifications |
+| lib/storage/          | Validation, transactions, tab coordination, later backup  |
 | components/scenes/    | Scene rendering and weather lifecycle                     |
 | lib/audio/            | Audio graph and source adapters                           |
 | lib/workspaces/       | Selection, ownership and preset application               |
@@ -33,7 +33,22 @@ Use integer milliseconds internally. Model interval kind separately from status.
 
 Reconcile expiry before processing any command. Ignore invalid transitions. Compute displayed seconds with `Math.ceil(Math.max(0, deadlineMs - nowMs) / 1000)`. A callback only refreshes the display. Reconcile on mount, visibility change and return from sleep. If many intervals could have elapsed, credit only the one actually started. Paused time never counts. A manual system clock change can affect wall-clock deadlines. Document that limitation.
 
+The reducer in lib/timer/timer.ts returns the new state and, once per completed focus session, a credit to record. Commands other than a start name the interval they were meant for, and a command for another interval is ignored. Also:
+
+- Skipping a break and ending it early both return to idle. Neither gives credit or asks for confirmation.
+- The count of completed focus sessions continues across days, resets and skipped breaks.
+- Focus can last 5 to 180 minutes, a long break 5 to 60 minutes, both in steps of 5. A short break lasts 1 to 30 minutes.
+- Only the components that show the time rerender each second. A small worker reports the end of an interval, because browsers delay timers of hidden pages by up to a minute.
+
 ## Persistence
+
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer and completions. Each record holds a schema version and is validated when read. lib/storage/flow-store.ts keeps one tab in step with it.
+
+- **Several tabs.** Every command is applied to the saved timer inside one transaction, so all tabs can control the timer. BroadcastChannel tells the others to read again.
+- **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.
+- **Data cannot be read.** Nothing is overwritten. Start fresh creates a new database and stores its name in localStorage under flow:database. The old database stays as it is.
+
+The rules below also apply to later milestones.
 
 Prefer IndexedDB for records that must change atomically. Keep one active interval per browser origin across workspaces. A transaction reads the latest revision, verifies ID and status, writes a completion keyed by interval ID and updates active state. Broadcast changes after commit. Other tabs refresh from storage. A stale action must not resurrect a completed session.
 

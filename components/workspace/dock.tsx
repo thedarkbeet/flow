@@ -1,13 +1,17 @@
 import type { Ref } from "react";
 
+import type { TimerControls } from "@/hooks/use-timer";
+
 import { Button } from "@/components/ui/button";
+import { useRemainingSeconds } from "@/hooks/use-remaining-seconds";
+import { formatClock } from "@/lib/timer/format";
 import { cn } from "@/lib/utils";
 
 import { windowSurface } from "./window";
 
 type DockProps = {
   shown: boolean;
-  time: string;
+  controls: TimerControls;
   timerShown: boolean;
   timerButtonRef: Ref<HTMLButtonElement>;
   focusButtonRef: Ref<HTMLButtonElement>;
@@ -17,7 +21,7 @@ type DockProps = {
 
 export function Dock({
   shown,
-  time,
+  controls,
   timerShown,
   timerButtonRef,
   focusButtonRef,
@@ -45,12 +49,27 @@ export function Dock({
         Timer
         {timerShown
           ? <span aria-hidden="true" className="absolute inset-x-4.5 bottom-1.5 h-0.75 rounded-full bg-primary" />
-          : <span className="ml-1.5 text-ring tabular-nums">{time}</span>}
+          : <DockTime controls={controls} />}
       </Button>
       <span aria-hidden="true" className="mx-1 h-6 w-px bg-border max-sm:hidden" />
       <Button ref={focusButtonRef} variant="ghost" size="dock" className="max-sm:flex-1" onClick={onEnterFocus}>
         Focus
       </Button>
     </nav>
+  );
+}
+
+function DockTime({ controls: { timer, settings } }: { controls: TimerControls }) {
+  const seconds = useRemainingSeconds(timer);
+  const time = formatClock(timer.status === "idle"
+    ? settings.durations.focus / 1000
+    : seconds);
+
+  return (
+    <span className="ml-1.5 text-ring tabular-nums">
+      {timer.status === "completed"
+        ? "Done"
+        : time}
+    </span>
   );
 }
