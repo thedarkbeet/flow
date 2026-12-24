@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The baseline uses the root app/ directory, components/ui/, components/theme-provider.tsx, hooks/ and lib/. Keep those paths. Add features only as their milestones begin.
+The baseline uses the root app/ directory, components/ui/, components/workspace/, hooks/ and lib/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
