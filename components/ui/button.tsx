@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-base whitespace-nowrap transition-[background-color,border-color,color] duration-140 ease-flow select-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-base whitespace-nowrap transition-[background-color,border-color,color] duration-140 ease-flow select-none disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -17,7 +17,9 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-12 px-5.5",
+        action: "h-12 px-5.5 max-sm:h-13 max-sm:text-lg",
         dock: "h-12 px-4.5",
+        step: "size-11 [&_svg]:size-4.5",
         icon: "size-11 text-muted-foreground hover:text-foreground active:text-foreground [&_svg]:size-4.5",
       },
     },
