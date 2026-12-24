@@ -27,3 +27,9 @@ export function stepDuration(key: keyof Durations, value: number, direction: 1 |
 
   return Math.min(max, Math.max(min, value + direction * step));
 }
+
+export function isDuration(key: keyof Durations, value: unknown): value is number {
+  const { min, max } = LIMITS[key];
+
+  return Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+}

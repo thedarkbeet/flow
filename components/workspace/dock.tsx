@@ -59,10 +59,10 @@ export function Dock({
   );
 }
 
-function DockTime({ controls: { timer, durations } }: { controls: TimerControls }) {
+function DockTime({ controls: { timer, settings } }: { controls: TimerControls }) {
   const seconds = useRemainingSeconds(timer);
   const time = formatClock(timer.status === "idle"
-    ? durations.focus / 1000
+    ? settings.durations.focus / 1000
     : seconds);
 
   return (

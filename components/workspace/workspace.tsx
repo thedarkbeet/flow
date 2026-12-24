@@ -9,34 +9,46 @@ import { remainingMs } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
 
 import { Dock } from "./dock";
+import { SavingNotice } from "./saving-notice";
 import { TimerStatus } from "./timer-status";
 import { TimerWindow } from "./timer-window";
 import { windowSurface } from "./window";
 
 export function Workspace() {
   const controls = useTimer();
-  const { timer } = controls;
+  const { timer, problem, readOnly } = controls;
 
   const [focusMode, setFocusMode] = useState(false);
   const [timerHidden, setTimerHidden] = useState(false);
   const [timerCollapsed, setTimerCollapsed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resettingId, setResettingId] = useState<string | null>(null);
-  const [intention, setIntention] = useState("");
+  const [noticeHidden, setNoticeHidden] = useState(false);
 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const collapseButtonRef = useRef<HTMLButtonElement>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
+  const noticeTitleRef = useRef<HTMLHeadingElement>(null);
+  const notSavedRef = useRef<HTMLButtonElement>(null);
   const timerButtonRef = useRef<HTMLButtonElement>(null);
   const focusButtonRef = useRef<HTMLButtonElement>(null);
   const exitButtonRef = useRef<HTMLButtonElement>(null);
 
   // The question belongs to one session and goes away when that session ends.
-  const confirmingReset = (timer.status === "running" || timer.status === "paused")
+  const confirmingReset = !readOnly
+    && (timer.status === "running" || timer.status === "paused")
     && timer.interval.id === resettingId;
   const timerOpen = !timerHidden && !timerCollapsed;
+
+  // Only the tab that controls the timer has anything to save.
+  const notSaved = problem !== null && !readOnly;
+  const noticeShown = notSaved && !(noticeHidden && problem === "unavailable");
+
+  if (noticeHidden && !notSaved) {
+    setNoticeHidden(false);
+  }
 
   // Each change below removes the control that caused it, so the new state is
   // applied first and focus then moves to a control that is still visible.
@@ -93,6 +105,25 @@ export function Workspace() {
     settingsButtonRef.current?.focus();
   }
 
+  function hideNotice() {
+    flushSync(() => setNoticeHidden(true));
+    (notSavedRef.current ?? collapseButtonRef.current)?.focus();
+  }
+
+  function showNotice() {
+    flushSync(() => setNoticeHidden(false));
+    noticeTitleRef.current?.focus();
+  }
+
+  async function leaveNotice(action: () => Promise<void>) {
+    await action();
+
+    // The notice is gone if saving works again, and focus went with it.
+    if (document.activeElement === document.body) {
+      (titleRef.current ?? collapseButtonRef.current)?.focus();
+    }
+  }
+
   // Escape closes one thing at a time.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) {
@@ -102,7 +133,7 @@ export function Workspace() {
     if (confirmingReset && timerOpen) {
       cancelReset();
     }
-    else if (settingsOpen && timerOpen && !focusMode) {
+    else if (settingsOpen && timerOpen && !focusMode && !readOnly) {
       closeSettings();
     }
     else if (focusMode) {
@@ -121,7 +152,7 @@ export function Workspace() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">Flow</h1>
-      <TimerStatus timer={timer} />
+      <TimerStatus controls={controls} />
       <TimerWindow
         controls={controls}
         shown={focusMode || !timerHidden}
@@ -129,16 +160,17 @@ export function Workspace() {
         focusMode={focusMode}
         settingsOpen={settingsOpen}
         confirmingReset={confirmingReset}
-        intention={intention}
+        notSaved={notSaved && !noticeShown}
         titleRef={titleRef}
         collapseButtonRef={collapseButtonRef}
         settingsButtonRef={settingsButtonRef}
         resetButtonRef={resetButtonRef}
         keepButtonRef={keepButtonRef}
-        onIntentionChange={setIntention}
+        notSavedRef={notSavedRef}
         onToggleCollapsed={() => setTimerCollapsed(!timerCollapsed)}
         onToggleSettings={() => setSettingsOpen(!settingsOpen)}
         onHide={hideTimer}
+        onShowNotice={showNotice}
         onAskReset={askReset}
         onCancelReset={cancelReset}
         onReset={controls.reset}
@@ -163,6 +195,18 @@ export function Workspace() {
         onToggleTimer={toggleTimer}
         onEnterFocus={enterFocus}
       />
+      {/* Always present, so that screen readers notice when a message appears. */}
+      <div role="status">
+        {noticeShown && (
+          <SavingNotice
+            problem={problem}
+            titleRef={noticeTitleRef}
+            onRetry={() => leaveNotice(controls.retrySaving)}
+            onStartFresh={() => leaveNotice(controls.startFresh)}
+            onHide={hideNotice}
+          />
+        )}
+      </div>
     </main>
   );
 }

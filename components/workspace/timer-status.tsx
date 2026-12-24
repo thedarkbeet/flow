@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 
-import type { TimerState } from "@/lib/timer/timer";
+import type { TimerControls } from "@/hooks/use-timer";
 
 import { useRemainingSeconds } from "@/hooks/use-remaining-seconds";
 import { describeTitle, describeTransition } from "@/lib/timer/describe";
 
 /** Reports the timer outside its window: in the tab title and to screen readers. */
-export function TimerStatus({ timer }: { timer: TimerState }) {
+export function TimerStatus({ controls: { timer, problem } }: { controls: TimerControls }) {
   const title = describeTitle(timer, useRemainingSeconds(timer));
 
   useEffect(() => {
@@ -23,5 +23,5 @@ export function TimerStatus({ timer }: { timer: TimerState }) {
     };
   }, [title]);
 
-  return <p role="status" className="sr-only">{describeTransition(timer)}</p>;
+  return <p role="status" className="sr-only">{describeTransition(timer, problem === null)}</p>;
 }

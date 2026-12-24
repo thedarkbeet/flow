@@ -1,33 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
+import type { Channel, FlowStore } from "@/lib/storage/flow-store";
 import type { Durations } from "@/lib/timer/durations";
-import type { TimerCommand } from "@/lib/timer/timer";
 
-import { DEFAULT_DURATIONS } from "@/lib/timer/durations";
-import { createIdleTimer, transition } from "@/lib/timer/timer";
+import { createFlowStore, INITIAL_SNAPSHOT } from "@/lib/storage/flow-store";
+import { createRepository } from "@/lib/storage/repository";
+import { remainingMs } from "@/lib/timer/timer";
 
 import { onEverySecond } from "./use-remaining-seconds";
 
 // Reusable workspaces arrive in M6. Until then every interval belongs to this one.
 const DEFAULT_WORKSPACE_ID = "default";
 
+const DATABASE_NAME_KEY = "flow:database";
+
+/** Connects the workspace to saved data and to the clock. */
 export function useTimer() {
-  const [timer, setTimer] = useState(() => createIdleTimer());
-  const [durations, setDurations] = useState(DEFAULT_DURATIONS);
+  const [store] = useState(createBrowserStore);
+  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, () => INITIAL_SNAPSHOT);
+  const { timer, settings } = snapshot;
 
-  function send(command: TimerCommand) {
-    const now = Date.now();
-
-    setTimer(current => transition(current, command, now).state);
-  }
+  useStoreLifecycle(store);
 
   useEffect(
     () => onEverySecond(timer, () => {
-      const now = Date.now();
-
-      setTimer(current => transition(current, { type: "reconcile" }, now).state);
+      if (remainingMs(timer, Date.now()) === 0) {
+        void store.send({ type: "reconcile" });
+      }
     }),
-    [timer],
+    [store, timer],
   );
 
   const intervalId = timer.status === "idle"
@@ -35,30 +36,85 @@ export function useTimer() {
     : timer.interval.id;
 
   return {
-    timer,
-    durations,
-    setDuration: (key: keyof Durations, value: number) => setDurations({ ...durations, [key]: value }),
-    startFocus: () => send({
+    ...snapshot,
+    setIntention: (intention: string) => store.changeSettings({ intention }),
+    setDuration: (key: keyof Durations, value: number) =>
+      store.changeSettings({
+        durations: { ...settings.durations, [key]: value },
+      }),
+    startFocus: () => store.send({
       type: "start-focus",
       id: createId(),
-      durationMs: durations.focus,
+      durationMs: settings.durations.focus,
       workspaceId: DEFAULT_WORKSPACE_ID,
     }),
-    startBreak: () => send({
+    startBreak: () => store.send({
       type: "start-break",
       intervalId,
       id: createId(),
-      shortBreakMs: durations.shortBreak,
-      longBreakMs: durations.longBreak,
+      shortBreakMs: settings.durations.shortBreak,
+      longBreakMs: settings.durations.longBreak,
     }),
-    skipBreak: () => send({ type: "skip-break", intervalId }),
-    pause: () => send({ type: "pause", intervalId }),
-    resume: () => send({ type: "resume", intervalId }),
-    reset: () => send({ type: "reset", intervalId }),
+    skipBreak: () => store.send({ type: "skip-break", intervalId }),
+    pause: () => store.send({ type: "pause", intervalId }),
+    resume: () => store.send({ type: "resume", intervalId }),
+    reset: () => store.send({ type: "reset", intervalId }),
+    retrySaving: store.retry,
+    startFresh: store.startFresh,
   };
 }
 
 export type TimerControls = ReturnType<typeof useTimer>;
+
+function useStoreLifecycle(store: FlowStore) {
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === "visible") {
+        void store.refresh();
+      }
+    }
+
+    function onStorage(event: StorageEvent) {
+      if (event.key === DATABASE_NAME_KEY) {
+        void store.reopen();
+      }
+    }
+
+    store.start();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onVisible);
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      store.stop();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [store]);
+}
+
+/** Touches no browser API until the store starts, so it also runs on the server. */
+function createBrowserStore(): FlowStore {
+  return createFlowStore({
+    repository: createRepository({
+      read: () => {
+        try {
+          return localStorage.getItem(DATABASE_NAME_KEY);
+        }
+        catch {
+          return null;
+        }
+      },
+      write: name => localStorage.setItem(DATABASE_NAME_KEY, name),
+    }),
+    // Missing without a secure context, whatever the types say.
+    locks: (globalThis.navigator as Navigator | undefined)?.locks,
+    openChannel: () => typeof BroadcastChannel === "undefined"
+      ? null
+      : new BroadcastChannel("flow") as Channel,
+  });
+}
 
 /** Works without a secure context, unlike crypto.randomUUID. */
 function createId(): string {

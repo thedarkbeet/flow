@@ -143,6 +143,33 @@
 }
 
 @layer components {
+  /* Bottom right, beside the dock. It never covers the timer in a low window. */
+  .notice {
+    position: absolute;
+    right: var(--edge-x);
+    bottom: var(--edge-bottom);
+    width: 440px;
+  }
+  @media (width < 48rem) {
+    .notice {
+      bottom: calc(var(--edge-bottom) + 70px);
+    }
+  }
+  @media (width < 40rem) {
+    .notice {
+      left: var(--edge-x);
+      width: auto;
+    }
+  }
+  @media (width >= 40rem) and (height < 45rem) {
+    .notice {
+      bottom: var(--edge-bottom);
+      max-width: calc(100vw - 2 * var(--edge-x) - 26rem - 12px);
+      max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom));
+      overflow-y: auto;
+    }
+  }
+
   /* Fades an element in and out. While hidden it takes no focus or pointer. */
   .presence {
     transition: opacity 200ms var(--ease-flow), translate 200ms var(--ease-flow);

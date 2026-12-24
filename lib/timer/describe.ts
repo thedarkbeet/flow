@@ -25,7 +25,7 @@ export function describeTime(timer: TimerState, seconds: number): string {
 }
 
 /** Message that replaces the digits once an interval is over. */
-export function describeCompletion(timer: TimerState & { status: "completed" }) {
+export function describeCompletion(timer: TimerState & { status: "completed" }, saved: boolean) {
   if (timer.interval.kind !== "focus") {
     return { title: "Break is over", detail: "Start when you are ready." };
   }
@@ -34,12 +34,12 @@ export function describeCompletion(timer: TimerState & { status: "completed" }) 
     title: "Session done",
     detail: nextBreakKind(timer.completedFocusCount) === "long-break"
       ? "Four sessions. Time for a longer break."
-      : `${formatWords(timer.interval.durationMs / 1000)} of focus.`,
+      : `${formatWords(timer.interval.durationMs / 1000)} of focus${saved ? ", saved" : ""}.`,
   };
 }
 
 /** Spoken when the state changes. It never contains running time. */
-export function describeTransition(timer: TimerState): string {
+export function describeTransition(timer: TimerState, saved: boolean): string {
   switch (timer.status) {
     case "idle":
       return "";
@@ -48,7 +48,7 @@ export function describeTransition(timer: TimerState): string {
     case "paused":
       return `Paused, ${formatWords(Math.ceil(timer.remainingMs / 1000))} remaining`;
     case "completed": {
-      const { title, detail } = describeCompletion(timer);
+      const { title, detail } = describeCompletion(timer, saved);
 
       return `${title}. ${detail}`;
     }
@@ -62,7 +62,7 @@ export function describeTitle(timer: TimerState, seconds: number): string | null
   }
 
   if (timer.status === "completed") {
-    return describeCompletion(timer).title;
+    return describeCompletion(timer, false).title;
   }
 
   const time = formatClock(seconds);

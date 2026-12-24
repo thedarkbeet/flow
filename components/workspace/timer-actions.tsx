@@ -92,7 +92,7 @@ export function ResetConfirmation({ elapsedSeconds, keepRef, onKeep, onReset }: 
   );
 }
 
-function primaryAction({ timer, durations, ...send }: TimerControls): Action {
+function primaryAction({ timer, settings: { durations }, ...send }: TimerControls): Action {
   if (timer.status === "idle") {
     return { label: "Start", onClick: send.startFocus };
   }

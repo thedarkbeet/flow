@@ -47,16 +47,17 @@ it("names the time for screen readers", () => {
 });
 
 it("describes completion", () => {
-  expect(describeCompletion(completed(1)).detail).toBe("25 minutes of focus.");
-  expect(describeCompletion(completed(4)).detail).toBe("Four sessions. Time for a longer break.");
-  expect(describeCompletion(completed(1, "break")).title).toBe("Break is over");
+  expect(describeCompletion(completed(1), true).detail).toBe("25 minutes of focus, saved.");
+  expect(describeCompletion(completed(1), false).detail).toBe("25 minutes of focus.");
+  expect(describeCompletion(completed(4), true).detail).toBe("Four sessions. Time for a longer break.");
+  expect(describeCompletion(completed(1, "break"), true).title).toBe("Break is over");
 });
 
 it("announces transitions without running time", () => {
-  expect(describeTransition(createIdleTimer())).toBe("");
-  expect(describeTransition(running)).toBe("Focus running");
-  expect(describeTransition(paused)).toBe("Paused, 12 minutes 7 seconds remaining");
-  expect(describeTransition(completed(1))).toBe("Session done. 25 minutes of focus.");
+  expect(describeTransition(createIdleTimer(), true)).toBe("");
+  expect(describeTransition(running, true)).toBe("Focus running");
+  expect(describeTransition(paused, true)).toBe("Paused, 12 minutes 7 seconds remaining");
+  expect(describeTransition(completed(1), false)).toBe("Session done. 25 minutes of focus.");
 });
 
 it("builds the tab title", () => {

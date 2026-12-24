@@ -49,8 +49,8 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 - [x] **M2.1** Implement a pure interval state machine with injected time. Cover start, pause, resume, reset, expiry, short break and long break before wiring the UI.
 - [x] **M2.2** Bind the timer and duration settings. Derive display from the deadline. Update the document title and restore it on cleanup. Announce transitions without announcing each tick.
-- [ ] **M2.3** Persist versioned preferences, intention, running or paused state and completed session IDs. Recover after reload, sleep and hidden tabs. Handle corrupted data and unavailable storage.
-- [ ] **M2.4** Prevent duplicate completion in two tabs. Serialize writes, reconcile on visibility changes and offer a read-only secondary tab when safe coordination is unavailable.
+- [x] **M2.3** Persist versioned preferences, intention, running or paused state and completed session IDs. Recover after reload, sleep and hidden tabs. Handle corrupted data and unavailable storage.
+- [x] **M2.4** Prevent duplicate completion in two tabs. Serialize writes, reconcile on visibility changes and offer a read-only secondary tab when safe coordination is unavailable.
 - [ ] **M2.5** Add visible completion, optional user-enabled notifications and explicit break start. Confirm reset when progress exists. Verify denied permissions and muted devices.
 
 **Exit condition** Run a real session plus accelerated boundary tests. Refresh, sleep and resume without time drift or duplicate credit. A user can finish a break and start again.

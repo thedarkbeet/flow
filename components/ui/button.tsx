@@ -19,6 +19,7 @@ const buttonVariants = cva(
         default: "h-12 px-5.5",
         action: "h-12 px-5.5 max-sm:h-13 max-sm:text-lg",
         dock: "h-12 px-4.5",
+        warning: "h-11 gap-1.75 px-2.5 text-[15px] [&_svg]:size-4",
         step: "size-11 [&_svg]:size-4.5",
         icon: "size-11 text-muted-foreground hover:text-foreground active:text-foreground [&_svg]:size-4.5",
       },
