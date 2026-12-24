@@ -45,13 +45,13 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | D7 | Backdrop blur | No blur. Windows are 84% opaque, which keeps text readable over any scene | MD.4 | Approved |
 | D8 | Who produces scene art | The owner generates it and refines it in Photoshop | MD.3 | Approved |
 | D9 | Scene style and master size | Realistic, on a theme the owner picks. For size, see [scene art](#scene-art) | MD.4 | Style approved, size proposed |
-| D10 | Icon style | Word labels in the dock. Lucide where an icon is needed | MD.4 | Proposed |
+| D10 | Icon style | Word labels in the dock. Lucide where an icon is needed | MD.4 | Approved |
 | D11 | Scene construction | Layered scenes with optional details, see [layered scenes](#layered-scenes). Work on them starts after the interface design is approved | MD.9 | Proposed |
 | D12 | Break color | Teal for break actions, label and progress, always with the cup icon and the word break | MD.4 | Approved |
 
 ## Design tokens
 
-The values below come from round 2. [Variables](#variables) completes the set. The colors, radius and fonts now in app/globals.css and app/layout.tsx are scaffold defaults and carry no design approval.
+The values below come from round 2. [Variables](#variables) completes the set. Since M1 the exact values live in app/globals.css.
 
 | Use | Value | Status |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Run on 2026-12-24 for v0.1.
 - [x] Focus order, focus indicators and Escape behavior are specified. Focus follows reading order: dock last, Exit focus and Zen controls after the timer.
 - [x] Reduced motion and a missing scene image are designed.
 - [x] Tokens are named, mapped to shadcn/ui variables and approved here.
-- [ ] Typeface license and language coverage are confirmed at the source when Onest is added in M1.2.
+- [x] Typeface license and language coverage are confirmed at the source: Onest is under the SIL Open Font License 1.1 and covers Latin and Cyrillic.
 - [x] No v0.1 screen shows a feature from a later release. D4 is a v0.2 study.
 - [x] Differences from the Vision or Product brief are listed and accepted. The phone timer collapses but does not hide, and Product now says so.
 - [x] The viewports in [Testing](TESTING.md) match the approved layouts.
@@ -252,4 +252,6 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | Moving windows waits for a later release (D6) | Not needed at first | |
 | 2026-12-24 | Studies of sounds, notes, workspaces, music and history wait until v0.1 is released | The owner wants v0.1 first. The D4 study already shows that the style holds dense tools | |
 | 2026-12-24 | Tokens, component states, notices, mode changes and layouts for phone, tablet and short windows | The owner approved F1 to F6 and G1 to G10 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Words in the dock and Lucide elsewhere (D10) | Confirmed by the owner before M1 | |
+| 2026-12-24 | No theme switching and no D shortcut (D2) | The design has one dark tone, so there is nothing to switch | |
 | 2026-12-24 | A new render stands in for Winter Bus Stop | The owner will choose the final scene later | |

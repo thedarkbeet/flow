@@ -28,7 +28,7 @@ features are implemented.
 | shadcn/ui | UI components | Adopted | M0 |
 | Base UI | Accessible component primitives | Adopted | M0 |
 | Lucide React | Icons | Adopted | M0 |
-| next-themes | Theme management | Adopted | M0 |
+| next-themes | Theme management | Rejected | M1 |
 
 ## State management and validation
 
@@ -199,6 +199,7 @@ maintainability or future development.
 | 2026-12-23 | Local-first architecture | Core functionality without authentication |
 | 2026-12-23 | Incremental dependency adoption | Reduce unnecessary complexity |
 | 2026-12-23 | ESLint-based formatting | Maintain a single formatting workflow |
+| 2026-12-24 | Remove next-themes | The approved design has one dark tone |
 
 ## References
 

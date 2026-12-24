@@ -3,17 +3,17 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M1 — Build the workspace shell. M0 is done
-- Next task: M1.1, the responsive shell
-- Implementation status: Tooling only
+- Active milestone: M2 — Ship a reliable timer. M0 and M1 are done
+- Next task: M2.1, the pure interval state machine
+- Implementation status: Workspace shell with an editable intention and Focus. The timer does not run yet
 
 ## Current objective
 
-Build the workspace shell in M1 from the approved design,
-as its own pull request.
+Build a timer that survives reloads, sleep and a second tab,
+starting with pure, tested transitions.
 
 The project has been initialized with Next.js, TypeScript,
-Tailwind CSS and shadcn/ui. No application UI exists yet.
+Tailwind CSS and shadcn/ui. The workspace shell is in components/workspace/.
 
 ## Design handoff
 
@@ -46,7 +46,7 @@ Read this before implementing or changing the design.
 
 **Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6 and G1 to G10. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** M1. [What M1 implements first](DESIGN.md#what-m1-implements-first) lists the order.
+**Next.** M2. Start, Pause, Reset and timer settings appear when they work. Scene and Zen wait for M3.
 
 Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. The final scene art is not needed before M3.
 
@@ -54,8 +54,9 @@ Decided by the owner: studies of sounds, notes, workspaces, music and history wa
 
 ## Next tasks
 
-- [ ] M1.1 to M1.3: the workspace shell.
-- [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M0 or M1.
+- [ ] M2.1: the interval state machine.
+- [ ] M2.2 to M2.5: the running timer, persistence, second tab and completion.
+- [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M2.
 
 ## Session entry point
 
@@ -78,8 +79,6 @@ Do not implement entries marked Open or Proposed in Design.
 - Flow is the working name from package.json. Confirm public branding before publishing.
 - Confirm which artwork and audio can be distributed before bundling assets. A neutral fallback unblocks timer work.
 - Winter Bus Stop is the default scene. An original 3D render stands in for it on the canvas. The owner will create the final art and the other v0.1 scenes.
-- Icon style (D10) is still proposed: words in the dock and Lucide elsewhere, as the approved screens show. Confirm before M1.
-- The scaffold has light, dark and system themes. The approved design has one dark tone, so decide in M1.2 what happens to the theme provider and the D shortcut.
 - The owner wants layered scenes with switchable details, such as a passing train. Decide how much of this belongs in v0.1 before M3.1. The proposed model is in [Design](DESIGN.md#layered-scenes).
 
 ## Session log
@@ -156,6 +155,15 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: all four exited 0 locally on Node 26.8.1.
 - Remaining: `pnpm peers check` reports three ESLint plugins that do not list ESLint 10 yet and @vitest/eslint-plugin asking for TypeScript 6. Lint works, so no versions were changed.
 - Next: M1.1. Read the installed Next.js guides, then replace the starter page with the shell.
+
+### 2026-12-24 · M1.1 to M1.3 · done
+
+- Replaced the starter page with the workspace shell in components/workspace/: timer window, dock, intention field and Focus. Added the approved tokens and Onest. Removed next-themes and the D shortcut with the owner's approval.
+- Start, Reset, Scene, Zen and timer settings are absent because they do not work yet. The timer shows a fixed 25:00. The intention is kept in memory, so a reload clears it until M2.3.
+- In Focus the intention stays an editable field, because the approved screens show it as plain text only once a session runs. The ultrawide type sizes come from screen D4.
+- Checks: lint, typecheck, unit tests and build. A script drove the production build in Edge on Windows at 390×844, 820×1180, 1180×820, 1440×900, 1920×1080, 3440×1440 and 720×450: layout, Focus and back, collapse, hide, kept text, keyboard order, focus ring, Escape, the letter D, reduced motion and a clean console. All passed.
+- Not tested: real browser zoom (720×450 stands in for 200%), screen readers, touch devices, WebKit and Firefox.
+- Next: M2.1. Write the state table from Architecture as a pure reducer in lib/timer/ with injected time, tests T01, T02, T04 and T05 first.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

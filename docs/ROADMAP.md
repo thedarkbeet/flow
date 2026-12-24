@@ -37,9 +37,9 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M0 and MD
 
-- [ ] **M1.1** Replace the demo page with a responsive shell, timer region and compact dock. Reuse the button and theme provider. Keep browser APIs inside client boundaries.
-- [ ] **M1.2** Implement the approved color and spacing tokens from [Design](DESIGN.md), a static fallback and accessible focus styles. Audit the existing D shortcut so typing in fields never toggles the theme.
-- [ ] **M1.3** Add a single editable intention, Focus view and a clear way back. Keep unbuilt controls hidden. Test keyboard navigation, 390 px mobile and 3440 px ultrawide.
+- [x] **M1.1** Replace the demo page with a responsive shell, timer region and compact dock. Reuse the button and theme provider. Keep browser APIs inside client boundaries.
+- [x] **M1.2** Implement the approved color and spacing tokens from [Design](DESIGN.md), a static fallback and accessible focus styles. Audit the existing D shortcut so typing in fields never toggles the theme.
+- [x] **M1.3** Add a single editable intention, Focus view and a clear way back. Keep unbuilt controls hidden. Test keyboard navigation, 390 px mobile and 3440 px ultrawide.
 
 **Exit condition** A user can enter an intention, hide distractions and return without losing text. No placeholder feature appears actionable.
 
