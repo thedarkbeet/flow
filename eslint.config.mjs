@@ -5,7 +5,7 @@ export default antfu(
     type: "app",
     nextjs: true,
     typescript: true,
-    formatters: true,
+    formatters: false,
     stylistic: {
       indent: 2,
       semi: true,
