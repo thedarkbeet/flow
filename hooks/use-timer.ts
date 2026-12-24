@@ -31,6 +31,31 @@ export function useTimer() {
     [store, timer],
   );
 
+  useEffect(() => {
+    if (timer.status !== "running" || typeof Worker === "undefined") {
+      return;
+    }
+
+    const worker = new Worker(new URL("./expiry-worker.ts", import.meta.url));
+
+    function check() {
+      const remaining = remainingMs(timer, Date.now());
+
+      // A timeout can end slightly before the deadline.
+      if (remaining > 0) {
+        worker.postMessage(remaining);
+      }
+      else {
+        void store.send({ type: "reconcile" });
+      }
+    }
+
+    worker.onmessage = check;
+    check();
+
+    return () => worker.terminate();
+  }, [store, timer]);
+
   const intervalId = timer.status === "idle"
     ? ""
     : timer.interval.id;
@@ -38,6 +63,7 @@ export function useTimer() {
   return {
     ...snapshot,
     setIntention: (intention: string) => store.changeSettings({ intention }),
+    setNotify: (notify: boolean) => store.changeSettings({ notify }),
     setDuration: (key: keyof Durations, value: number) =>
       store.changeSettings({
         durations: { ...settings.durations, [key]: value },

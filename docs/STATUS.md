@@ -3,17 +3,17 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M2 — Ship a reliable timer. M0 and M1 are done
-- Next task: M2.1, the pure interval state machine
-- Implementation status: Workspace shell with an editable intention and Focus. The timer does not run yet
+- Active milestone: M3 — Release v0.1 for daily use. M0, M1 and M2 are done
+- Next task: M3.1, the scene catalog
+- Implementation status: A saved timer with breaks, settings, notifications and Focus. There are no scenes yet
 
 ## Current objective
 
-Build a timer that survives reloads, sleep and a second tab,
-starting with pure, tested transitions.
+Add scenes, weather and Zen, then use v0.1 for real sessions.
 
 The project has been initialized with Next.js, TypeScript,
-Tailwind CSS and shadcn/ui. The workspace shell is in components/workspace/.
+Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, the timer in lib/timer/
+and saving in lib/storage/.
 
 ## Design handoff
 
@@ -46,7 +46,7 @@ Read this before implementing or changing the design.
 
 **Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6 and G1 to G10. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** M2. Start, Pause, Reset and timer settings appear when they work. Scene and Zen wait for M3.
+**Next.** M3. Scene and Zen appear in the dock when they work.
 
 Decided by the owner: studies of sounds, notes, workspaces, music and history wait until v0.1 is released. The final scene art is not needed before M3.
 
@@ -54,9 +54,9 @@ Decided by the owner: studies of sounds, notes, workspaces, music and history wa
 
 ## Next tasks
 
-- [ ] M2.1: the interval state machine.
-- [ ] M2.2 to M2.5: the running timer, persistence, second tab and completion.
-- [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M2.
+- [ ] M3.1: the typed scene catalog.
+- [ ] M3.2 to M3.4: weather, Zen, scene settings and the v0.1 checklist.
+- [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
 ## Session entry point
 
@@ -164,6 +164,15 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, unit tests and build. A script drove the production build in Edge on Windows at 390×844, 820×1180, 1180×820, 1440×900, 1920×1080, 3440×1440 and 720×450: layout, Focus and back, collapse, hide, kept text, keyboard order, focus ring, Escape, the letter D, reduced motion and a clean console. All passed.
 - Not tested: real browser zoom (720×450 stands in for 200%), screen readers, touch devices, WebKit and Firefox.
 - Next: M2.1. Write the state table from Architecture as a pure reducer in lib/timer/ with injected time, tests T01, T02, T04 and T05 first.
+
+### 2026-12-24 · M2.1 to M2.5 · done
+
+- Added the timer in lib/timer/, saving and tab coordination in lib/storage/, and the approved states in components/workspace/: settings, reset confirmation, completion, breaks, loading, saving problems and the read-only tab. Notifications are off until the person turns them on, and contain no intention.
+- The owner approved idb and fake-indexeddb, and postponed Zod to M5.4. [Architecture](ARCHITECTURE.md#persistence) describes how saving works.
+- The design did not define the limits and steps of durations, what follows a skipped break, or notices in low windows. The choices are in Architecture and app/globals.css. "Not saved" is not shown while the timer is collapsed.
+- Checks: lint, typecheck, 63 unit tests and build. Scripts drove the production build in Edge on Windows at 390×844, 820×1180, 1180×820, 1440×900, 1920×1080, 3440×1440 and 720×450 with a controlled clock: every timer state, sleep, reload, two tabs, blocked, failing and damaged storage, notification permissions, keyboard order, Escape and reduced motion. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within 0.2 seconds of the deadline.
+- Not tested: a system notification on screen (the scripts replaced the browser API), real sleep of a computer, a tab hidden for more than five minutes, screen readers, touch devices, WebKit and Firefox. Browsers on Android do not support this kind of notification, so the setting is absent there.
+- Next: M3.1. Ask the owner how much of the [layered scenes](DESIGN.md#layered-scenes) belongs in v0.1, then define the scene catalog type and its fallback color.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

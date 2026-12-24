@@ -37,7 +37,7 @@ features are implemented.
 | React hooks | Local component state | Native | M1 |
 | useReducer | Domain state transitions | Native | M2 |
 | Zustand | Shared client state | Candidate | M2 |
-| Zod | Runtime validation | Planned | M2 |
+| Zod | Runtime validation | Planned | M5 |
 
 Prefer local state for isolated UI behavior.
 
@@ -53,8 +53,10 @@ libraries whenever practical.
 | --- | --- | --- | --- |
 | localStorage | Lightweight preferences | Native | M1 |
 | IndexedDB | Structured local persistence | Native | M2 |
-| idb | IndexedDB abstraction | Candidate | M2 |
-| Dexie.js | IndexedDB abstraction | Candidate | M2 |
+| idb | IndexedDB with promises and types | Adopted | M2 |
+| Dexie.js | IndexedDB abstraction | Rejected | M2 |
+| Web Locks API | Control by one tab when storage fails | Native | M2 |
+| BroadcastChannel | Updates between tabs | Native | M2 |
 | PostgreSQL | Server-side persistence | Deferred | M9 |
 | Prisma | Database ORM | Deferred | M9 |
 
@@ -68,8 +70,7 @@ Use localStorage for small, non-sensitive preferences.
 Use IndexedDB for structured application data, transactional
 updates and persistent session history.
 
-Evaluate idb and Dexie.js during M2. Select at most one IndexedDB
-abstraction if the native API introduces unnecessary complexity.
+Use idb for IndexedDB. Do not add a second abstraction.
 
 ## UI and interactions
 
@@ -152,6 +153,7 @@ workspace functionality.
 | Technology | Purpose | Status | Milestone |
 | --- | --- | --- | --- |
 | Vitest | Unit testing | Adopted | M0 |
+| fake-indexeddb | IndexedDB in unit tests | Adopted | M2 |
 | Testing Library | Component testing | Candidate | M1 |
 | Playwright | End-to-end testing | Planned | M2 |
 
@@ -200,6 +202,8 @@ maintainability or future development.
 | 2026-12-23 | Incremental dependency adoption | Reduce unnecessary complexity |
 | 2026-12-23 | ESLint-based formatting | Maintain a single formatting workflow |
 | 2026-12-24 | Remove next-themes | The approved design has one dark tone |
+| 2026-12-24 | idb instead of plain IndexedDB or Dexie.js | Promises and types in a small library, with standard transactions |
+| 2026-12-24 | Postpone Zod to M5.4 | Two small records are validated by hand. Importing backups will need more |
 
 ## References
 

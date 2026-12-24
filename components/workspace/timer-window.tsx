@@ -239,7 +239,7 @@ export function TimerWindow({
                         />
                       ))}
                   {settingsOpen && !focusMode && !readOnly && (
-                    <TimerSettings id={SETTINGS_ID} durations={durations} onDurationChange={controls.setDuration} />
+                    <TimerSettings id={SETTINGS_ID} controls={controls} />
                   )}
                 </div>
               )}

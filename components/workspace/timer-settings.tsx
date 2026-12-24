@@ -1,10 +1,13 @@
 import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import type { TimerControls } from "@/hooks/use-timer";
 import type { Durations } from "@/lib/timer/durations";
 
 import { Button } from "@/components/ui/button";
+import { useNotificationPermission } from "@/hooks/use-notifications";
 import { stepDuration } from "@/lib/timer/durations";
+import { cn } from "@/lib/utils";
 
 const ROWS = [
   { key: "focus", label: "Focus" },
@@ -14,11 +17,11 @@ const ROWS = [
 
 type TimerSettingsProps = {
   id: string;
-  durations: Durations;
-  onDurationChange: (key: keyof Durations, value: number) => void;
+  controls: TimerControls;
 };
 
-export function TimerSettings({ id, durations, onDurationChange }: TimerSettingsProps) {
+export function TimerSettings({ id, controls }: TimerSettingsProps) {
+  const { durations } = controls.settings;
   const ref = useRef<HTMLDivElement>(null);
 
   // In a short window the settings open below the visible part of the timer.
@@ -39,7 +42,7 @@ export function TimerSettings({ id, durations, onDurationChange }: TimerSettings
         // At a limit the button keeps focus, so keyboard users do not lose their place.
         focusableWhenDisabled
         disabled={next === durations[key]}
-        onClick={() => onDurationChange(key, next)}
+        onClick={() => controls.setDuration(key, next)}
       >
         {direction === 1
           ? <Plus aria-hidden="true" />
@@ -60,6 +63,42 @@ export function TimerSettings({ id, durations, onDurationChange }: TimerSettings
           {renderStep(key, label, 1)}
         </div>
       ))}
+      <NotificationSetting controls={controls} />
     </div>
+  );
+}
+
+function NotificationSetting({ controls }: { controls: TimerControls }) {
+  const permission = useNotificationPermission();
+  const blocked = permission === "denied";
+
+  if (permission === "unsupported") {
+    return null;
+  }
+
+  async function change(checked: boolean) {
+    // The browser asks only here, after the person has turned the setting on.
+    controls.setNotify(checked && await Notification.requestPermission() === "granted");
+  }
+
+  return (
+    <>
+      <label className={cn("flex h-11 items-center justify-between", blocked && "text-muted-foreground")}>
+        Notify me when time is up
+        <input
+          type="checkbox"
+          checked={controls.settings.notify && permission === "granted"}
+          disabled={blocked}
+          aria-describedby={blocked ? "notifications-blocked" : undefined}
+          className="mr-2.75 size-5.5 rounded-sm accent-primary disabled:opacity-45"
+          onChange={event => change(event.target.checked)}
+        />
+      </label>
+      {blocked && (
+        <p id="notifications-blocked" className="-mt-1.5 text-[15px]/5.5 text-muted-foreground">
+          Notifications are blocked in your browser settings. Flow still shows when time is up.
+        </p>
+      )}
+    </>
   );
 }
