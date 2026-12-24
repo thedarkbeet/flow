@@ -9,13 +9,14 @@ Use Russian for discussion by default. Write code, UI copy, documentation and co
 3. Treat code and passing tests as evidence of shipped behavior. Treat future sections as proposals. Record discrepancies and resolve them within scope.
 4. Consult the installed Next.js guides before framework changes. Preserve the managed blocks below.
 
-| Topic                      | Read                                 | Inspect                                             |
-| -------------------------- | ------------------------------------ | --------------------------------------------------- |
-| Scope and UX               | [Product](docs/PRODUCT.md)           | app/page.tsx, app/globals.css                       |
-| State, boundaries and time | [Architecture](docs/ARCHITECTURE.md) | app/layout.tsx, components/, lib/                   |
-| Setup and checks           | [Development](docs/DEVELOPMENT.md)   | package.json, eslint.config.mjs, .github/workflows/ |
-| Regression coverage        | [Testing](docs/TESTING.md)           | actual test scripts and fixtures                    |
-| Media, privacy, sync       | [Security](docs/SECURITY.md)         | relevant adapters and storage code                  |
+| Topic                             | Read                                   | Inspect                                             |
+| --------------------------------- | -------------------------------------- | --------------------------------------------------- |
+| Scope and UX                      | [Product](docs/PRODUCT.md)             | app/page.tsx, app/globals.css                       |
+| State, boundaries and time        | [Architecture](docs/ARCHITECTURE.md)   | app/layout.tsx, components/, lib/                   |
+| Setup and checks                  | [Development](docs/DEVELOPMENT.md)     | package.json, eslint.config.mjs, .github/workflows/ |
+| Regression coverage               | [Testing](docs/TESTING.md)             | actual test scripts and fixtures                    |
+| Media, privacy, sync              | [Security](docs/SECURITY.md)           | relevant adapters and storage code                  |
+| Technology stack and dependencies | [Technology Stack](docs/TECH_STACK.md) | package.json, pnpm-lock.yaml                        |
 
 ## Engineering agreements
 
@@ -24,6 +25,34 @@ Use Russian for discussion by default. Write code, UI copy, documentation and co
 - Keep private content local by default. Avoid secrets, analytics payloads containing user text, and unreviewed media sources.
 - Preserve unrelated files and lockfiles. Ask before destructive operations. Commit, push or deploy only when requested.
 - Keep shared instructions here. CLAUDE.md imports this file.
+
+## Dependency management
+
+- Review [Technology Stack](docs/TECH_STACK.md) before introducing dependencies.
+- Install dependencies only when required by the active task.
+- Prefer existing dependencies and native browser APIs.
+- Use pnpm for all package management operations.
+- Do not install packages solely because they appear in the roadmap.
+- Follow the adoption status defined in the technology stack.
+- Evaluate compatibility, maintenance, security and bundle size.
+- Avoid introducing libraries with overlapping responsibilities.
+- Explain significant deviations from the planned technology stack.
+- Keep major dependency upgrades separate from feature implementation.
+- Update the technology stack when adopting or replacing technologies.
+- Verify lint, type checking, available tests and build after dependency changes.
+- Use ESLint and Antfu stylistic rules for code formatting.
+- Do not introduce Prettier or additional formatting tools without approval.
+
+## Architecture decisions
+
+- Preserve the local-first architecture.
+- Keep core functionality independent from authentication and cloud services.
+- Prefer simple, maintainable solutions.
+- Avoid premature abstractions and speculative features.
+- Keep domain logic independent from UI components.
+- Separate application state, persistent data and rendering state.
+- Discuss significant architectural changes before implementation.
+- Document decisions that affect future development.
 
 ## Finish a session
 
