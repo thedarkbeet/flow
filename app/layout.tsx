@@ -1,23 +1,23 @@
-import { Geist_Mono, Montserrat, Roboto } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+
+import { Onest } from "next/font/google";
 
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { cn } from "@/lib/utils";
 
-const robotoHeading = Roboto({
-  subsets: ["latin"],
-  variable: "--font-heading",
+const onest = Onest({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-onest",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
+export const metadata: Metadata = {
+  title: "Flow",
+  description: "A personal workspace for focused work.",
+};
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#0a101d",
+};
 
 export default function RootLayout({
   children,
@@ -25,14 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", montserrat.variable, robotoHeading.variable)}
-    >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+    <html lang="en" className={`${onest.variable} antialiased`}>
+      <body>{children}</body>
     </html>
   );
 }
