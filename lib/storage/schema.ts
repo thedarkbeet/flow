@@ -1,7 +1,9 @@
+import type { SoundSettings } from "@/lib/audio/mix";
 import type { Weather } from "@/lib/scenes/weather";
 import type { Durations } from "@/lib/timer/durations";
 import type { FocusRecord, Interval, TimerState } from "@/lib/timer/timer";
 
+import { DEFAULT_SOUNDS, isSoundSettings } from "@/lib/audio/mix";
 import { DEFAULT_SCENE_ID } from "@/lib/scenes/catalog";
 import { DEFAULT_WEATHER, isWeather } from "@/lib/scenes/weather";
 import { DEFAULT_DURATIONS, isDuration } from "@/lib/timer/durations";
@@ -9,8 +11,8 @@ import { DEFAULT_DURATIONS, isDuration } from "@/lib/timer/durations";
 /** Version of the timer and of completed sessions. */
 export const SCHEMA_VERSION = 1;
 
-/** Version 2 added the scene and the weather. */
-export const SETTINGS_VERSION = 2;
+/** Version 2 added the scene and the weather, version 3 the sounds. */
+export const SETTINGS_VERSION = 3;
 
 export const MAX_INTENTION_LENGTH = 200;
 
@@ -23,6 +25,7 @@ export type Settings = {
   /** May name a scene that has left the catalog. See findScene. */
   scene: string;
   weather: Weather;
+  sounds: SoundSettings;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -31,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   notify: false,
   scene: DEFAULT_SCENE_ID,
   weather: DEFAULT_WEATHER,
+  sounds: DEFAULT_SOUNDS,
 };
 
 export type StoredSettings = Settings & { schemaVersion: number };
@@ -48,7 +52,7 @@ export type StoredCompletion = FocusRecord & { schemaVersion: number };
 export class UnreadableDataError extends Error {}
 
 export function parseSettings(value: unknown): Settings {
-  const { durations, intention, notify, scene, weather } = migrateSettings(value);
+  const { durations, intention, notify, scene, weather, sounds } = migrateSettings(value);
 
   if (
     !isRecord(durations)
@@ -61,6 +65,7 @@ export function parseSettings(value: unknown): Settings {
     || typeof scene !== "string"
     || scene.length > MAX_SCENE_ID_LENGTH
     || !isWeather(weather)
+    || !isSoundSettings(sounds)
   ) {
     throw new UnreadableDataError("Invalid settings");
   }
@@ -75,13 +80,25 @@ export function parseSettings(value: unknown): Settings {
     notify,
     scene,
     weather: { kind: weather.kind, intensity: weather.intensity },
+    sounds: {
+      volume: sounds.volume,
+      levels: sounds.levels,
+      mixes: sounds.mixes,
+      mix: sounds.mix,
+    },
   };
 }
 
 /** Brings older settings to the current version. The next save writes the result. */
 function migrateSettings(value: unknown): Record<string, unknown> {
+  const { scene, weather, sounds } = DEFAULT_SETTINGS;
+
   if (isRecord(value) && value.schemaVersion === 1) {
-    return { ...value, scene: DEFAULT_SETTINGS.scene, weather: DEFAULT_SETTINGS.weather };
+    return { ...value, scene, weather, sounds };
+  }
+
+  if (isRecord(value) && value.schemaVersion === 2) {
+    return { ...value, sounds };
   }
 
   return asRecord(value, SETTINGS_VERSION);
