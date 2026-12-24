@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and awaits the owner's review. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -29,7 +29,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | --- | --- | --- | --- |
 | 1 | Three directions | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), closed after screen 1 | Hybrid of A and B chosen |
 | 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
-| 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Proposed |
+| 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Studies for later releases | | After v0.1 |
 
 ## Decisions to make
@@ -51,7 +51,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 
 ## Design tokens
 
-The values below come from round 2. MD.4 completes the set and maps it to variables. The colors, radius and fonts now in app/globals.css and app/layout.tsx are scaffold defaults and carry no design approval.
+The values below come from round 2. [Variables](#variables) completes the set. The colors, radius and fonts now in app/globals.css and app/layout.tsx are scaffold defaults and carry no design approval.
 
 | Use | Value | Status |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ The values below come from round 2. MD.4 completes the set and maps it to variab
 
 ### Variables
 
-**Proposed, screen F1.** Reuse the shadcn/ui names so that components keep working. There is one set of values, because windows keep one dark tone in every scene.
+**Approved, screen F1.** Reuse the shadcn/ui names so that components keep working. There is one set of values, because windows keep one dark tone in every scene.
 
 | Variable | Value | Use |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ The values below come from round 2. MD.4 completes the set and maps it to variab
 | track (new) | `rgba(179, 192, 214, 0.28)` | Unfilled progress and slider track |
 | radius | 12 px | Controls. Windows use 16 px, segments 9 px |
 
-| Group | Proposed values |
+| Group | Approved values |
 | --- | --- |
 | Type | Timer 136/117 at weight 300, phone `clamp(72px, 30vw, 118px)`. Over an hour 98, phone 86. Message 46/54, intention 19/27, body and buttons 16/24, field 17, window title and labels 15/24. Tabular digits |
 | Space | Steps of 4 px. Window padding 24, phone 20. Controls 48 px high, main action on a phone 52, icon buttons 44 |
@@ -141,15 +141,15 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 
 | Component | First needed | Status |
 | --- | --- | --- |
-| Button and icon button | M1 | Proposed, F1 |
-| Dock | M1 | Approved in D1, states proposed in F1 |
+| Button and icon button | M1 | Approved, F1 |
+| Dock | M1 | Approved in D1, states in F1 |
 | Timer display and controls | M1 | Approved in D1 and E1 to E8 |
-| Intention field | M1 | Approved in E1, states proposed in F1 |
+| Intention field | M1 | Approved in E1, states in F1 |
 | Panel or sheet | M1 | Approved in D2 and D5 |
 | Duration settings | M2 | Approved in E1 |
 | Confirmation dialog | M2 | Approved in E2 |
-| Status notice | M2 | Proposed, F2 to F5 |
-| Scene picker | M3 | Approved in D2, failure proposed in F5 |
+| Status notice | M2 | Approved, F2 to F5 |
+| Scene picker | M3 | Approved in D2, failure in F5 |
 | Slider for weather and sound levels | M3 | Approved in D2 |
 | Sound mixer | M4 | Open |
 | Task card and board | M5 | Open |
@@ -160,16 +160,16 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 
 ## Interaction patterns
 
-Behavior already required by the [Product brief](PRODUCT.md) applies in every direction. The patterns below still need a design.
+Behavior already required by the [Product brief](PRODUCT.md) applies in every direction. The patterns below were approved with round 3.
 
 | Pattern | Rule | Status |
 | --- | --- | --- |
 | Session completion | The message replaces the digits and stays until the person acts | Approved in E3 and E5 |
-| Changing modes | See below, F6 is a working prototype | Proposed |
-| Opening panels | A window fades in and rises 8 px, and fades out in place. Focus moves to its title, and returns to the control that opened it | Proposed |
-| Escape | Closes one thing at a time: confirmation, timer settings, Scene window, then Focus. It never hides the timer. In Zen it first shows the controls and then leaves | Proposed |
-| Changing scenes | Crossfade once the new image has loaded. The old scene stays until then | Proposed |
-| Problems | See [notices](#notices) | Proposed |
+| Changing modes | See below, F6 is a working prototype | Approved |
+| Opening panels | A window fades in and rises 8 px, and fades out in place. Focus moves to its title, and returns to the control that opened it | Approved |
+| Escape | Closes one thing at a time: confirmation, timer settings, Scene window, then Focus. It never hides the timer. In Zen it first shows the controls and then leaves | Approved |
+| Changing scenes | Crossfade once the new image has loaded. The old scene stays until then | Approved |
+| Problems | See [notices](#notices) | Approved |
 
 ### Changing modes
 
@@ -200,7 +200,7 @@ A notice is an ordinary window with an icon, a title, one or two sentences and i
 
 ## Layouts
 
-**Proposed.** Positions follow the size of the window, not the device.
+**Approved.** Positions follow the size of the window, not the device.
 
 | Window | Margin | Layout | Screens |
 | --- | --- | --- | --- |
@@ -215,16 +215,27 @@ A window taller than the free space scrolls inside. A laptop at 200% zoom gets t
 
 ## Review and handoff checklist
 
-- [ ] Every v0.1 state in the brief has a design.
-- [ ] Layouts cover 390×844, 820×1180, 1180×820, 1440×900, 1920×1080 and 3440×1440.
-- [ ] Contrast is measured on dark and bright scenes, at the worst point behind the text.
-- [ ] Focus order, focus indicators and Escape behavior are specified.
-- [ ] Reduced motion and a missing scene image are designed.
-- [ ] Tokens are named, mapped to shadcn/ui variables and approved here.
-- [ ] Typeface licenses and language coverage are confirmed.
-- [ ] No v0.1 screen shows a feature from a later release.
-- [ ] Differences from the [Vision](VISION.md) or [Product brief](PRODUCT.md) are listed and accepted.
-- [ ] The viewports in [Testing](TESTING.md) match the approved layouts.
+Run on 2026-12-24 for v0.1.
+
+- [x] Every v0.1 state in the brief has a design.
+- [x] Layouts cover 390×844, 820×1180, 1180×820, 1440×900, 1920×1080 and 3440×1440. 1920×1080 follows the layout table and has no screen of its own. 3440×1440 is shown by the D4 study.
+- [x] Contrast is calculated with pure white behind a window, which is the worst case for any scene.
+- [x] Focus order, focus indicators and Escape behavior are specified. Focus follows reading order: dock last, Exit focus and Zen controls after the timer.
+- [x] Reduced motion and a missing scene image are designed.
+- [x] Tokens are named, mapped to shadcn/ui variables and approved here.
+- [ ] Typeface license and language coverage are confirmed at the source when Onest is added in M1.2.
+- [x] No v0.1 screen shows a feature from a later release. D4 is a v0.2 study.
+- [x] Differences from the Vision or Product brief are listed and accepted. The phone timer collapses but does not hide, and Product now says so.
+- [x] The viewports in [Testing](TESTING.md) match the approved layouts.
+
+Keyboard use, screen readers, touch and real zoom still have to be tested in the application, in M1.3 and M3.4.
+
+### What M1 implements first
+
+1. Variables and Onest from the [tokens](#design-tokens), replacing the scaffold colors and fonts.
+2. The window, button, icon button and dock with the states in F1.
+3. The shell with the timer region, intention and dock in the positions of the [layout table](#layouts), over a flat fallback color.
+4. Focus with Exit focus, as in D3 and F6. Settings, Scene and Zen stay out of the dock until they work.
 
 ## Decision log
 
@@ -240,4 +251,5 @@ A window taller than the free space scrolls inside. A laptop at 200% zoom gets t
 | 2026-12-24 | Timer states, breaks and Zen, with teal for breaks (D12) | The owner approved screens E1 to E8 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Moving windows waits for a later release (D6) | Not needed at first | |
 | 2026-12-24 | Studies of sounds, notes, workspaces, music and history wait until v0.1 is released | The owner wants v0.1 first. The D4 study already shows that the style holds dense tools | |
+| 2026-12-24 | Tokens, component states, notices, mode changes and layouts for phone, tablet and short windows | The owner approved F1 to F6 and G1 to G10 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | A new render stands in for Winter Bus Stop | The owner will choose the final scene later | |

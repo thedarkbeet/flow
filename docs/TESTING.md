@@ -28,7 +28,7 @@ Inject a fake clock. Exercise the reducer without waiting for a real timer.
 - [ ] Reload running and paused states. Background the tab and return. Verify the title and remaining time.
 - [ ] Test a real focus cycle and short break. Deny notifications. Completion stays visible.
 - [ ] Switch scenes and weather repeatedly. Simulate a failed image. Disable motion and verify rendering stops.
-- [ ] Check 390×844, 1440×900 and 3440×1440. Test zoom at 200%, visible focus, keyboard escape and contrast.
+- [ ] Check 390×844, 820×1180, 1180×820, 1440×900, 1920×1080 and 3440×1440, plus a short 720×450 window. Test zoom at 200%, visible focus, keyboard escape and contrast.
 - [ ] Inspect a production build for hydration warnings, repeated timers and detached listeners.
 
 ## Later releases
