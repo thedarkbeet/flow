@@ -20,3 +20,13 @@ Open [localhost](http://localhost:3000) or the address printed by Next.js.
 Start with [current progress](docs/STATUS.md) and the [implementation plan](docs/ROADMAP.md). The [product brief](docs/PRODUCT.md) explains what belongs in the first release. See [the contributor guide](AGENTS.md) for engineering references and handoff rules.
 
 Flow revisits [Pomodoro Tasks Music](https://github.com/thedarkbeet/pomodoro-tasks-music). The original winter bus stop inspired the first scene.
+
+## Tech stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- shadcn/ui
+
+See the [Technology Stack](docs/TECH_STACK.md) for adopted technologies, planned integrations and dependency decisions.

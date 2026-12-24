@@ -17,7 +17,6 @@ Baseline inspected at 226b967. Recheck the current manifest before installing an
 | pnpm build     | Production build                                      |
 | pnpm start     | Serve an existing production build                    |
 | pnpm lint:fix  | Mutating fixes, review the diff                       |
-| pnpm format    | Broad TS and TSX rewrite, avoid during unrelated work |
 
 ## Repository conventions
 
@@ -29,3 +28,44 @@ Baseline inspected at 226b967. Recheck the current manifest before installing an
 - Read installed Next.js documentation for the area being changed. Keep framework-managed AGENTS.md sections intact.
 
 No service credentials should be needed for the first release. Add an example environment file with empty values only when a feature introduces a real configuration requirement.
+
+## Package management
+
+Flow uses pnpm as its package manager.
+
+Review the [Technology Stack](TECH_STACK.md) before introducing
+new dependencies.
+
+| Command | Purpose |
+| --- | --- |
+| pnpm install | Install project dependencies |
+| pnpm add <package> | Add a runtime dependency |
+| pnpm add -D <package> | Add a development dependency |
+| pnpm remove <package> | Remove a dependency |
+| pnpm outdated | Check available updates |
+| pnpm audit | Review known dependency vulnerabilities |
+| pnpm why <package> | Inspect dependency relationships |
+
+Review package.json and pnpm-lock.yaml after dependency changes.
+
+## Code formatting
+
+Flow uses ESLint with Antfu ESLint Config for code quality
+and formatting.
+
+Run `pnpm lint` to identify issues and `pnpm lint:fix`
+to apply supported automatic fixes.
+
+Formatting preferences include:
+
+- Two-space indentation
+- Double quotes
+- Semicolons
+- Kebab-case source filenames
+- Type aliases for TypeScript object definitions
+- Consistent import ordering
+
+The repository ESLint configuration is the source of truth.
+
+Avoid introducing additional formatting tools or conflicting
+editor-level formatting rules.
