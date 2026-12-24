@@ -2,7 +2,7 @@
 
 Read [Status](STATUS.md) before choosing work. The baseline is an existing Next.js project. Keep the current scaffold. Each checkbox is a reviewable outcome. Split large tasks into smaller changes while retaining the parent ID.
 
-**First target** M0 → M1 → M2 → M3. Stop adding scope until a complete focus session works. For every task, inspect current behavior, implement the smallest useful change, verify it against [Testing](TESTING.md), then record evidence. Check a box only when its outcome is verified. Close a milestone only when its exit condition holds.
+**First target** M0 and MD in parallel → M1 → M2 → M3. Stop adding scope until a complete focus session works. For every task, inspect current behavior, implement the smallest useful change, verify it against [Testing](TESTING.md), then record evidence. Check a box only when its outcome is verified. Close a milestone only when its exit condition holds.
 
 ## M0 · Establish a reproducible baseline
 
@@ -15,12 +15,30 @@ Read [Status](STATUS.md) before choosing work. The baseline is an existing Next.
 
 **Exit condition** A fresh checkout has documented commands and green checks, or explicitly tracked external failures with owners. Never mark failed checks as passed.
 
+## MD · Design & Visual Direction
+
+**Requires** Start here, runs in parallel with M0
+
+Design v0.1 completely and later releases only as structural studies. Follow the rounds in the [Design brief](DESIGN_BRIEF.md) and record approvals in [Design](DESIGN.md). The owner makes every creative decision. This milestone changes no application code.
+
+- [ ] **MD.1** Prepare the design brief, kickoff prompt and reference list. The owner reviews them and corrects anything that misrepresents the product.
+- [x] **MD.2** Explore three distinct visual directions in Claude Design with the same screen and content. The owner chose a hybrid after the first screen. The bright scene check moved to MD.3.
+- [ ] **MD.3** Review the directions side by side. Select one or define a hybrid, and record the reason. Decide the theme model, brand presence and who produces the scene art.
+- [ ] **MD.4** Develop the design system: color, type, spacing, shape, elevation and motion tokens, mapped to the existing shadcn/ui variables, plus core component states.
+- [ ] **MD.5** Design the main workspace with Workspace, Focus and Zen modes, every timer state and the scene picker.
+- [ ] **MD.6** Design widgets and interactions: panels, dock, settings, confirmations, notices and transitions. Add structural studies for sounds, tasks, notes, workspaces, music and history.
+- [ ] **MD.7** Complete responsive v0.1 layouts for mobile, tablet, laptop, desktop and 3440×1440 ultrawide.
+- [ ] **MD.8** Verify contrast over dark and bright scenes, focus visibility, keyboard paths, touch targets, 200% zoom and reduced motion. Fix failures in the design.
+- [ ] **MD.9** Run the review and handoff checklist in Design. Record approved decisions, reconcile Product and Testing, and list what M1 implements first.
+
+**Exit condition** The owner has approved the direction, tokens and v0.1 screens in Design, and M1 can start without inventing visual decisions. Final scene artwork is not required, but its source and format are decided.
+
 ## M1 · Build the workspace shell
 
-**Requires** M0
+**Requires** M0 and MD
 
 - [ ] **M1.1** Replace the demo page with a responsive shell, timer region and compact dock. Reuse the button and theme provider. Keep browser APIs inside client boundaries.
-- [ ] **M1.2** Define semantic color and spacing tokens, a static fallback and accessible focus styles. Audit the existing D shortcut so typing in fields never toggles the theme.
+- [ ] **M1.2** Implement the approved color and spacing tokens from [Design](DESIGN.md), a static fallback and accessible focus styles. Audit the existing D shortcut so typing in fields never toggles the theme.
 - [ ] **M1.3** Add a single editable intention, Focus view and a clear way back. Keep unbuilt controls hidden. Test keyboard navigation, 390 px mobile and 3440 px ultrawide.
 
 **Exit condition** A user can enter an intention, hide distractions and return without losing text. No placeholder feature appears actionable.

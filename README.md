@@ -37,6 +37,8 @@ See the [Technology Stack](docs/TECH_STACK.md) for adopted technologies, planned
 | --- | --- |
 | [Vision](docs/VISION.md) | Product vision, philosophy and long-term goals |
 | [Product](docs/PRODUCT.md) | Product requirements and release scope |
+| [Design brief](docs/DESIGN_BRIEF.md) | Standalone brief for visual exploration |
+| [Design](docs/DESIGN.md) | Approved visual decisions, tokens and patterns |
 | [Architecture](docs/ARCHITECTURE.md) | Application architecture and state management |
 | [Technology Stack](docs/TECH_STACK.md) | Technologies and dependency decisions |
 | [Development](docs/DEVELOPMENT.md) | Development environment and conventions |
