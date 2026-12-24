@@ -145,6 +145,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Remaining: icon style, layered scenes and the scene master size are still proposed. Accessibility needs testing in the application.
 - Next: M0.1. Inspect versions, lockfiles and CI, then run lint, typecheck and build and record the results before fixing anything.
 
+### 2026-12-24 · M0.1 · done
+
+- Baseline recorded on main at 7354420, before any fix. Windows 11, Node 26.8.1, pnpm 12.30.1. CI uses Ubuntu with Node 22.x and runs lint only. The last pull request run passed.
+- Checks: `pnpm lint`, `pnpm typecheck` and `pnpm build` each exited 0 with no warnings, both in the working copy and in a clean clone after `pnpm install --frozen-lockfile`. There was nothing to fix.
+- Constraints: no test script exists. Fonts come from next/font/google, so a build needs network access when the font cache is empty. package-lock.json dates from the first commit and no longer matches package.json, and `npm ci` fails with it.
+- Next: M0.2, remove the unused npm lockfile.
+
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
 ```md
