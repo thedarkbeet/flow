@@ -45,7 +45,8 @@ Run by scripts against the production build in Edge on Windows on 2026-12-24.
 - [x] One file fails: the others play, the timer continues and Try again works.
 - [x] Two tabs, blocked storage, a read-only tab and settings of versions 1 and 2.
 - [x] All sizes above, plus 320×640 and 1024×768.
-- [ ] Listen to all three in the application on headphones, and on a real phone with its screen locked.
+- [x] Listen to all three in the application on headphones, including where the loops join. Reported by the owner.
+- [ ] Listen on a real phone with its screen locked.
 
 ## Later releases
 

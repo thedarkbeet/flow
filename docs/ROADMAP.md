@@ -70,7 +70,7 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M3
 
-- [ ] **M4.1** Prepare licensed rain, fireplace and wind loops with attribution, file size and loop points. Test transitions on headphones.
+- [x] **M4.1** Prepare licensed rain, fireplace and wind loops with attribution, file size and loop points. Test transitions on headphones.
 - [x] **M4.2** Create one audio engine after user interaction. Add per-track gain, master volume, mute, fades and cleanup. Prevent duplicate sources after remount.
 - [x] **M4.3** Save named mixes with track levels. Restore silently and offer one explicit play action. Show individual failures without stopping other tracks.
 

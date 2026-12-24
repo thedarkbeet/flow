@@ -3,7 +3,7 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M5 — Turn intentions into tasks and notes. M0 to M3 are done. M4 is merged, and only the listening check of M4.1 is open
+- Active milestone: M5 — Turn intentions into tasks and notes. M0 to M4 are done
 - Next task: the owner reviews the design of tasks and notes, then M5.1
 - Implementation status: v0.1 is complete. After it, three ambient sounds with saved mixes
 
@@ -58,7 +58,6 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] M4.1: the owner listens to the three sounds in the application on headphones, including where the loops join.
 - [ ] M5.1: get the owner's approval of the design, then add create, edit, complete and archive.
 - [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
@@ -211,6 +210,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: rendered every new screen in Edge and inspected it for cut text and overlaps. Contrast was not measured, because the screens use approved colors, except the solid menu.
 - Remaining: owner approval and the choices in K1 and K2.
 - Next: apply the review, then M5.1.
+
+### 2026-12-24 · M4.1 · done
+
+- The owner listened to rain, fireplace and wind in the application on headphones, including where the loops join, and had no remarks. M4 is closed.
+- Checks: lint. Documentation only.
+- Not tested, carried over: sound on a real phone with its screen locked, and everything carried over from M3.4.
+- Next: the owner's answer on the design of round 5, then M5.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
