@@ -224,6 +224,24 @@ describe("t08: unreadable data", () => {
       },
     ],
     [
+      "damaged sounds",
+      "settings",
+      {
+        ...DEFAULT_SETTINGS,
+        schemaVersion: SETTINGS_VERSION,
+        sounds: { ...DEFAULT_SETTINGS.sounds, volume: 500 },
+      },
+    ],
+    [
+      "damaged settings of the second version",
+      "settings",
+      {
+        ...DEFAULT_SETTINGS,
+        schemaVersion: 2,
+        weather: null,
+      },
+    ],
+    [
       "settings without a scene",
       "settings",
       { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, scene: undefined },
@@ -276,7 +294,7 @@ describe("settings from the first version", () => {
     await writeRaw("settings", first);
   });
 
-  it("are read with the default scene and weather", async () => {
+  it("are read with the default scene, weather and sounds", async () => {
     const { schemaVersion, ...saved } = first;
 
     expect((await tabA.load(nothing, START)).settings).toEqual({
@@ -294,9 +312,56 @@ describe("settings from the first version", () => {
       schemaVersion: SETTINGS_VERSION,
       scene: "evening-lake",
       weather: DEFAULT_SETTINGS.weather,
+      sounds: DEFAULT_SETTINGS.sounds,
     });
     expect((await openTab().load(nothing, START)).settings.scene).toBe("evening-lake");
   });
+});
+
+it("settings from the second version keep everything and gain the sounds", async () => {
+  const { sounds, ...others } = DEFAULT_SETTINGS;
+  const second = {
+    ...others,
+    schemaVersion: 2,
+    intention: "Read",
+    scene: "evening-lake",
+    weather: { kind: "snow", intensity: 80 },
+  };
+
+  await tabA.load(nothing, START);
+  await writeRaw("settings", second);
+
+  const { schemaVersion, ...saved } = second;
+
+  expect((await tabA.load(nothing, START)).settings).toEqual({ ...saved, sounds });
+  expect(await readRaw("settings")).toEqual(second);
+
+  await tabA.saveSettings({ notify: true });
+
+  expect(await readRaw("settings")).toEqual({
+    ...second,
+    schemaVersion: SETTINGS_VERSION,
+    notify: true,
+    sounds,
+  });
+});
+
+it("keeps saved mixes", async () => {
+  const sounds = {
+    volume: 30,
+    levels: { rain: 40, wind: 15 },
+    mixes: [
+      {
+        name: "Дождь",
+        levels: { rain: 40, wind: 15 },
+      },
+    ],
+    mix: "Дождь",
+  };
+
+  await tabA.saveSettings({ sounds });
+
+  expect((await openTab().load(nothing, START)).settings.sounds).toEqual(sounds);
 });
 
 it("keeps the ID of a scene that has left the catalog", async () => {

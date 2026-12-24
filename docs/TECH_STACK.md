@@ -109,8 +109,8 @@ Provide static fallbacks and configurable effect intensity.
 
 | Technology | Purpose | Status | Milestone |
 | --- | --- | --- | --- |
-| Web Audio API | Ambient sound mixer | Native | M4 |
-| HTMLMediaElement | Audio playback | Native | M4 |
+| Web Audio API | Ambient sound mixer, adopted without a library | Native | M4 |
+| HTMLMediaElement | Audio playback | Native | M7 |
 | Media Session API | System media controls | Candidate | M4 |
 | Internet Radio | Radio streaming | Planned | M7 |
 | YouTube IFrame API | Embedded video playback | Candidate | M7 |

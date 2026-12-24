@@ -62,7 +62,7 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 - [x] **M3.1** Add a typed scene catalog with Winter Bus Stop, Evening lake and Snowy valley. Rocky Mountains and Forest Cabin replace the two photos when the owner's art is ready. Record rights, dimensions and fallback colors. Load the active scene first.
 - [x] **M3.2** Implement independent rain, snow and off settings with adjustable intensity. Bound particle count, honor reduced motion and stop rendering in hidden tabs.
 - [x] **M3.3** Persist scene settings and add Zen mode with keyboard escape. Verify the timer is accessible over every image and a failed asset leaves controls usable.
-- [ ] **M3.4** Run the v0.1 checklist, record device results and use the app for five focus sessions. Log friction and fix any data loss before expanding scope.
+- [x] **M3.4** Run the v0.1 checklist, record device results and use the app for five focus sessions. Log friction and fix any data loss before expanding scope.
 
 **Exit condition** The owner can work for a full session without signup, music integrations or a network request after the initial assets load. Verify this in an already open tab.
 
@@ -71,8 +71,8 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 **Requires** M3
 
 - [ ] **M4.1** Prepare licensed rain, fireplace and wind loops with attribution, file size and loop points. Test transitions on headphones.
-- [ ] **M4.2** Create one audio engine after user interaction. Add per-track gain, master volume, mute, fades and cleanup. Prevent duplicate sources after remount.
-- [ ] **M4.3** Save named mixes with track levels. Restore silently and offer one explicit play action. Show individual failures without stopping other tracks.
+- [x] **M4.2** Create one audio engine after user interaction. Add per-track gain, master volume, mute, fades and cleanup. Prevent duplicate sources after remount.
+- [x] **M4.3** Save named mixes with track levels. Restore silently and offer one explicit play action. Show individual failures without stopping other tracks.
 
 **Exit condition** Mix three tracks, mute, switch presets and reload. No doubled playback, surprise audio or leaked sources.
 

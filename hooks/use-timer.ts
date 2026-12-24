@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import type { SoundSettings } from "@/lib/audio/mix";
 import type { Weather } from "@/lib/scenes/weather";
 import type { Channel, FlowStore } from "@/lib/storage/flow-store";
 import type { Durations } from "@/lib/timer/durations";
@@ -94,6 +95,7 @@ export function useTimer() {
           ...weather,
         },
       }),
+    setSounds: (sounds: SoundSettings) => store.changeSettings({ sounds }),
     setDuration: (key: keyof Durations, value: number) =>
       store.changeSettings({
         durations: { ...settings.durations, [key]: value },

@@ -13,12 +13,17 @@ type DockProps = {
   shown: boolean;
   controls: TimerControls;
   sceneShown: boolean;
+  soundsShown: boolean;
+  /** Sound is on, also when its window is closed. */
+  soundsPlaying: boolean;
   timerShown: boolean;
   sceneButtonRef: Ref<HTMLButtonElement>;
+  soundsButtonRef: Ref<HTMLButtonElement>;
   timerButtonRef: Ref<HTMLButtonElement>;
   focusButtonRef: Ref<HTMLButtonElement>;
   zenButtonRef: Ref<HTMLButtonElement>;
   onToggleScene: () => void;
+  onToggleSounds: () => void;
   onToggleTimer: () => void;
   onEnterFocus: () => void;
   onEnterZen: () => void;
@@ -28,12 +33,16 @@ export function Dock({
   shown,
   controls,
   sceneShown,
+  soundsShown,
+  soundsPlaying,
   timerShown,
   sceneButtonRef,
+  soundsButtonRef,
   timerButtonRef,
   focusButtonRef,
   zenButtonRef,
   onToggleScene,
+  onToggleSounds,
   onToggleTimer,
   onEnterFocus,
   onEnterZen,
@@ -42,14 +51,15 @@ export function Dock({
     <nav
       aria-label="Workspace"
       data-shown={shown}
+      data-tool={sceneShown || soundsShown}
       className={cn(
         windowSurface,
-        "presence absolute bottom-(--edge-bottom) left-(--edge-x) flex items-center gap-1 p-1.25 max-sm:right-(--edge-x)",
-        // On a phone the open Scene sheet takes its place.
-        sceneShown && "max-sm:invisible",
+        "dock presence absolute bottom-(--edge-bottom) left-(--edge-x) flex items-center gap-1 p-1.25 max-sm:right-(--edge-x)",
+        // On a phone an open sheet takes its place.
+        (sceneShown || soundsShown) && "max-sm:invisible",
       )}
     >
-      {/* A tab that only shows the timer does not offer Scene. */}
+      {/* A tab that only shows the timer does not offer Scene and Sounds. */}
       {!controls.readOnly && (
         <Button
           ref={sceneButtonRef}
@@ -61,6 +71,20 @@ export function Dock({
         >
           Scene
           {sceneShown && <DockMark />}
+        </Button>
+      )}
+      {!controls.readOnly && (
+        <Button
+          ref={soundsButtonRef}
+          variant="ghost"
+          size="dock"
+          aria-pressed={soundsShown}
+          className="aria-pressed:bg-secondary max-sm:flex-1"
+          onClick={onToggleSounds}
+        >
+          Sounds
+          {soundsShown && <DockMark />}
+          {soundsPlaying && !soundsShown && <span className="dock-extra ml-1.5 text-ring max-sm:sr-only">On</span>}
         </Button>
       )}
       {/* On a phone the timer collapses but does not hide. */}
@@ -90,7 +114,7 @@ export function Dock({
 
 /** Marks a window that is open. */
 function DockMark() {
-  return <span aria-hidden="true" className="absolute inset-x-4.5 bottom-1.5 h-0.75 rounded-full bg-primary" />;
+  return <span aria-hidden="true" className="absolute inset-x-(--dock-padding,1.125rem) bottom-1.5 h-0.75 rounded-full bg-primary" />;
 }
 
 function DockTime({ controls: { timer, settings } }: { controls: TimerControls }) {
@@ -100,7 +124,7 @@ function DockTime({ controls: { timer, settings } }: { controls: TimerControls }
     : seconds);
 
   return (
-    <span className="ml-1.5 text-ring tabular-nums">
+    <span className="dock-time ml-1.5 text-ring tabular-nums">
       {timer.status === "completed"
         ? "Done"
         : time}
