@@ -150,7 +150,8 @@
     bottom: var(--edge-bottom);
     width: 440px;
   }
-  @media (width < 48rem) {
+  /* Too narrow to fit beside the dock. */
+  @media (width < 54rem) {
     .notice {
       bottom: calc(var(--edge-bottom) + 70px);
     }
@@ -170,6 +171,95 @@
     }
   }
 
+  /* A sheet over the dock on a phone, above the dock on a tablet, then bottom right. */
+  .scene-window {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: calc(100dvh - var(--edge-top) - 66px);
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .scene-picture {
+    height: 80px;
+  }
+  @media (width >= 40rem) {
+    .scene-window {
+      right: auto;
+      bottom: calc(var(--edge-bottom) + 74px);
+      left: var(--edge-x);
+      width: 468px;
+      max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 74px);
+      border-width: 1px;
+      border-radius: 16px;
+    }
+    .scene-picture {
+      height: 88px;
+    }
+  }
+  @media (width >= 64rem) {
+    .scene-window {
+      right: var(--edge-x);
+      bottom: var(--edge-bottom);
+      left: auto;
+      max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom));
+    }
+  }
+  /* In a short window it opens to the right of the dock, below the collapsed timer. */
+  @media (width >= 40rem) and (height < 35rem) {
+    .scene-window {
+      right: var(--edge-x);
+      bottom: var(--edge-bottom);
+      left: auto;
+      width: min(342px, calc(100vw - 2 * var(--edge-x) - 21.5rem));
+      max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 66px);
+    }
+    .scene-picture {
+      height: 64px;
+    }
+  }
+
+  /* The input is as tall as a control, and only its track is thin. */
+  .slider {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+    background: transparent;
+    border-radius: var(--radius);
+
+    /* The middle of the thumb, which stays inside the track. */
+    --fill: calc(10px + (100% - 20px) * var(--value));
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--primary) var(--fill), var(--track) var(--fill));
+  }
+  .slider::-moz-range-track {
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--primary) var(--fill), var(--track) var(--fill));
+  }
+  .slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -7.5px;
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    background: var(--foreground);
+  }
+  .slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--foreground);
+  }
+
   /* Fades an element in and out. While hidden it takes no focus or pointer. */
   .presence {
     transition: opacity 200ms var(--ease-flow), translate 200ms var(--ease-flow);
@@ -178,6 +268,11 @@
     visibility: hidden;
     opacity: 0;
     transition: opacity 140ms var(--ease-flow), visibility 0s 140ms, translate 0s 140ms;
+  }
+  /* Otherwise their own visibility transition starts after this one and keeps them in the tab order.
+     Utilities win over this layer without !important. */
+  .presence[data-shown="false"] * {
+    transition-property: none !important;
   }
 }
 

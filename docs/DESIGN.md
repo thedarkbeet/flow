@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -44,9 +44,9 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | D6 | Window placement | Fixed default positions in v0.1, with collapse and hide. Moving windows comes in a later release | MD.5 | Approved |
 | D7 | Backdrop blur | No blur. Windows are 84% opaque, which keeps text readable over any scene | MD.4 | Approved |
 | D8 | Who produces scene art | The owner generates it and refines it in Photoshop | MD.3 | Approved |
-| D9 | Scene style and master size | Realistic, on a theme the owner picks. For size, see [scene art](#scene-art) | MD.4 | Style approved, size proposed |
+| D9 | Scene style and master size | Realistic, on a theme the owner picks. 3840×2160, at least 3440×1440, see [scene art](#scene-art) | MD.4 | Approved |
 | D10 | Icon style | Word labels in the dock. Lucide where an icon is needed | MD.4 | Approved |
-| D11 | Scene construction | Layered scenes with optional details, see [layered scenes](#layered-scenes). Work on them starts after the interface design is approved | MD.9 | Proposed |
+| D11 | Scene construction | v0.1 has static scenes with shared weather. [Layered scenes](#layered-scenes) with optional details wait until after v0.1 | M3 | Approved for v0.1, layers proposed |
 | D12 | Break color | Teal for break actions, label and progress, always with the cup icon and the word break | MD.4 | Approved |
 
 ## Design tokens
@@ -100,26 +100,29 @@ Contrast calculated with pure white behind a window: at least 5.1:1 for muted te
 
 ## Scene art
 
-Scenes are realistic images that the owner generates and refines in Photoshop. Until they exist, design work uses placeholder photos.
+Scenes are realistic images that the owner generates and refines in Photoshop. Until they exist, the application uses the placeholders below.
 
-**Proposed requirements for a scene:**
+**Approved requirements for a scene:**
 
-- Master size of at least 3440×1440, ideally 3840×2160, so that 16:9 and ultrawide screens can crop from one file. Check the 390×844 crop separately.
+- Master size of 3840×2160, at least 3440×1440, so that 16:9 and ultrawide screens can crop from one file. Check the 390×844 crop separately.
 - The upper left area is quiet, because the timer window opens there by default. Text always sits on a window, so a scene does not need to be darkened for it.
 - Provide one flattened still for reduced motion and as the first image to load.
-- Record source, author, rights, generation tool, dimensions and fallback color, as required by [Security](SECURITY.md).
+- Record source, author, rights, dimensions and fallback color in lib/scenes/catalog.ts, as required by [Security](SECURITY.md). Name the generation tool for generated art.
+- Give a changed image a new file name. The scene ID stays the same.
 
-| Placeholder | Author and source | License |
-| --- | --- | --- |
-| Winter Bus Stop | Original 3D render made in Blender for this project. The original project inspired only the subject | Own work |
-| Evening lake | David Menke, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_snow_covered_mountains_dusk_scenics.jpg) | Public domain |
-| Snowy valley | Emily Morter, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Snow_covered_forest_in_Austria_(Unsplash).jpg) | CC0 |
+| Placeholder | Author and source | License | Size |
+| --- | --- | --- | --- |
+| Winter Bus Stop | Original 3D render made in Blender for this project. The original project inspired only the subject | Own work | 3440×1935 |
+| Evening lake | David Menke, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_snow_covered_mountains_dusk_scenics.jpg) | Public domain | 3840×2160 |
+| Snowy valley | Emily Morter, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Snow_covered_forest_in_Austria_(Unsplash).jpg) | CC0 | 3264×1836, below the minimum because the original is not larger |
+
+The two photos keep their own names. Rocky Mountains and Forest Cabin arrive with the owner's art.
 
 The winter bus stop image in the original project has no recorded source or license and looks like third-party artwork, so it cannot be reused.
 
 ### Layered scenes
 
-The owner wants scenes assembled from parts that can be switched and changed, such as a train that passes at a set place. **Proposed model, not yet approved:**
+The owner wants scenes assembled from parts that can be switched and changed, such as a train that passes at a set place. v0.1 does not include this. **Proposed model, not yet approved:**
 
 | Part | Example | Behavior |
 | --- | --- | --- |
@@ -194,9 +197,11 @@ A notice is an ordinary window with an icon, a title, one or two sentences and i
 | Storage is unavailable or a write failed | Bottom right. On narrow screens above the dock | Try again, hide. After hiding, "Not saved" stays in the timer title and reopens it | F2, F5, G6 |
 | Saved data cannot be read | Same place | Try again, or start fresh. The old data is set aside and not deleted | F5 |
 | Flow is open in another tab without safe coordination | Inside the timer, in place of the buttons | None. Controls return when the other tab closes. Settings and Scene are not offered | F3 |
-| The scene did not load | Same place as storage, and on the scene card | Try again, choose a scene | F4, F5 |
+| The scene did not load | Same place as storage, and on the scene card. An earlier scene stays visible, otherwise the fallback color shows | Try again, choose a scene | F4, F5 |
 | Notifications are blocked | Under the setting | None, the checkbox is disabled | F5 |
 | Weather stands still because of reduced motion | In place of intensity | None | F5 |
+
+The Scene window uses the same corner as notices. While it is open, a saving problem shows as "Not saved" in the timer title, and the notice returns when Scene closes. Zen shows no notices, and they return after it.
 
 ## Layouts
 
@@ -211,7 +216,7 @@ A notice is an ordinary window with an icon, a title, one or two sentences and i
 | 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
 | Under 560 px high, 640 px or wider | 12 | Scene opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
 
-A window taller than the free space scrolls inside. A laptop at 200% zoom gets the short layout.
+A window taller than the free space scrolls inside. If the timer and Scene would overlap at any size, the one opened first shows collapsed until the other closes. A laptop at 200% zoom gets the short layout.
 
 ## Review and handoff checklist
 
@@ -255,3 +260,6 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | Words in the dock and Lucide elsewhere (D10) | Confirmed by the owner before M1 | |
 | 2026-12-24 | No theme switching and no D shortcut (D2) | The design has one dark tone, so there is nothing to switch | |
 | 2026-12-24 | A new render stands in for Winter Bus Stop | The owner will choose the final scene later | |
+| 2026-12-24 | Static scenes in v0.1, layers later (D11) | Layers need art that does not exist yet, and v0.1 should reach daily use first | |
+| 2026-12-24 | Scene master of 3840×2160, at least 3440×1440 (D9) | One file covers 16:9 and ultrawide screens | |
+| 2026-12-24 | v0.1 ships the three placeholders from the canvas under their own names | Their rights are known, and the names stay true | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
