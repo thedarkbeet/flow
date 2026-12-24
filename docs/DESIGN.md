@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks and notes from round 5 are proposed. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -31,7 +31,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
-| 5 | Studies for later releases | | Open |
+| 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, choices K1 and K2 | Proposed |
+| 6 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -156,8 +157,11 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Scene picker | M3 | Approved in D2, failure in F5 |
 | Slider for weather and sound levels | M3 | Approved in D2 |
 | Sound mixer | M4 | Approved, H1 to H3 |
-| Task card and board | M5 | Open |
-| Note editor | M5 | Open |
+| Task card and board | M5 | Proposed, I1, I4, J1, J4, J5 |
+| Task in the timer | M5 | Proposed, I3 |
+| Note editor | M5 | Proposed, I2, I5, J2, J6 |
+| Backup | M5 | Proposed, I6 |
+| Dock with seven words | M5 | Proposed, J3, J5, K1 |
 | Workspace switcher | M6 | Open |
 | Music source panel | M7 | Open |
 | History list and totals | M8 | Open |
@@ -220,6 +224,19 @@ The design did not define these points, and they were chosen while building:
 - On a phone the mixes show two rows and scroll. The dock does not say On there, but screen readers hear it.
 - The dock has less padding on a phone, from 1024 to 1119 px, and in a short window under 1024 px. In that short window an open tool also hides On and the time of a hidden timer.
 - Notices sit above the dock up to 1023 px instead of 863 px, because the dock is wider.
+
+### Tasks and notes
+
+**Proposed, I1 to I6 and J1 to J6. Do not implement before the owner approves them.**
+
+- The board stands to the right of the timer. Where three columns do not fit, it shows one column and a switch. Notes share the corner with Scene and Sounds. One tool is open at a time.
+- A card has a button that completes it and a menu with every other action, moves included. Dragging is an addition for a mouse.
+- Text typed in the timer becomes a task in In Progress on Start. The existing intention becomes the first task and stays chosen in the timer.
+- A task is archived first and deleted only from the archive.
+- A note has no separate title, its first line is the name. The bottom row says whether it is saved.
+- Backup is at the end of the timer settings. Restoring replaces the data, and the old data is set aside.
+- The dock has two rows where one row does not fit: on phones and in short windows under 1024 px.
+- Menus use a solid `#151e30`, because text behind them would show through.
 
 ## Layouts
 

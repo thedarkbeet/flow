@@ -3,13 +3,13 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M4 — Mix ambient sounds. M0 to M3 are done, and M4 is built
-- Next task: M4.1, the owner listens to the loops on headphones. Then M5.1, whose design is still Open
+- Active milestone: M5 — Turn intentions into tasks and notes. M0 to M3 are done. M4 is merged, and only the listening check of M4.1 is open
+- Next task: the owner reviews the design of tasks and notes, then M5.1
 - Implementation status: v0.1 is complete. After it, three ambient sounds with saved mixes
 
 ## Current objective
 
-Confirm the sounds by ear, then design tasks and notes.
+Agree on the design of tasks and notes, then build it.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/ and saving in lib/storage/.
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 5 holds proposed screens. Pages Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -44,10 +44,13 @@ Read this before implementing or changing the design.
 | Tablet upright and sideways | G7, G8 |
 | Short window or 200% zoom | G9, G10 |
 | Sounds: window, other states, phone | H1 to H3 |
+| Tasks board, notes, task in the timer, states of both, backup | I1 to I6, proposed |
+| Tasks and notes on a phone, a tablet and in a short window | J1 to J6, proposed |
+| Choices: phone dock, notes side by side | K1, K2, proposed |
 
-**Style.** All screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10 and H1 to H3. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
+**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10 and H1 to H3. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** Tasks and notes need a design before M5. D4 shows an early study of both. Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
+**Next.** The owner reviews I1 to K2. No M5 code before that. Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
 
 Decided by the owner: studies of notes, workspaces, music and history wait until v0.1 is released. v0.1 has static scenes, and layered scenes wait until after it.
 
@@ -56,7 +59,7 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 ## Next tasks
 
 - [ ] M4.1: the owner listens to the three sounds in the application on headphones, including where the loops join.
-- [ ] M5.1: agree on the design of tasks with the owner, then add create, edit, complete and archive.
+- [ ] M5.1: get the owner's approval of the design, then add create, edit, complete and archive.
 - [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -201,6 +204,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 121 unit tests and build. All browser scripts from M2 and M3 and new ones for sounds passed against the production build in Edge on Windows, see [Testing](TESTING.md#sounds-checklist). Text contrast in the Sounds window was at least 6.2:1 over all three scenes. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within half a second of the deadline.
 - Not tested: listening in the application itself, a phone with its screen locked, and everything carried over from M3.4.
 - Next: M4.1. Play all three sounds on headphones for a few minutes. After that, study the task card and board for M5.1 on the design canvas.
+
+### 2026-12-24 · M5 design · partial, awaiting review
+
+- The owner merged M4 and has no remarks on it. Added fourteen screens for tasks, notes and backup to the same canvas on a new page. Approved screens were not changed. Recorded the proposal in [Design](DESIGN.md#tasks-and-notes). No application code changed.
+- Checks: rendered every new screen in Edge and inspected it for cut text and overlaps. Contrast was not measured, because the screens use approved colors, except the solid menu.
+- Remaining: owner approval and the choices in K1 and K2.
+- Next: apply the review, then M5.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
