@@ -47,7 +47,7 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M1
 
-- [ ] **M2.1** Implement a pure interval state machine with injected time. Cover start, pause, resume, reset, expiry, short break and long break before wiring the UI.
+- [x] **M2.1** Implement a pure interval state machine with injected time. Cover start, pause, resume, reset, expiry, short break and long break before wiring the UI.
 - [ ] **M2.2** Bind the timer and duration settings. Derive display from the deadline. Update the document title and restore it on cleanup. Announce transitions without announcing each tick.
 - [ ] **M2.3** Persist versioned preferences, intention, running or paused state and completed session IDs. Recover after reload, sleep and hidden tabs. Handle corrupted data and unavailable storage.
 - [ ] **M2.4** Prevent duplicate completion in two tabs. Serialize writes, reconcile on visibility changes and offer a read-only secondary tab when safe coordination is unavailable.
