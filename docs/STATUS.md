@@ -4,7 +4,7 @@
 
 - Project phase: Pre-development
 - Active milestones: M0 — Establish a reproducible baseline, and MD — Design & Visual Direction, in parallel
-- Next task: MD.4, design system. The owner reviews screens E1 to E8 in parallel
+- Next task: MD.4, design system
 - Implementation status: Not started
 
 ## Current objective
@@ -23,7 +23,7 @@ Its first version is on the [design canvas](https://claude.ai/artifact/UD6a7rbDQ
 
 ## Design handoff
 
-Read this first when continuing MD.3 in a new session.
+Read this first when continuing the design in a new session.
 
 **Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 2 is current, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
@@ -43,11 +43,19 @@ Read this first when continuing MD.3 in a new session.
 | Zen, controls shown | E7-zen-controls.dc.html |
 | Loading, long duration, long break, collapsed, no intention, hidden | E8-timer-states.dc.html |
 
-**Style.** Screens D1 to D5 are approved. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
+**Style.** All screens, D1 to D5 and E1 to E8, are approved. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Waiting for the owner.** Feedback on E1 to E8, especially the teal break color, the completion message and the Zen controls.
+**Next.** Finish only what v0.1 needs, then start development:
 
-**Then.** Apply the feedback, then start MD.4 with the full token set and component states. Layered scenes wait until the interface design is approved. Render each screen and check contrast before showing it.
+1. MD.4: complete the tokens and the component states, mapped to the shadcn/ui variables.
+2. MD.6: notices for failed storage, a second tab and a failed scene, plus transitions between modes.
+3. MD.7: v0.1 layouts for tablet and phone. The phone has one screen so far.
+4. MD.8 and MD.9: accessibility checks and the final review.
+5. M0.1 to M0.4, then M1.
+
+M0 does not depend on the design and can be done at any point before M1. Proposed, not yet confirmed by the owner: postpone the MD.6 studies of sounds, notes, workspaces, music and history until after v0.1. The final scene art is not needed before M3.
+
+Render each new screen and check contrast before showing it.
 
 **Git.** The owner allows edits, commits, pushes and pull requests for this work. Pull requests go from dev to main.
 
@@ -60,7 +68,8 @@ Read this first when continuing MD.3 in a new session.
 - [ ] MD.1: the owner reviews the [Design brief](DESIGN_BRIEF.md), especially sections 10 and 13.
 - [x] MD.3: the owner approved the direction and the window style.
 - [ ] MD.4: complete the tokens and component states.
-- [ ] MD.5: the owner reviews screens E1 to E8.
+- [x] The owner approved screens E1 to E8.
+- [ ] MD.6 to MD.9: finish the v0.1 part, see the design handoff above.
 - [x] Update the pixel art and The Beet brand passages in Vision.
 - [ ] M0.1: record the technical baseline. This can happen at any time.
 
@@ -128,6 +137,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - The owner approved D1 to D5 and postponed moving windows. Added eight screens to the canvas: idle with settings, reset, completion, breaks, Zen and a sheet of other timer states. Removed grips from the v0.1 screens and added a settings button to the timer. Updated Vision, Product, Roadmap and Design.
 - Checks: rendered the new screens in Edge and inspected them. Calculated contrast of the break colors with pure white behind a window: at least 6.8:1. No application code changed.
 - Remaining: the new screens are not approved. Storage, second tab and scene failure notices have no design yet.
+- Next: MD.4, starting with the token list mapped to the shadcn/ui variables.
+
+### 2026-12-24 · MD.5 · partial, owner review
+
+- The owner approved E1 to E8, merged pull request 6 and wants to finish the design and move to development. Recorded the approvals and the order of the remaining work.
+- Checks: lint. Documentation only.
+- Remaining: how elements leave and return between Workspace, Focus and Zen, which moves to the transitions work in MD.6.
 - Next: MD.4, starting with the token list mapped to the shadcn/ui variables.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.

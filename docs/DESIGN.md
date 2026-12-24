@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are in review. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -28,7 +28,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | Round | Result | Design link | Status |
 | --- | --- | --- | --- |
 | 1 | Three directions | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), closed after screen 1 | Hybrid of A and B chosen |
-| 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | D1 to D5 approved, E1 to E8 in review |
+| 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
 | 3 | Design system | | Open |
 | 4 | v0.1 screens and later studies | | Open |
 
@@ -47,7 +47,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | D9 | Scene style and master size | Realistic, on a theme the owner picks. For size, see [scene art](#scene-art) | MD.4 | Style approved, size proposed |
 | D10 | Icon style | Word labels in the dock. Lucide where an icon is needed | MD.4 | Proposed |
 | D11 | Scene construction | Layered scenes with optional details, see [layered scenes](#layered-scenes). Work on them starts after the interface design is approved | MD.9 | Proposed |
-| D12 | Break color | Teal for break actions, label and progress, always with the cup icon and the word break | MD.4 | Proposed |
+| D12 | Break color | Teal for break actions, label and progress, always with the cup icon and the word break | MD.4 | Approved |
 
 ## Design tokens
 
@@ -61,7 +61,7 @@ The values below come from round 2. MD.4 completes the set and maps it to variab
 | Raised area | `rgba(150, 180, 235, 0.12)`, 12 px corners | Approved |
 | Text and muted text | `#eef3fb`, `#b3c0d6` | Approved |
 | Accent, text on it, accent as text | `#4f8fff`, `#050d1c`, `#8db8ff` | Approved |
-| Break, text on it, break as text | `#2fb89c`, `#050d1c`, `#6fd8c2` | Proposed |
+| Break, text on it, break as text | `#2fb89c`, `#050d1c`, `#6fd8c2` | Approved |
 
 Reuse the existing shadcn/ui variable names so that components keep working. Add a token only when no existing role fits.
 
@@ -143,9 +143,9 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 
 | Pattern | To define |
 | --- | --- |
-| Mode changes | Zen controls are proposed in E7. Still open: what leaves, what stays and how a person returns from Focus and Zen |
+| Mode changes | Zen controls are approved in E7. Still open: what leaves, what stays and how a person returns from Focus and Zen |
 | Opening panels | Placement, stacking limit, focus movement and closing order for Escape |
-| Session completion | Proposed in E3 and E5: the message replaces the digits and stays until the person acts |
+| Session completion | Approved in E3 and E5: the message replaces the digits and stays until the person acts |
 | Changing scenes | Transition, loading and failure |
 | Hiding controls in Zen | Delay, wake-up and behavior while an element has focus |
 | Unsaved or failed data | Where the notice appears and how it is resolved |
@@ -174,5 +174,6 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 | 2026-12-24 | Soft translucent windows and a dark night city mood, without peach or pastel tones (D1) | Owner feedback on round 2 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | The timer is a window too. Windows can be moved, collapsed and hidden (D1, D6) | A person arranges the room as needed, even if a window covers the scene. Supersedes time and intention placed directly on the scene | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Window style, blue accent, Onest and no blur (D1, D2, D4, D5, D7) | The owner approved the second pass of round 2 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Timer states, breaks and Zen, with teal for breaks (D12) | The owner approved screens E1 to E8 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Moving windows waits for a later release (D6) | Not needed at first | |
 | 2026-12-24 | A new render stands in for Winter Bus Stop | The owner will choose the final scene later | |
