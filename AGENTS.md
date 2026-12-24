@@ -1,3 +1,34 @@
+# Flow contributor guide
+
+Use Russian for discussion by default. Write code, UI copy, documentation and commit messages in English.
+
+## Start a session
+
+1. Check `git status --short --branch` and read [Status](docs/STATUS.md). Inspect relevant code and package scripts. Preserve user changes.
+2. Match the request to a task in the [Roadmap](docs/ROADMAP.md). When asked to continue, take the first unblocked unchecked item in the active milestone. Complete its verification before moving on. A question alone calls for an explanation.
+3. Treat code and passing tests as evidence of shipped behavior. Treat future sections as proposals. Record discrepancies and resolve them within scope.
+4. Consult the installed Next.js guides before framework changes. Preserve the managed blocks below.
+
+| Topic                      | Read                                 | Inspect                                             |
+| -------------------------- | ------------------------------------ | --------------------------------------------------- |
+| Scope and UX               | [Product](docs/PRODUCT.md)           | app/page.tsx, app/globals.css                       |
+| State, boundaries and time | [Architecture](docs/ARCHITECTURE.md) | app/layout.tsx, components/, lib/                   |
+| Setup and checks           | [Development](docs/DEVELOPMENT.md)   | package.json, eslint.config.mjs, .github/workflows/ |
+| Regression coverage        | [Testing](docs/TESTING.md)           | actual test scripts and fixtures                    |
+| Media, privacy, sync       | [Security](docs/SECURITY.md)         | relevant adapters and storage code                  |
+
+## Engineering agreements
+
+- Use pnpm, strict TypeScript and existing import aliases. Reuse the existing UI primitives and theme provider. Keep changes focused. Add a dependency only for a current requirement.
+- Keep timer transitions pure and testable. Persist deadlines and transitions. Never persist a ticking counter every second.
+- Keep private content local by default. Avoid secrets, analytics payloads containing user text, and unreviewed media sources.
+- Preserve unrelated files and lockfiles. Ask before destructive operations. Commit, push or deploy only when requested.
+- Keep shared instructions here. CLAUDE.md imports this file.
+
+## Finish a session
+
+Run the relevant [checks](docs/TESTING.md), inspect the diff and untracked files. Update changed references, check only verified tasks and leave one concrete next step in Status. Report changed behavior, evidence, skipped checks and blockers. Never claim browser tests from a successful build.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

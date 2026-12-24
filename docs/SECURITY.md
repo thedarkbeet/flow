@@ -1,0 +1,22 @@
+# Privacy, media and future sync
+
+## Guest mode
+
+Local browser data can be cleared or shared by people using the same profile. Explain this before users rely on stored notes. Provide export and recovery before introducing cloud migration. Keep intentions, notes, media URLs and task titles out of logs, analytics, query strings and default page titles.
+
+Treat imports, stored values, Markdown and media URLs as untrusted input. Validate field types, lengths, counts and allowed schemes. Render plain text by default. Disable raw HTML in Markdown and sanitize rendered output. Test malformed backups without touching live data.
+
+## Media review before release
+
+Maintain an asset inventory with source, author, license or owner permission, required attribution and bundled path. Do not redistribute media without rights. Do not upload user-selected local files automatically.
+
+- Use official provider interfaces. Recheck [Spotify access](https://developer.spotify.com/personal) and [YouTube requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) at implementation time. Record the review date and supported behavior.
+- Load third-party frames only when the user activates that provider. Keep the YouTube player visible and unobstructed during playback. Never extract audio or bypass playback restrictions.
+- Prefer curated HTTPS radio sources. Avoid a generic server-side URL proxy. Restrict media and frame origins to reviewed hosts. Provide a stop action and remove expired access on disconnect.
+- Keep confidential credentials server-side. If authorization is needed, use the provider's supported flow with state validation and PKCE where applicable. Keep tokens out of logs, backups and shared presets.
+
+## Optional cloud gate
+
+Before adding server persistence, document the data model, authenticated endpoints, ownership checks, retention and rollback. Derive user identity from the verified session. Check ownership on every operation, including nested records, imports and exports. Protect cookie-authenticated mutations against cross-site requests. Separate local caches by account and prevent automatic import on a shared machine.
+
+Use disposable fixtures for migrations and authorization tests. Verify account isolation, session expiry, repeated imports, deletion and recovery from conflicting edits. Never run destructive fixtures against personal data.
