@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { SceneBackdrop } from "@/components/scenes/scene-backdrop";
 import { WeatherCanvas } from "@/components/scenes/weather-canvas";
 import { Button } from "@/components/ui/button";
+import { useNoteDraft } from "@/hooks/use-note-draft";
 import { useOverlap } from "@/hooks/use-overlap";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSounds } from "@/hooks/use-sounds";
@@ -16,11 +17,15 @@ import { findScene } from "@/lib/scenes/catalog";
 import { remainingMs } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
 
+import type { Tool } from "./dock";
+
 import { Dock } from "./dock";
+import { NotesWindow } from "./notes-window";
 import { SAVING_PROBLEM_TITLES, SavingNotice } from "./saving-notice";
 import { SceneNotice } from "./scene-notice";
 import { SceneWindow } from "./scene-window";
 import { SoundsWindow } from "./sounds-window";
+import { TasksWindow } from "./tasks-window";
 import { TimerStatus } from "./timer-status";
 import { TimerWindow } from "./timer-window";
 import { windowSurface } from "./window";
@@ -28,11 +33,11 @@ import { ZenControls } from "./zen-controls";
 
 type Mode = "workspace" | "focus" | "zen";
 
-/** Windows that open from the dock in the same corner, one at a time. */
-type Tool = "scene" | "sounds";
-
 /** Below this width one panel shows at a time, and a tool is a sheet over the dock. */
 const PHONE = "(width < 40rem)";
+
+/** On a lower phone the open timer leaves too little room for tasks. */
+const LOW_PHONE = "(width < 40rem) and (height < 700px)";
 
 export function Workspace() {
   const controls = useTimer();
@@ -40,6 +45,7 @@ export function Workspace() {
   const scene = findScene(settings.scene);
   const reducedMotion = useReducedMotion();
   const sounds = useSounds(settings.sounds, !readOnly);
+  const noteDraft = useNoteDraft(controls);
 
   const [mode, setMode] = useState<Mode>("workspace");
   const [timerHidden, setTimerHidden] = useState(false);
@@ -61,12 +67,19 @@ export function Workspace() {
 
   const sceneRef = useRef<HTMLElement>(null);
   const timerWindowRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const tasksWindowRef = useRef<HTMLElement>(null);
+  const notesWindowRef = useRef<HTMLElement>(null);
   const sceneWindowRef = useRef<HTMLElement>(null);
   const soundsWindowRef = useRef<HTMLElement>(null);
   const zenControlsRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const tasksTitleRef = useRef<HTMLHeadingElement>(null);
+  const notesTitleRef = useRef<HTMLHeadingElement>(null);
   const sceneTitleRef = useRef<HTMLHeadingElement>(null);
   const soundsTitleRef = useRef<HTMLHeadingElement>(null);
+  const tasksButtonRef = useRef<HTMLButtonElement>(null);
+  const notesButtonRef = useRef<HTMLButtonElement>(null);
   const sceneButtonRef = useRef<HTMLButtonElement>(null);
   const soundsButtonRef = useRef<HTMLButtonElement>(null);
   const zenButtonRef = useRef<HTMLButtonElement>(null);
@@ -88,6 +101,8 @@ export function Workspace() {
   const zen = mode === "zen";
   const timerShown = focusMode || (mode === "workspace" && !timerHidden);
   const toolShown = mode === "workspace" && tool !== null && !readOnly;
+  const tasksShown = toolShown && tool === "tasks";
+  const notesShown = toolShown && tool === "notes";
   const sceneShown = toolShown && tool === "scene";
   const soundsShown = toolShown && tool === "sounds";
   const timerIsCollapsed = timerCollapsed || (toolShown && squeezed === "timer");
@@ -118,8 +133,22 @@ export function Workspace() {
     }
   }
 
+  useOverlap(timerWindowRef, tasksWindowRef, timerShown && tasksShown, squeeze);
+  useOverlap(timerWindowRef, notesWindowRef, timerShown && notesShown, squeeze);
   useOverlap(timerWindowRef, sceneWindowRef, timerShown && sceneShown, squeeze);
   useOverlap(timerWindowRef, soundsWindowRef, timerShown && soundsShown, squeeze);
+
+  // On a phone a sheet can take exactly the space below the timer.
+  useEffect(() => {
+    const timerWindow = timerWindowRef.current!;
+    const observer = new ResizeObserver(() => {
+      mainRef.current?.style.setProperty("--timer-height", `${timerWindow.offsetHeight}px`);
+    });
+
+    observer.observe(timerWindow);
+
+    return () => observer.disconnect();
+  }, []);
 
   const onSceneLoad = useCallback(() => setFailedSceneId(null), []);
   const onSceneFail = useCallback((id: string) => {
@@ -160,13 +189,20 @@ export function Workspace() {
     zenButtonRef.current?.focus();
   }
 
+  /** What a tool needs from the timer on a phone. */
+  function squeezeFor(next: Tool, noteOpen: boolean): "timer" | null {
+    return (next === "notes" && noteOpen && isPhone()) || (next === "tasks" && window.matchMedia(LOW_PHONE).matches)
+      ? "timer"
+      : null;
+  }
+
   function openTool(next: Tool) {
     openedLast.current = "tool";
     flushSync(() => {
       setMode("workspace");
       setTool(next);
       setToolCollapsed(false);
-      setSqueezed(null);
+      setSqueezed(squeezeFor(next, noteDraft.get() !== null));
 
       if (next === "scene") {
         setSceneOpened(true);
@@ -176,21 +212,27 @@ export function Workspace() {
         setSettingsOpen(false);
       }
     });
-    (next === "scene"
-      ? sceneTitleRef
-      : soundsTitleRef).current?.focus();
+    ({
+      tasks: tasksTitleRef,
+      notes: notesTitleRef,
+      scene: sceneTitleRef,
+      sounds: soundsTitleRef,
+    })[next].current?.focus();
   }
 
   function closeTool() {
-    const button = tool === "sounds"
-      ? soundsButtonRef
-      : sceneButtonRef;
+    const button = tool && {
+      tasks: tasksButtonRef,
+      notes: notesButtonRef,
+      scene: sceneButtonRef,
+      sounds: soundsButtonRef,
+    }[tool];
 
     flushSync(() => {
       setTool(null);
       setSqueezed(null);
     });
-    button.current?.focus();
+    button?.current?.focus();
   }
 
   function toggleToolCollapsed() {
@@ -224,6 +266,9 @@ export function Workspace() {
   function toggleSettings() {
     openedLast.current = "timer";
     setSettingsOpen(!settingsOpen);
+
+    // A tool that made room for the settings comes back, unless they still overlap.
+    setSqueezed(null);
 
     if (isPhone()) {
       setTool(null);
@@ -270,7 +315,10 @@ export function Workspace() {
   }
 
   function closeSettings() {
-    flushSync(() => setSettingsOpen(false));
+    flushSync(() => {
+      setSettingsOpen(false);
+      setSqueezed(null);
+    });
     settingsButtonRef.current?.focus();
   }
 
@@ -344,7 +392,7 @@ export function Workspace() {
   }, []);
 
   return (
-    <main className="relative h-dvh overflow-hidden">
+    <main ref={mainRef} className="relative h-dvh overflow-clip">
       <h1 className="sr-only">Flow</h1>
       <SceneBackdrop
         ref={sceneRef}
@@ -400,25 +448,53 @@ export function Workspace() {
       <Dock
         shown={mode === "workspace"}
         controls={controls}
-        sceneShown={sceneShown}
-        soundsShown={soundsShown}
+        openTool={toolShown
+          ? tool
+          : null}
         soundsPlaying={sounds.playing}
         timerShown={!timerHidden}
-        sceneButtonRef={sceneButtonRef}
-        soundsButtonRef={soundsButtonRef}
+        toolButtonRefs={{
+          tasks: tasksButtonRef,
+          notes: notesButtonRef,
+          scene: sceneButtonRef,
+          sounds: soundsButtonRef,
+        }}
         timerButtonRef={timerButtonRef}
         focusButtonRef={focusButtonRef}
         zenButtonRef={zenButtonRef}
-        onToggleScene={() => sceneShown
+        onToggleTool={next => toolShown && tool === next
           ? closeTool()
-          : openTool("scene")}
-        onToggleSounds={() => soundsShown
-          ? closeTool()
-          : openTool("sounds")}
+          : openTool(next)}
         onToggleTimer={toggleTimer}
         onEnterFocus={enterFocus}
         onEnterZen={enterZen}
       />
+      {!readOnly && (
+        <TasksWindow
+          ref={tasksWindowRef}
+          controls={controls}
+          shown={tasksShown}
+          collapsed={tasksShown && toolIsCollapsed}
+          titleRef={tasksTitleRef}
+          onToggleCollapsed={toggleToolCollapsed}
+          onHide={closeTool}
+        />
+      )}
+      {!readOnly && (
+        <NotesWindow
+          ref={notesWindowRef}
+          controls={controls}
+          draft={noteDraft}
+          shown={notesShown}
+          collapsed={notesShown && toolIsCollapsed}
+          titleRef={notesTitleRef}
+          onToggleCollapsed={toggleToolCollapsed}
+          onHide={closeTool}
+          onOpenChange={noteOpen => setSqueezed(current => isPhone()
+            ? squeezeFor("notes", noteOpen)
+            : current)}
+        />
+      )}
       {!readOnly && (
         <SceneWindow
           ref={sceneWindowRef}

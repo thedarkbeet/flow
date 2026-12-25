@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { SoundSettings } from "@/lib/audio/mix";
+import type { NoteCommand } from "@/lib/notes/notes";
 import type { Weather } from "@/lib/scenes/weather";
 import type { Channel, FlowStore } from "@/lib/storage/flow-store";
+import type { Task, TaskCommand } from "@/lib/tasks/tasks";
 import type { Durations } from "@/lib/timer/durations";
 
+import { createId } from "@/lib/id";
+import { chosenTask } from "@/lib/storage/flow-data";
 import { createFlowStore, INITIAL_SNAPSHOT } from "@/lib/storage/flow-store";
 import { createRepository } from "@/lib/storage/repository";
+import { findOpenTitle, normalizeTitle } from "@/lib/tasks/tasks";
 import { remainingMs } from "@/lib/timer/timer";
+import { DEFAULT_WORKSPACE_ID } from "@/lib/workspace-id";
 
 import { onEverySecond } from "./use-remaining-seconds";
-
-// Reusable workspaces arrive in M6. Until then every interval belongs to this one.
-const DEFAULT_WORKSPACE_ID = "default";
 
 const DATABASE_NAME_KEY = "flow:database";
 
@@ -20,7 +23,7 @@ const DATABASE_NAME_KEY = "flow:database";
 export function useTimer() {
   const [store] = useState(createBrowserStore);
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, () => INITIAL_SNAPSHOT);
-  const { timer, settings } = snapshot;
+  const { timer, settings, tasks } = snapshot;
 
   useStoreLifecycle(store);
 
@@ -100,12 +103,41 @@ export function useTimer() {
       store.changeSettings({
         durations: { ...settings.durations, [key]: value },
       }),
-    startFocus: () => store.send({
-      type: "start-focus",
-      id: createId(),
-      durationMs: settings.durations.focus,
-      workspaceId: DEFAULT_WORKSPACE_ID,
-    }),
+    /** Typed text becomes a task at the same moment. */
+    startFocus: () => {
+      const { taskId, task } = nameTask(tasks, settings.intention, chosenTask(snapshot));
+
+      return store.apply({
+        timer: {
+          type: "start-focus",
+          id: createId(),
+          durationMs: settings.durations.focus,
+          workspaceId: DEFAULT_WORKSPACE_ID,
+          taskId,
+        },
+        task,
+        settings: { intention: "", taskId: taskId ?? null },
+      });
+    },
+    /** Names a session that was started without a task. */
+    nameSession: (title: string, chosen?: Task) => {
+      const { taskId, task } = nameTask(tasks, title, chosen);
+
+      return taskId === undefined
+        ? Promise.resolve()
+        : store.apply({
+            timer: { type: "set-task", intervalId, taskId },
+            task,
+            settings: { taskId },
+          });
+    },
+    chooseTask: (taskId: string | null) => store.changeSettings({ intention: "", taskId }),
+    changeTask: (task: TaskCommand) => store.apply({ task }),
+    changeNote: (note: NoteCommand) => store.apply({ note }),
+    hasUnsavedNotes: store.hasUnsavedNotes,
+    getNotes: () => store.getSnapshot().notes,
+    collectBackup: store.collect,
+    restoreBackup: store.restore,
     startBreak: () => store.send({
       type: "start-break",
       intervalId,
@@ -174,9 +206,29 @@ function createBrowserStore(): FlowStore {
   });
 }
 
-/** Works without a secure context, unlike crypto.randomUUID. */
-function createId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
+/** The chosen task, an open one with the same title, or a new one in progress. */
+function nameTask(tasks: Task[], text: string, chosen?: Task): { taskId?: string; task?: TaskCommand } {
+  const title = normalizeTitle(text);
+  const known = chosen ?? findOpenTitle(tasks, title);
 
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  if (known) {
+    return { taskId: known.id };
+  }
+
+  if (title === "") {
+    return {};
+  }
+
+  const id = createId();
+
+  return {
+    taskId: id,
+    task: {
+      type: "add",
+      id,
+      workspaceId: DEFAULT_WORKSPACE_ID,
+      title,
+      column: "progress",
+    },
+  };
 }
