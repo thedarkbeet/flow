@@ -145,6 +145,100 @@ describe("while storage fails", () => {
     });
   });
 
+  it("keeps tasks and notes and saves them with the next change of a note", async () => {
+    const { store, storage } = openTab();
+    const save = (text: string, base: string) => store.apply({
+      note: {
+        type: "save",
+        id: "n",
+        workspaceId: "default",
+        text,
+        base,
+        copyId: "copy",
+      },
+    });
+
+    await ready(store);
+    await save("Lab", "");
+    storage.broken = true;
+    await store.apply({
+      task: {
+        type: "add",
+        id: "t",
+        workspaceId: "default",
+        title: "Read",
+        column: "backlog",
+      },
+    });
+    await save("Lab 2", "Lab");
+    await save("Lab 3", "Lab 2");
+
+    expect(store.getSnapshot()).toMatchObject({
+      problem: "unavailable",
+      tasks: [
+        { id: "t" },
+      ],
+      notes: [
+        { text: "Lab 3" },
+      ],
+    });
+    expect(store.hasUnsavedNotes()).toBe(true);
+
+    storage.broken = false;
+    await save("Lab 4", "Lab 3");
+
+    expect(store.getSnapshot().problem).toBeNull();
+    expect(store.hasUnsavedNotes()).toBe(false);
+
+    const { store: other } = openTab();
+
+    await ready(other);
+    expect(other.getSnapshot()).toMatchObject({
+      tasks: [
+        { id: "t" },
+      ],
+      notes: [
+        { id: "n", text: "Lab 4" },
+      ],
+    });
+    expect(other.getSnapshot().notes).toHaveLength(1);
+  });
+
+  it("reports a change that a read-only tab cannot make", async () => {
+    const { store: a } = openTab({ broken: true });
+
+    await ready(a);
+
+    const { store: b } = openTab({ broken: true });
+
+    await vi.waitFor(() => expect(b.getSnapshot().readOnly).toBe(true));
+    expect(await b.apply({
+      task: { type: "delete", id: "t" },
+    })).toBe(false);
+    expect(await a.apply({
+      task: { type: "delete", id: "t" },
+    })).toBe(true);
+  });
+
+  it("refuses to restore a backup during a session or while nothing is saved", async () => {
+    const { store, storage } = openTab();
+
+    await ready(store);
+
+    const backup = await store.collect();
+
+    await store.send(startFocus("a"));
+    await expect(store.restore(backup)).rejects.toThrow("Not now");
+    await store.send({ type: "reset", intervalId: "a" });
+    await store.restore(backup);
+    expect(currentName).toMatch(/^flow-/);
+
+    storage.broken = true;
+    await store.send(startFocus("b"));
+    await expect(store.collect()).rejects.toThrow();
+    await expect(store.restore(backup)).rejects.toThrow();
+  });
+
   it("carries on with the command whose write failed", async () => {
     const { store, storage } = openTab();
 
