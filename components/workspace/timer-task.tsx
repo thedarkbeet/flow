@@ -88,6 +88,7 @@ function TaskField({ ref, controls }: { ref: RefObject<HTMLInputElement | null>;
   const { settings: { intention }, tasks } = controls;
   const [open, setOpen] = useState(false);
   const suggestions = suggestTasks(tasks, intention);
+  const shown = open && suggestions.length > 0;
 
   // After Change the field has focus before it can report it.
   useEffect(() => {
@@ -102,7 +103,7 @@ function TaskField({ ref, controls }: { ref: RefObject<HTMLInputElement | null>;
       filter={null}
       value={intention}
       itemToStringValue={task => task.title}
-      open={open && suggestions.length > 0}
+      open={shown}
       openOnInputClick
       onOpenChange={setOpen}
       onValueChange={(value, { reason }) => {
@@ -118,30 +119,35 @@ function TaskField({ ref, controls }: { ref: RefObject<HTMLInputElement | null>;
         maxLength={MAX_TITLE_LENGTH}
         className={fieldClassName}
         onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
             setOpen(false);
           }
         }}
       />
-      <Autocomplete.Portal>
-        <Autocomplete.Positioner sideOffset={6} className="z-20">
-          <Autocomplete.Popup className="w-(--anchor-width) rounded-[14px] border bg-menu p-1.25 text-foreground max-sm:p-0.5 shadow-[0_2px_10px_rgba(2,5,12,0.3)] transition-opacity duration-140 ease-flow data-ending-style:opacity-0 data-starting-style:opacity-0">
-            <Autocomplete.List aria-label="Open tasks">
-              {(task: typeof suggestions[number]) => (
-                <Autocomplete.Item
-                  key={task.id}
-                  value={task}
-                  className="cursor-pointer truncate rounded-sm px-3.5 py-2.5 text-base/6 outline-none select-none data-highlighted:bg-accent"
-                  onClick={() => void controls.chooseTask(task.id)}
-                >
-                  {task.title}
-                </Autocomplete.Item>
-              )}
-            </Autocomplete.List>
-          </Autocomplete.Popup>
-        </Autocomplete.Positioner>
-      </Autocomplete.Portal>
+      {/* Without Autocomplete.Popup a closed list would stay on the page. */}
+      {shown && (
+        <Autocomplete.Portal>
+          <Autocomplete.Positioner sideOffset={6} className="z-20">
+            {/* Not Autocomplete.Popup: it hides Start and everything else from screen readers while the list is open. */}
+            <div className="w-(--anchor-width) rounded-[14px] border bg-menu p-1.25 text-foreground max-sm:p-0.5 shadow-[0_2px_10px_rgba(2,5,12,0.3)]">
+              <Autocomplete.List aria-label="Open tasks">
+                {(task: typeof suggestions[number]) => (
+                  <Autocomplete.Item
+                    key={task.id}
+                    value={task}
+                    className="cursor-pointer truncate rounded-sm px-3.5 py-2.5 text-base/6 outline-none select-none data-highlighted:bg-accent"
+                    onClick={() => void controls.chooseTask(task.id)}
+                  >
+                    {task.title}
+                  </Autocomplete.Item>
+                )}
+              </Autocomplete.List>
+            </div>
+          </Autocomplete.Positioner>
+        </Autocomplete.Portal>
+      )}
     </Autocomplete.Root>
   );
 }
