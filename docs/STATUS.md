@@ -4,12 +4,12 @@
 
 - Project phase: Development
 - Active milestone: M5 — Turn intentions into tasks and notes. M0 to M4 are done
-- Next task: the owner reviews the design of tasks and notes, then M5.1
+- Next task: M5.1
 - Implementation status: v0.1 is complete. After it, three ambient sounds with saved mixes
 
 ## Current objective
 
-Agree on the design of tasks and notes, then build it.
+Build tasks, notes and backup as approved.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/ and saving in lib/storage/.
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 5 holds proposed screens. Pages Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -44,13 +44,13 @@ Read this before implementing or changing the design.
 | Tablet upright and sideways | G7, G8 |
 | Short window or 200% zoom | G9, G10 |
 | Sounds: window, other states, phone | H1 to H3 |
-| Tasks board, notes, task in the timer, states of both, backup | I1 to I6, proposed |
-| Tasks and notes on a phone, a tablet and in a short window | J1 to J6, proposed |
-| Choices: phone dock, notes side by side | K1, K2, proposed |
+| Tasks board, notes, task in the timer, states of both, backup | I1 to I6 |
+| Tasks and notes on a phone, a tablet and in a short window | J1 to J6 |
+| Choices: phone dock, notes side by side | K1, option A chosen. K2, not chosen |
 
-**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10 and H1 to H3. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
+**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6 and J1 to J6. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
-**Next.** The owner reviews I1 to K2. No M5 code before that. Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
+**Next.** Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
 
 Decided by the owner: studies of notes, workspaces, music and history wait until v0.1 is released. v0.1 has static scenes, and layered scenes wait until after it.
 
@@ -58,7 +58,7 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] M5.1: get the owner's approval of the design, then add create, edit, complete and archive.
+- [ ] M5.1: add create, edit, complete and archive.
 - [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -217,6 +217,12 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint. Documentation only.
 - Not tested, carried over: sound on a real phone with its screen locked, and everything carried over from M3.4.
 - Next: the owner's answer on the design of round 5, then M5.1.
+
+### 2026-12-24 · M5 design · done
+
+- The owner approved I1 to I6 and J1 to J6 with all six recommendations: option A of K1, notes in the corner, deletion only from the archive, Mark done after a session, restoring as a full replacement and plain-text notes. Recorded in [Design](DESIGN.md#tasks-and-notes).
+- Checks: documentation only. The canvas was not changed and has no comments.
+- Next: M5.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

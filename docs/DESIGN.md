@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks and notes from round 5 are proposed. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved for M5. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -31,7 +31,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
-| 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, choices K1 and K2 | Proposed |
+| 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
 | 6 | Studies for later releases | | Open |
 
 ## Decisions to make
@@ -157,11 +157,11 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Scene picker | M3 | Approved in D2, failure in F5 |
 | Slider for weather and sound levels | M3 | Approved in D2 |
 | Sound mixer | M4 | Approved, H1 to H3 |
-| Task card and board | M5 | Proposed, I1, I4, J1, J4, J5 |
-| Task in the timer | M5 | Proposed, I3 |
-| Note editor | M5 | Proposed, I2, I5, J2, J6 |
-| Backup | M5 | Proposed, I6 |
-| Dock with seven words | M5 | Proposed, J3, J5, K1 |
+| Task card and board | M5 | Approved, I1, I4, J1, J4, J5 |
+| Task in the timer | M5 | Approved, I3 |
+| Note editor | M5 | Approved, I2, I5, J2, J6 |
+| Backup | M5 | Approved, I6 |
+| Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher | M6 | Open |
 | Music source panel | M7 | Open |
 | History list and totals | M8 | Open |
@@ -227,13 +227,14 @@ The design did not define these points, and they were chosen while building:
 
 ### Tasks and notes
 
-**Proposed, I1 to I6 and J1 to J6. Do not implement before the owner approves them.**
+**Approved, I1 to I6, J1 to J6 and option A of K1.** K2 was not chosen.
 
 - The board stands to the right of the timer. Where three columns do not fit, it shows one column and a switch. Notes share the corner with Scene and Sounds. One tool is open at a time.
 - A card has a button that completes it and a menu with every other action, moves included. Dragging is an addition for a mouse.
 - Text typed in the timer becomes a task in In Progress on Start. The existing intention becomes the first task and stays chosen in the timer.
 - A task is archived first and deleted only from the archive.
-- A note has no separate title, its first line is the name. The bottom row says whether it is saved.
+- After a session, Mark done beside the task completes it. The rest of E3 does not change.
+- A note is plain text. It has no separate title, its first line is the name. The bottom row says whether it is saved.
 - Backup is at the end of the timer settings. Restoring replaces the data, and the old data is set aside.
 - The dock has two rows where one row does not fit: on phones and in short windows under 1024 px.
 - Menus use a solid `#151e30`, because text behind them would show through.
@@ -300,3 +301,10 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | v0.1 ships the three placeholders from the canvas under their own names | Their rights are known, and the names stay true | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Sounds window with mixes, mute and failures | The owner approved H1 to H3 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Attic rain, wood fire and winter wind as the first sounds | The owner chose from seven CC0 recordings | |
+| 2026-12-24 | Tasks, notes and backup | The owner approved I1 to I6 and J1 to J6 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | The dock has two rows on phones and in short windows (K1, option A) | Every tool stays one tap away | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Notes open in the corner of Scene and Sounds, not as a wide window (K2) | The scene stays in sight | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Tasks can be deleted for good, only from the archive | Nothing is lost by one click | |
+| 2026-12-24 | Mark done is added to the approved screen E3 | The task often ends with the session | |
+| 2026-12-24 | Restoring a backup replaces everything and sets the old data aside | Simple to understand, and nothing is deleted | |
+| 2026-12-24 | Notes are plain text, Markdown preview waits | Not needed for the first version | |
