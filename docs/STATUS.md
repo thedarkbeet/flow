@@ -3,17 +3,17 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M5 — Turn intentions into tasks and notes. M0 to M4 are done
-- Next task: M5.1
-- Implementation status: v0.1 is complete. After it, three ambient sounds with saved mixes
+- Active milestone: M6 — Release v0.2 with reusable workspaces. M0 to M5 are done
+- Next task: M6.1, which needs a design first
+- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes and backup
 
 ## Current objective
 
-Build tasks, notes and backup as approved.
+Design workspaces on the canvas, then build them.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/, sounds in lib/audio/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib/notes/ and saving in lib/storage/.
 
 ## Design handoff
 
@@ -58,7 +58,7 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] M5.1: add create, edit, complete and archive.
+- [ ] M6.1: design the workspace switcher, which is still open in [Design](DESIGN.md#components).
 - [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -223,6 +223,15 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - The owner approved I1 to I6 and J1 to J6 with all six recommendations: option A of K1, notes in the corner, deletion only from the archive, Mark done after a session, restoring as a full replacement and plain-text notes. Recorded in [Design](DESIGN.md#tasks-and-notes).
 - Checks: documentation only. The canvas was not changed and has no comments.
 - Next: M5.1.
+
+### 2026-12-24 · M5.1 to M5.4 · done
+
+- Added tasks in lib/tasks/, notes in lib/notes/, backup in lib/storage/backup.ts and their windows in components/workspace/. The database moved to version 2 and settings to version 4. A saved intention becomes a task in In Progress and stays chosen. An older Flow cannot open the new database.
+- No new dependencies: cards are dragged with the browser API, and Zod was not needed. What the design did not define is listed in [Design](DESIGN.md#tasks-and-notes).
+- Found and fixed while checking: on a tablet a long board covered the timer, counts of three digits made the board wider than its window, the longest dock touched the Scene window at 1024 px, and Start was hidden from screen readers while suggestions were open.
+- Checks: lint, typecheck, 188 unit tests and build. All earlier browser scripts and new ones for tasks, notes and backup passed against the production build in Edge on Windows, see [Testing](TESTING.md#tasks-notes-and-backup-checklist). Text contrast, menus included, was at least 4.6:1 over all three scenes. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within half a second of the deadline.
+- Not tested, carried over: a system notification on screen, real sleep of a computer, a tab hidden for more than five minutes, real browser zoom, screen readers, real phones, sound with a locked screen, Safari and Firefox.
+- Next: the owner reviews the pull request. Then study the workspace switcher for M6.1 on the design canvas.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

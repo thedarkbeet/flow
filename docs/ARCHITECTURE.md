@@ -2,15 +2,17 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
 | app/page.tsx          | Compose the workspace and initial fallback                |
-| components/workspace/ | Dock, intention, panel visibility and accessible controls |
+| components/workspace/ | Dock, windows, panel visibility and accessible controls   |
 | lib/timer/            | Pure transitions, duration validation and derived time    |
 | hooks/                | Browser lifecycle, display refresh, commands, notifications |
-| lib/storage/          | Validation, transactions, tab coordination, later backup  |
+| lib/tasks/            | Task commands, order, suggestions and validation          |
+| lib/notes/            | Note commands, conflicts and the autosaved draft          |
+| lib/storage/          | Validation, transactions, tab coordination and backup     |
 | components/scenes/    | Scene rendering and weather lifecycle                     |
 | lib/scenes/           | Scene catalog, crossfade steps and particle positions     |
 | lib/audio/            | Sound catalog, audio engine and mixes                     |
@@ -38,6 +40,7 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 
 - Skipping a break and ending it early both return to idle. Neither gives credit or asks for confirmation.
 - The count of completed focus sessions continues across days, resets and skipped breaks.
+- A session can get its task later, with `set-task`. If it has already been completed, the credit is issued again and replaces the record with the same interval ID.
 - Focus can last 5 to 180 minutes, a long break 5 to 60 minutes, both in steps of 5. A short break lasts 1 to 30 minutes.
 - Only the components that show the time rerender each second. A small worker reports the end of an interval, because browsers delay timers of hidden pages by up to a minute. It loads with the page, so a session needs no network.
 
@@ -60,11 +63,29 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - The decoded recordings take up to 56 MB of memory while the page is open.
 - lib/audio/mix.ts holds the rules for levels and mixes. A mix is identified by its name, ignoring case, and saving under an existing name replaces it.
 
+## Tasks and notes
+
+- lib/tasks/tasks.ts holds tasks as commands: add, rename, move, send, archive, restore and delete. Each task has a column and an order inside it. Only an archived task can be deleted.
+- `move` names the card to stand before, not a position, so it still makes sense if another tab changed the column. `send` puts a card at the top of a column.
+- Start with new text creates the task and the session in one transaction. If an open task has the same title, that one is used. Text that has not become a task is a draft in the settings.
+- The suggestions in the timer use Base UI Autocomplete without its Popup part, because Popup hides Start and the rest of the page from screen readers.
+- Archiving or deleting a task leaves the completed sessions and their task ID.
+- lib/notes/draft.ts saves the open note 600 ms after the last change, and at once when the note is left or the page is hidden. If the text is not saved, the browser asks before closing the tab.
+- A note is saved together with the text it started from. If the saved text is different by then, another tab changed it, and that version becomes a separate note. A blank note is not kept.
+- Neither the board nor a note changes when the timer ticks.
+
+## Backup
+
+- lib/storage/backup.ts writes one JSON file with format version 1: settings, tasks, notes and completed sessions. It is not encrypted. The active session is not included.
+- A file is read in full before anything changes. One invalid record rejects the whole file. A file from a newer Flow gets its own message. The limit is 50 MB.
+- Restoring writes a new database and switches to it only after success. The old database stays, as with Start fresh. On failure the new one is deleted.
+- Restoring is refused during a session, and backup is not available while saving does not work. Other tabs switch to the restored data by themselves.
+
 ## Persistence
 
-lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer and completions. Each record holds a schema version and is validated when read. Settings are at version 3. Version 2 added the scene and the weather, and version 3 the sounds. Older versions are migrated on reading and written back with the next change. The timer and completions are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 4. Version 2 added the scene and the weather, version 3 the sounds, and version 4 the chosen task. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
 
-- **Several tabs.** Every command is applied to the saved timer inside one transaction, so all tabs can control the timer. BroadcastChannel tells the others to read again.
+- **Several tabs.** Every change is applied to the saved data inside one transaction, which can cover a timer command, a task, a note and settings together, so all tabs can control the timer. BroadcastChannel tells the others to read again.
 - **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.
 - **Data cannot be read.** Nothing is overwritten. Start fresh creates a new database and stores its name in localStorage under flow:database. The old database stays as it is.
 

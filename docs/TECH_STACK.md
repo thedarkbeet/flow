@@ -37,7 +37,7 @@ features are implemented.
 | React hooks | Local component state | Native | M1 |
 | useReducer | Domain state transitions | Native | M2 |
 | Zustand | Shared client state | Candidate | M2 |
-| Zod | Runtime validation | Planned | M5 |
+| Zod | Runtime validation | Rejected | M5 |
 
 Prefer local state for isolated UI behavior.
 
@@ -79,7 +79,8 @@ Use idb for IndexedDB. Do not add a second abstraction.
 | CSS transitions | Basic interactions | Native | M1 |
 | CSS animations | Lightweight visual effects | Native | M1 |
 | Motion | Advanced UI animations | Candidate | M1 |
-| dnd-kit | Drag and drop interactions | Planned | M5 |
+| HTML Drag and Drop | Moving task cards with a mouse | Native | M5 |
+| dnd-kit | Drag and drop interactions | Rejected | M5 |
 
 Prefer CSS for simple transitions and animations.
 
@@ -204,6 +205,8 @@ maintainability or future development.
 | 2026-12-24 | Remove next-themes | The approved design has one dark tone |
 | 2026-12-24 | idb instead of plain IndexedDB or Dexie.js | Promises and types in a small library, with standard transactions |
 | 2026-12-24 | Postpone Zod to M5.4 | Two small records are validated by hand. Importing backups will need more |
+| 2026-12-24 | Browser drag and drop instead of dnd-kit | Dragging is an addition for a mouse. The card menu covers touch and the keyboard |
+| 2026-12-24 | No Zod | A backup reuses the hand-written checks of saved records, and the records are small |
 
 ## References
 

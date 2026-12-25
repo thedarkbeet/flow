@@ -81,6 +81,7 @@ The values below come from round 2. [Variables](#variables) completes the set. S
 | border, input | `rgba(164, 190, 235, 0.24)` | Lines and control edges |
 | ring | `#8db8ff` | 3 px outline, 2 px offset. Also links and accent text |
 | destructive | `#eef3fb` | v0.1 has no red. Warnings use an icon and words |
+| menu, drag (new) | `#151e30`, `#202b42` | Solid menus and a dragged card |
 | break, break-foreground, break-text (new) | `#2fb89c`, `#050d1c`, `#6fd8c2` | Breaks |
 | track (new) | `rgba(179, 192, 214, 0.28)` | Unfilled progress and slider track |
 | radius | 12 px | Controls. Windows use 16 px, segments 9 px |
@@ -222,7 +223,7 @@ The design did not define these points, and they were chosen while building:
 
 - A sound that is still loading shows "…" in place of its percentage.
 - On a phone the mixes show two rows and scroll. The dock does not say On there, but screen readers hear it.
-- The dock has less padding on a phone, from 1024 to 1119 px, and in a short window under 1024 px. In that short window an open tool also hides On and the time of a hidden timer.
+- The dock has less padding under 768 px and from 1024 to 1279 px. From 1024 to 1119 px an open tool also hides On and the time of a hidden timer.
 - Notices sit above the dock up to 1023 px instead of 863 px, because the dock is wider.
 
 ### Tasks and notes
@@ -239,18 +240,32 @@ The design did not define these points, and they were chosen while building:
 - The dock has two rows where one row does not fit: on phones and in short windows under 1024 px.
 - Menus use a solid `#151e30`, because text behind them would show through.
 
+The design did not define these points, and they were chosen while building:
+
+- A new task, a task sent to another column and a restored one go to the top. Reopening a done task moves it to In Progress.
+- Starting with the title of an open task uses that task instead of adding a second one.
+- Archive appears in the title once there is any task.
+- On a tablet a long board scrolls inside and stays below the timer.
+- Counts of three digits take a second line in the switch where they do not fit.
+- In a short window the timer digits are smaller, so that the main button stays in sight.
+- On phones lower than 700 px the timer collapses when Tasks opens. With a note open it collapses on every phone.
+- Backup cannot be used while saving does not work. A file from a newer Flow says so.
+- With the settings open, a low window scrolls to the durations and notifications. Backup is below them.
+
+Contrast measured on the rendered pixels over all three scenes at 1440×900 and 390×844: at least 4.6:1 in the board, menus, notes and backup.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.
 
 | Window | Margin | Layout | Screens |
 | --- | --- | --- | --- |
-| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom with Scene, Sounds, Focus and Zen. The timer collapses but does not hide. Scene is a sheet over the dock | D5, G1 to G6 |
-| 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left | G7 |
+| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom in two rows. The timer collapses but does not hide. A tool is a sheet over the dock | D5, G1 to G6, J1 to J3 |
+| 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left. Tasks above the dock at full width from 768 px | G7, J4 |
 | 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right | G8 |
-| 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right | D1 to E8 |
+| 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right. Tasks to the right of the timer, aligned at the top | D1 to E8, I1 |
 | 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
-| Under 560 px high, 640 px or wider | 12 | Scene opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
+| Under 560 px high, 640 px or wider | 12 | Under 1024 px the dock has two rows. A tool opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
 
 A window taller than the free space scrolls inside. If the timer and Scene would overlap at any size, the one opened first shows collapsed until the other closes. A laptop at 200% zoom gets the short layout.
 

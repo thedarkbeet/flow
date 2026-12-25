@@ -21,7 +21,7 @@ Inject a fake clock. Exercise the reducer without waiting for a real timer.
 | T09 | Import invalid data and retry a valid import                  | No partial writes or duplicate session IDs            |
 | T10 | Finish at 23:59 and recover after midnight                    | Credit belongs to the deadline day in the chosen zone |
 
-T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T07 covers the duration, and the workspace part waits for M6. T09 and T10 belong to later milestones. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts. The sound catalog, mixes and the engine with a fake audio context are tested in lib/audio/.
+T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T07 covers the duration, and the workspace part waits for M6. T09 is in lib/storage/backup.test.ts and repository.test.ts. T10 belongs to a later milestone. Task and note commands, conflicts and the note draft are tested in lib/tasks/ and lib/notes/. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts. The sound catalog, mixes and the engine with a fake audio context are tested in lib/audio/.
 
 ## v0.1 browser checklist
 
@@ -48,8 +48,23 @@ Run by scripts against the production build in Edge on Windows on 2026-12-24.
 - [x] Listen to all three in the application on headphones, including where the loops join. Reported by the owner.
 - [ ] Listen on a real phone with its screen locked.
 
+## Tasks, notes and backup checklist
+
+Run by scripts against the production build in Edge on Windows on 2026-12-24.
+
+- [x] Add, edit, complete, reopen, move, archive, restore and delete a task with the mouse and the keyboard. Drag between and inside columns.
+- [x] An intention saved by an older version becomes a task and stays chosen.
+- [x] Start from typed text, from a suggestion and from the board. Mark done after a session.
+- [x] A note is saved after a pause, when it is left and when its window closes. Text typed as HTML stays text.
+- [x] Two tabs change one note: both versions are kept.
+- [x] Writing fails: the text stays, the browser asks before closing, and Try again saves everything.
+- [x] Record a session, archive its task and restore the backup in a fresh profile. Damaged and newer files and a failed write change nothing.
+- [x] All sizes above, plus 320×640, 768×1024, 1024×768 and 1280×720, also with 300 tasks and 200 long notes.
+- [x] The board and an open note do not change while the timer ticks.
+- [ ] Drag and use the card menu on a real touch device.
+
 ## Later releases
 
-Block a media request during a session. Switch providers rapidly. Archive an active task, restore a backup in another profile and compare totals. Test two workspaces with identically named tasks. For optional sync, attempt cross-account reads and writes in disposable fixtures and verify access is denied.
+Block a media request during a session. Switch providers rapidly. Test two workspaces with identically named tasks. For optional sync, attempt cross-account reads and writes in disposable fixtures and verify access is denied.
 
 Record browser, OS, viewport, task ID, steps, expected and actual results in [Status](STATUS.md). Distinguish automated, manual and untested scenarios. Aim to cover Chromium and WebKit before the pilot, then Firefox before v1.0.

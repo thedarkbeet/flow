@@ -12,10 +12,10 @@ Flow helps a person start a focused session quickly and return to the same envir
 ## First session
 
 1. Open the workspace without signing in. A readable 25:00 timer and Start button are immediately available.
-2. Optionally type one intention such as “Finish the FortiGate HA lab”. Choose a scene or keep Winter Bus Stop.
+2. Optionally type one intention such as “Finish the FortiGate HA lab”, or pick an open task. Typed text becomes a task on Start. Choose a scene or keep Winter Bus Stop.
 3. Start. The remaining time and intention stay visible. Hide secondary controls while working. Pause, resume or reset deliberately.
 4. At zero, show a persistent completion state. Starting a break is an explicit action by default.
-5. Return tomorrow to the last scene, preferences and unfinished intention.
+5. Return tomorrow to the last scene, preferences and unfinished task.
 
 ## Release boundaries
 
