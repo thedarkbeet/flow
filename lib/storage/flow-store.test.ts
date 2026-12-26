@@ -2,6 +2,9 @@ import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TimerCommand } from "@/lib/timer/timer";
+import type { WorkspaceSettings } from "@/lib/workspaces/workspaces";
+
+import { openWorkspace } from "@/lib/workspaces/settings";
 
 import type { Channel, FlowStore } from "./flow-store";
 
@@ -65,6 +68,12 @@ function startFocus(id: string): TimerCommand {
   };
 }
 
+function home(settings: Partial<WorkspaceSettings>) {
+  return {
+    workspaces: { default: settings },
+  };
+}
+
 function status(store: FlowStore) {
   return store.getSnapshot().timer.status;
 }
@@ -86,8 +95,8 @@ describe("while storage works", () => {
     await vi.waitFor(() => expect(status(b)).toBe("running"));
     await b.send({ type: "pause", intervalId: "a" });
     await vi.waitFor(() => expect(status(a)).toBe("paused"));
-    await a.changeSettings({ intention: "Read" });
-    await vi.waitFor(() => expect(b.getSnapshot().settings.intention).toBe("Read"));
+    await a.changeSettings(home({ intention: "Read" }));
+    await vi.waitFor(() => expect(openWorkspace(b.getSnapshot().settings).intention).toBe("Read"));
 
     expect(a.getSnapshot()).toEqual(b.getSnapshot());
     expect(a.getSnapshot()).toMatchObject({ problem: null, readOnly: false });
@@ -98,9 +107,9 @@ describe("while storage works", () => {
 
     await ready(a);
 
-    const writes = ["R", "Re", "Read"].map(intention => a.changeSettings({ intention }));
+    const writes = ["R", "Re", "Read"].map(intention => a.changeSettings(home({ intention })));
 
-    expect(a.getSnapshot().settings.intention).toBe("Read");
+    expect(openWorkspace(a.getSnapshot().settings).intention).toBe("Read");
 
     await Promise.all(writes);
     a.stop();
@@ -108,7 +117,7 @@ describe("while storage works", () => {
     const { store: b } = openTab();
 
     await ready(b);
-    expect(b.getSnapshot().settings.intention).toBe("Read");
+    expect(openWorkspace(b.getSnapshot().settings).intention).toBe("Read");
   });
 });
 
@@ -120,7 +129,7 @@ describe("while storage fails", () => {
     expect(store.getSnapshot()).toMatchObject({ problem: "unavailable", readOnly: false });
 
     await store.send(startFocus("a"));
-    await store.changeSettings({ intention: "Read" });
+    await store.changeSettings(home({ intention: "Read" }));
     time += 25 * MINUTE;
     await store.refresh();
     expect(status(store)).toBe("completed");
@@ -139,9 +148,13 @@ describe("while storage fails", () => {
       timer: {
         status: "completed",
         interval: { id: "a" },
-        completedFocusCount: 1,
+        focusCounts: { default: 1 },
       },
-      settings: { intention: "Read" },
+      settings: {
+        workspaces: [
+          { intention: "Read" },
+        ],
+      },
     });
   });
 

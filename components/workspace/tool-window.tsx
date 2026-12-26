@@ -91,8 +91,9 @@ export function ToolWindow({
       </div>
       <div
         className={cn(
-          "grid min-h-0 transition-[grid-template-rows,visibility] duration-200 ease-flow",
-          collapsed ? "sm:invisible sm:grid-rows-[0fr]" : "grid-rows-[1fr]",
+          "grid min-h-0 duration-200 ease-flow",
+          // The content is visible at once when it opens, so that it can take the focus.
+          collapsed ? "transition-[grid-template-rows,visibility] sm:invisible sm:grid-rows-[0fr]" : "grid-rows-[1fr] transition-[grid-template-rows]",
         )}
       >
         {/* The negative margin leaves room for the focus ring inside the scroll area. */}

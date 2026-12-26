@@ -3,20 +3,18 @@ import type { DBSchema, IDBPDatabase, IDBPTransaction } from "idb";
 import { deleteDB, openDB } from "idb";
 
 import type { FocusRecord, TimerState } from "@/lib/timer/timer";
+import type { SettingsPatch } from "@/lib/workspaces/settings";
 
 import { createId } from "@/lib/id";
-import { applyNoteCommand } from "@/lib/notes/notes";
-import { applyTaskCommand } from "@/lib/tasks/tasks";
-import { createIdleTimer, transition } from "@/lib/timer/timer";
-import { DEFAULT_WORKSPACE_ID } from "@/lib/workspace-id";
+import { addFocus, createIdleTimer, transition } from "@/lib/timer/timer";
+import { applyPatch, DEFAULT_SETTINGS, findWorkspace, openWorkspace } from "@/lib/workspaces/settings";
 
 import type { Backup } from "./backup";
-import type { Change, FlowData } from "./flow-data";
-import type { Settings, StoredCompletion, StoredNote, StoredSettings, StoredTask, StoredTimer } from "./schema";
+import type { Change, FlowData, RecordChange } from "./flow-data";
+import type { StoredCompletion, StoredNote, StoredSettings, StoredTask, StoredTimer } from "./schema";
 
-import { applyChange } from "./flow-data";
+import { applyChange, applyRecords } from "./flow-data";
 import {
-  DEFAULT_SETTINGS,
   hasOldIntention,
   parseCompletion,
   parseNote,
@@ -25,6 +23,7 @@ import {
   parseTimer,
   SCHEMA_VERSION,
   SETTINGS_VERSION,
+  TIMER_VERSION,
 } from "./schema";
 
 /** Version 2 added tasks and notes. */
@@ -68,9 +67,9 @@ export type Unsaved = {
   /** The latest timer, or null if it was not touched. */
   timer: TimerState | null;
   credits: FocusRecord[];
-  settings: Partial<Settings>;
-  /** Changes to tasks and notes with their time, repeated on the saved data later. */
-  changes: { change: Pick<Change, "task" | "note">; at: number }[];
+  settings: SettingsPatch;
+  /** Changes to workspaces, tasks and notes with their time, repeated on the saved data later. */
+  changes: { change: RecordChange; at: number }[];
   /** True if saved data had been read before saving stopped. */
   knewSaved: boolean;
 };
@@ -168,13 +167,13 @@ export function createRepository(name: DatabaseName) {
           .map(credit => [credit.intervalId, credit]),
       );
 
-      let { completedFocusCount } = saved.timer;
+      let { focusCounts } = saved.timer;
 
       for (const [id, credit] of credits) {
         const isNew = await completions.getKey(id) === undefined;
 
         if (isNew) {
-          completedFocusCount += 1;
+          focusCounts = addFocus(focusCounts, credit.workspaceId);
         }
 
         // A saved one can still gain its task.
@@ -183,34 +182,30 @@ export function createRepository(name: DatabaseName) {
         }
       }
 
-      let { tasks, notes } = current;
+      let data: FlowData = {
+        ...current,
+        timer: unsaved.timer ?? settled.state,
+      };
 
       for (const { change, at } of unsaved.changes) {
-        tasks = change.task
-          ? applyTaskCommand(tasks, change.task, at)
-          : tasks;
-        notes = change.note
-          ? applyNoteCommand(notes, change.note, at)
-          : notes;
+        data = applyRecords(data, change, at);
       }
 
-      const timerChanged = settled.state !== saved.timer || unsaved.timer !== null || credits.size > 0;
+      const settings = Object.keys(unsaved.settings).length > 0
+        ? applyPatch(data.settings, unsaved.settings)
+        : data.settings;
 
       return write(tx, saved, {
-        timer: timerChanged
+        ...data,
+        settings,
+        timer: data.timer !== saved.timer || credits.size > 0
           ? {
-              ...(unsaved.timer ?? settled.state),
-              completedFocusCount,
+              ...data.timer,
+              // A deleted workspace takes its count with it.
+              focusCounts: Object.fromEntries(Object.entries(focusCounts)
+                .filter(([id]) => findWorkspace(settings, id))),
             }
           : saved.timer,
-        settings: Object.keys(unsaved.settings).length > 0
-          ? {
-              ...current.settings,
-              ...unsaved.settings,
-            }
-          : current.settings,
-        tasks,
-        notes,
       });
     });
   }
@@ -243,12 +238,12 @@ export function createRepository(name: DatabaseName) {
     const tx = (await connect()).transaction(STORES, "readwrite");
 
     return guard(tx, async () => {
-      const { timer: { completedFocusCount }, settings, tasks, notes } = await read(tx);
+      const { timer: { focusCounts }, settings, tasks, notes } = await read(tx);
       const completions = await tx.objectStore("completions").getAll();
 
       return {
         exportedAt: now,
-        completedFocusCount,
+        focusCounts,
         settings,
         tasks,
         notes,
@@ -258,13 +253,13 @@ export function createRepository(name: DatabaseName) {
   }
 
   /** Replaces everything. The data so far stays in its own database. */
-  function restore({ completedFocusCount, settings, tasks, notes, completions }: Backup): Promise<void> {
+  function restore({ focusCounts, settings, tasks, notes, completions }: Backup): Promise<void> {
     return startFresh(async (database) => {
       const tx = database.transaction(STORES, "readwrite");
 
       await guard(tx, async () => {
         await write(tx, EMPTY, {
-          timer: createIdleTimer(completedFocusCount),
+          timer: createIdleTimer(focusCounts),
           settings,
           tasks,
           notes,
@@ -348,7 +343,7 @@ async function write(tx: WriteTransaction, saved: SavedData, { timer, settings, 
     : saved.revision + 1;
 
   if (timer !== saved.timer) {
-    await tx.objectStore("timer").put({ schemaVersion: SCHEMA_VERSION, revision, state: timer }, KEY);
+    await tx.objectStore("timer").put({ schemaVersion: TIMER_VERSION, revision, state: timer }, KEY);
   }
 
   if (settings !== saved.settings) {
@@ -397,6 +392,8 @@ function nameOldIntention({ oldIntention, ...saved }: SavedWithOrigin, now: numb
   }
 
   const taskId = createId();
+  // Only the first workspace can come from before tasks.
+  const { id: workspaceId, intention } = openWorkspace(saved.settings);
 
   return applyChange(saved, {
     timer: saved.timer.status === "idle"
@@ -405,10 +402,14 @@ function nameOldIntention({ oldIntention, ...saved }: SavedWithOrigin, now: numb
     task: {
       type: "add",
       id: taskId,
-      workspaceId: DEFAULT_WORKSPACE_ID,
-      title: saved.settings.intention,
+      workspaceId,
+      title: intention,
       column: "progress",
     },
-    settings: { intention: "", taskId },
+    settings: {
+      workspaces: {
+        [workspaceId]: { intention: "", taskId },
+      },
+    },
   }, now);
 }

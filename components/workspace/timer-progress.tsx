@@ -8,10 +8,12 @@ import { cn } from "@/lib/utils";
 type TimerProgressProps = {
   timer: Exclude<TimerState, { status: "idle" }>;
   seconds: number;
+  /** The cycle of sessions belongs to it. */
+  workspaceId: string;
 };
 
-export function TimerProgress({ timer, seconds }: TimerProgressProps) {
-  const { done, total } = cyclePosition(timer);
+export function TimerProgress({ timer, seconds, workspaceId }: TimerProgressProps) {
+  const { done, total } = cyclePosition(timer, workspaceId);
   const paused = timer.status === "paused";
   const elapsed = 1 - seconds * 1000 / timer.interval.durationMs;
 

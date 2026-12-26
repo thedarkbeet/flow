@@ -7,7 +7,9 @@ import type { TimerControls } from "@/hooks/use-timer";
 import type { Backup, BackupCounts } from "@/lib/storage/backup";
 
 import { Button } from "@/components/ui/button";
-import { countBackup, MAX_BACKUP_BYTES, NewerBackupError, parseBackup, serializeBackup } from "@/lib/storage/backup";
+import { countBackup, MAX_BACKUP_BYTES, NewerBackupError, parseBackup } from "@/lib/storage/backup";
+
+import { saveBackup } from "./save-backup";
 
 type Step
   = | { type: "start" }
@@ -36,9 +38,7 @@ export function BackupSettings({ controls }: { controls: TimerControls }) {
 
   async function save() {
     try {
-      const backup = await collectBackup();
-
-      download(serializeBackup(backup), `flow-backup-${toDay(backup.exportedAt)}.json`);
+      await saveBackup(collectBackup);
     }
     catch {
       go({
@@ -237,20 +237,4 @@ function describeCounts({ tasks, notes, sessions }: BackupCounts): string {
 
 function toDate(at: number): string {
   return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-/** The local day in a form that sorts by name. */
-function toDay(at: number): string {
-  return new Date(at).toLocaleDateString("sv-SE");
-}
-
-function download(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = name;
-  link.click();
-  // Some browsers start the download a moment later.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

@@ -6,7 +6,7 @@ import type { TimerState } from "@/lib/timer/timer";
 import { Button } from "@/components/ui/button";
 import { cyclePosition } from "@/lib/timer/describe";
 import { formatWords } from "@/lib/timer/format";
-import { nextBreakKind } from "@/lib/timer/timer";
+import { focusCount, nextBreakKind } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
 
 type TimerActionsProps = {
@@ -93,7 +93,7 @@ export function ResetConfirmation({ elapsedSeconds, keepRef, onKeep, onReset }: 
 }
 
 /** What the main button does now. Zen offers the same action. */
-export function primaryAction({ timer, settings: { durations }, ...send }: TimerControls): Action {
+export function primaryAction({ timer, owner, ...send }: TimerControls): Action {
   if (timer.status === "idle") {
     return { label: "Start", onClick: send.startFocus };
   }
@@ -119,12 +119,12 @@ export function primaryAction({ timer, settings: { durations }, ...send }: Timer
   }
 
   if (timer.interval.kind !== "focus") {
-    return { label: `Start session ${cyclePosition(timer).done + 1}`, onClick: send.startFocus };
+    return { label: `Start session ${cyclePosition(timer, owner.id).done + 1}`, onClick: send.startFocus };
   }
 
-  const breakMs = nextBreakKind(timer.completedFocusCount) === "long-break"
-    ? durations.longBreak
-    : durations.shortBreak;
+  const breakMs = nextBreakKind(focusCount(timer, owner.id)) === "long-break"
+    ? owner.durations.longBreak
+    : owner.durations.shortBreak;
 
   return { label: `Start ${breakMs / 60_000} min break`, variant: "break", onClick: send.startBreak };
 }

@@ -85,6 +85,14 @@ export function findMix(sounds: SoundSettings, name: string): Mix | undefined {
   return sounds.mixes.find(mix => mix.name.toLowerCase() === key);
 }
 
+/** A sound that is missing is off. */
+export function sameLevels(first: Levels, second: Levels): boolean {
+  return [
+    ...Object.keys(first),
+    ...Object.keys(second),
+  ].every(id => (first[id] ?? 0) === (second[id] ?? 0));
+}
+
 /** Loudness is not linear. Squaring makes the middle of the slider sound like half. */
 export function toGain(level: number): number {
   return (level / 100) ** 2;
@@ -99,9 +107,12 @@ export function isSoundSettings(value: unknown): value is SoundSettings {
   return isRecord(value)
     && isLevel(value.volume)
     && isLevels(value.levels)
-    && Array.isArray(value.mixes)
-    && value.mixes.every(isMix)
+    && isMixes(value.mixes)
     && (value.mix === null || typeof value.mix === "string");
+}
+
+export function isMixes(value: unknown): value is Mix[] {
+  return Array.isArray(value) && value.every(isMix);
 }
 
 function isMix(value: unknown): value is Mix {
@@ -112,7 +123,7 @@ function isMix(value: unknown): value is Mix {
     && isLevels(value.levels);
 }
 
-function isLevels(value: unknown): value is Levels {
+export function isLevels(value: unknown): value is Levels {
   return isRecord(value) && !Array.isArray(value) && Object.values(value).every(isLevel);
 }
 

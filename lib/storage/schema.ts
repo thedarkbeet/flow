@@ -1,47 +1,26 @@
-import type { SoundSettings } from "@/lib/audio/mix";
 import type { Note } from "@/lib/notes/notes";
-import type { Weather } from "@/lib/scenes/weather";
 import type { Task } from "@/lib/tasks/tasks";
-import type { Durations } from "@/lib/timer/durations";
 import type { FocusRecord, Interval, TimerState } from "@/lib/timer/timer";
+import type { Settings } from "@/lib/workspaces/settings";
 
-import { DEFAULT_SOUNDS, isSoundSettings } from "@/lib/audio/mix";
+import { isMixes } from "@/lib/audio/mix";
 import { isNote } from "@/lib/notes/notes";
-import { DEFAULT_SCENE_ID } from "@/lib/scenes/catalog";
-import { DEFAULT_WEATHER, isWeather } from "@/lib/scenes/weather";
-import { isTask, MAX_TITLE_LENGTH } from "@/lib/tasks/tasks";
-import { DEFAULT_DURATIONS, isDuration } from "@/lib/timer/durations";
+import { isTask } from "@/lib/tasks/tasks";
+import { DEFAULT_SETTINGS } from "@/lib/workspaces/settings";
+import { DEFAULT_WORKSPACE_ID } from "@/lib/workspaces/workspace-id";
+import { DEFAULT_WORKSPACE_SETTINGS, HOME, isWorkspace } from "@/lib/workspaces/workspaces";
 
-/** Version of the timer, completed sessions, tasks and notes. */
+/** Version of completed sessions, tasks and notes. */
 export const SCHEMA_VERSION = 1;
 
-/** Version 2 added the scene and the weather, version 3 the sounds, version 4 the task in the timer. */
-export const SETTINGS_VERSION = 4;
+/** Version 2 counts focus sessions for each workspace. */
+export const TIMER_VERSION = 2;
 
-const MAX_SCENE_ID_LENGTH = 64;
-
-export type Settings = {
-  durations: Durations;
-  /** Text in the timer that is not a task yet. It becomes one on Start. */
-  intention: string;
-  /** The task in the timer. It may be done, archived or deleted by now. */
-  taskId: string | null;
-  notify: boolean;
-  /** May name a scene that has left the catalog. See findScene. */
-  scene: string;
-  weather: Weather;
-  sounds: SoundSettings;
-};
-
-export const DEFAULT_SETTINGS: Settings = {
-  durations: DEFAULT_DURATIONS,
-  intention: "",
-  taskId: null,
-  notify: false,
-  scene: DEFAULT_SCENE_ID,
-  weather: DEFAULT_WEATHER,
-  sounds: DEFAULT_SOUNDS,
-};
+/**
+ * Version 2 added the scene and the weather, version 3 the sounds, version 4
+ * the task in the timer and version 5 workspaces.
+ */
+export const SETTINGS_VERSION = 5;
 
 export type StoredSettings = Settings & { schemaVersion: number };
 
@@ -60,42 +39,47 @@ export type StoredNote = Note & { schemaVersion: number };
 export class UnreadableDataError extends Error {}
 
 export function parseSettings(value: unknown): Settings {
-  const { durations, intention, taskId, notify, scene, weather, sounds } = migrateSettings(value);
+  const { workspaceId, notify, volume, mixes, workspaces } = migrateSettings(value);
 
   if (
-    !isRecord(durations)
-    || !isDuration("focus", durations.focus)
-    || !isDuration("shortBreak", durations.shortBreak)
-    || !isDuration("longBreak", durations.longBreak)
-    || typeof intention !== "string"
-    || intention.length > MAX_TITLE_LENGTH
-    || !(taskId === null || typeof taskId === "string")
-    || typeof notify !== "boolean"
-    || typeof scene !== "string"
-    || scene.length > MAX_SCENE_ID_LENGTH
-    || !isWeather(weather)
-    || !isSoundSettings(sounds)
+    typeof notify !== "boolean"
+    || !Number.isInteger(volume)
+    || (volume as number) < 0
+    || (volume as number) > 100
+    || !isMixes(mixes)
+    || !Array.isArray(workspaces)
+    || !workspaces.every(isWorkspace)
+    || new Set(workspaces.map(({ id }) => id)).size < workspaces.length
+    || !workspaces.some(({ id }) => id === workspaceId)
   ) {
     throw new UnreadableDataError("Invalid settings");
   }
 
   return {
-    durations: {
-      focus: durations.focus,
-      shortBreak: durations.shortBreak,
-      longBreak: durations.longBreak,
-    },
-    intention,
-    taskId,
+    workspaceId: workspaceId as string,
     notify,
-    scene,
-    weather: { kind: weather.kind, intensity: weather.intensity },
-    sounds: {
-      volume: sounds.volume,
-      levels: sounds.levels,
-      mixes: sounds.mixes,
-      mix: sounds.mix,
-    },
+    volume: volume as number,
+    mixes,
+    workspaces: workspaces.map(workspace => ({
+      id: workspace.id,
+      name: workspace.name,
+      durations: {
+        focus: workspace.durations.focus,
+        shortBreak: workspace.durations.shortBreak,
+        longBreak: workspace.durations.longBreak,
+      },
+      intention: workspace.intention,
+      taskId: workspace.taskId,
+      scene: workspace.scene,
+      weather: { kind: workspace.weather.kind, intensity: workspace.weather.intensity },
+      levels: workspace.levels,
+      mix: workspace.mix,
+      panels: {
+        tool: workspace.panels.tool,
+        timerHidden: workspace.panels.timerHidden,
+        timerCollapsed: workspace.panels.timerCollapsed,
+      },
+    })),
   };
 }
 
@@ -109,37 +93,81 @@ export function hasOldIntention(value: unknown): boolean {
 
 /** Brings older settings to the current version. The next save writes the result. */
 function migrateSettings(value: unknown): Record<string, unknown> {
-  const { scene, weather, sounds, taskId } = DEFAULT_SETTINGS;
-
-  if (isRecord(value) && value.schemaVersion === 1) {
-    return {
-      ...value,
-      scene,
-      weather,
-      sounds,
-      taskId,
-    };
+  if (!isRecord(value) || ![1, 2, 3, 4].includes(value.schemaVersion as number)) {
+    return asRecord(value, SETTINGS_VERSION);
   }
 
-  if (isRecord(value) && value.schemaVersion === 2) {
-    return { ...value, sounds, taskId };
+  // Until version 5 there was one workspace, and older versions lack its newer parts.
+  const { scene, weather, taskId, levels, mix, panels } = DEFAULT_WORKSPACE_SETTINGS;
+  const version = value.schemaVersion as number;
+  const sounds = version < 3
+    ? {
+        volume: DEFAULT_SETTINGS.volume,
+        mixes: DEFAULT_SETTINGS.mixes,
+        levels,
+        mix,
+      }
+    : value.sounds;
+
+  if (!isRecord(sounds)) {
+    throw new UnreadableDataError("Invalid sounds");
   }
 
-  if (isRecord(value) && value.schemaVersion === 3) {
-    return { ...value, taskId };
-  }
-
-  return asRecord(value, SETTINGS_VERSION);
+  return {
+    workspaceId: DEFAULT_WORKSPACE_ID,
+    notify: value.notify,
+    volume: sounds.volume,
+    mixes: sounds.mixes,
+    workspaces: [
+      {
+        id: DEFAULT_WORKSPACE_ID,
+        name: HOME.name,
+        durations: value.durations,
+        intention: value.intention,
+        taskId: version < 4
+          ? taskId
+          : value.taskId,
+        scene: version < 2
+          ? scene
+          : value.scene,
+        weather: version < 2
+          ? weather
+          : value.weather,
+        levels: sounds.levels,
+        mix: sounds.mix,
+        panels,
+      },
+    ],
+  };
 }
 
 export function parseTimer(value: unknown): StoredTimer {
-  const { revision, state } = asRecord(value, SCHEMA_VERSION);
+  const { revision, state } = isRecord(value) && value.schemaVersion === 1
+    ? {
+        ...value,
+        state: migrateTimer(value.state),
+      }
+    : asRecord(value, TIMER_VERSION);
 
   if (!isCount(revision) || !isTimerState(state)) {
     throw new UnreadableDataError("Invalid timer");
   }
 
-  return { schemaVersion: SCHEMA_VERSION, revision, state };
+  return { schemaVersion: TIMER_VERSION, revision, state };
+}
+
+/** The only count was that of the only workspace. */
+function migrateTimer(state: unknown): unknown {
+  if (!isRecord(state)) {
+    return state;
+  }
+
+  const { completedFocusCount, ...others } = state;
+
+  return {
+    ...others,
+    focusCounts: { [DEFAULT_WORKSPACE_ID]: completedFocusCount },
+  };
 }
 
 export function parseTask(value: unknown): Task {
@@ -205,7 +233,7 @@ export function parseCompletion(value: unknown): FocusRecord {
 }
 
 function isTimerState(value: unknown): value is TimerState {
-  if (!isRecord(value) || !isCount(value.completedFocusCount)) {
+  if (!isRecord(value) || !isFocusCounts(value.focusCounts)) {
     return false;
   }
 
@@ -227,6 +255,10 @@ function isTimerState(value: unknown): value is TimerState {
     default:
       return false;
   }
+}
+
+export function isFocusCounts(value: unknown): value is Record<string, number> {
+  return isRecord(value) && !Array.isArray(value) && Object.values(value).every(isCount);
 }
 
 function isInterval(value: unknown): value is Interval {

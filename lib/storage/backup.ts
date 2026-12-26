@@ -1,12 +1,14 @@
 import type { Note } from "@/lib/notes/notes";
 import type { Task } from "@/lib/tasks/tasks";
 import type { FocusRecord } from "@/lib/timer/timer";
+import type { Settings } from "@/lib/workspaces/settings";
 
-import type { Settings } from "./schema";
+import { DEFAULT_WORKSPACE_ID } from "@/lib/workspaces/workspace-id";
 
-import { isRecord, parseCompletion, parseNote, parseSettings, parseTask, SCHEMA_VERSION, SETTINGS_VERSION, UnreadableDataError } from "./schema";
+import { isFocusCounts, isRecord, parseCompletion, parseNote, parseSettings, parseTask, SCHEMA_VERSION, SETTINGS_VERSION, UnreadableDataError } from "./schema";
 
-const BACKUP_VERSION = 1;
+/** Version 2 counts focus sessions for each workspace. */
+const BACKUP_VERSION = 2;
 
 /** Far more than years of notes, and little enough to read at once. */
 export const MAX_BACKUP_BYTES = 50_000_000;
@@ -14,7 +16,7 @@ export const MAX_BACKUP_BYTES = 50_000_000;
 /** Everything except a session that is under way. */
 export type Backup = {
   exportedAt: number;
-  completedFocusCount: number;
+  focusCounts: Record<string, number>;
   settings: Settings;
   tasks: Task[];
   notes: Note[];
@@ -37,7 +39,7 @@ export function serializeBackup(backup: Backup): string {
     app: "flow",
     version: BACKUP_VERSION,
     exportedAt: backup.exportedAt,
-    completedFocusCount: backup.completedFocusCount,
+    focusCounts: backup.focusCounts,
     settings: { ...backup.settings, schemaVersion: SETTINGS_VERSION },
     tasks: backup.tasks.map(versioned),
     notes: backup.notes.map(versioned),
@@ -57,15 +59,18 @@ export function parseBackup(text: string): Backup {
     throw new NewerBackupError("Made by a newer version");
   }
 
-  const { version, exportedAt, completedFocusCount } = value;
+  const { version, exportedAt } = value;
+  const focusCounts = version === 1
+    ? { [DEFAULT_WORKSPACE_ID]: value.completedFocusCount }
+    : value.focusCounts;
 
-  if (version !== BACKUP_VERSION || !isCount(exportedAt) || !isCount(completedFocusCount)) {
+  if (!(version === 1 || version === BACKUP_VERSION) || !isCount(exportedAt) || !isFocusCounts(focusCounts)) {
     throw new UnreadableDataError("Invalid backup");
   }
 
   return {
     exportedAt,
-    completedFocusCount,
+    focusCounts,
     settings: parseSettings(value.settings),
     tasks: parseList(value.tasks, parseTask, task => task.id),
     notes: parseList(value.notes, parseNote, note => note.id),

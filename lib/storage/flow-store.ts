@@ -1,14 +1,15 @@
 import type { TimerCommand } from "@/lib/timer/timer";
+import type { SettingsPatch } from "@/lib/workspaces/settings";
 
 import { createIdleTimer } from "@/lib/timer/timer";
+import { applyPatch, DEFAULT_SETTINGS, mergePatches } from "@/lib/workspaces/settings";
 
 import type { Backup } from "./backup";
 import type { Change, FlowData } from "./flow-data";
 import type { Repository, SavedData, Unsaved } from "./repository";
-import type { Settings } from "./schema";
 
 import { applyChange } from "./flow-data";
-import { DEFAULT_SETTINGS, UnreadableDataError } from "./schema";
+import { UnreadableDataError } from "./schema";
 import { createTabLock } from "./tab-lock";
 
 export type SavingProblem = "unavailable" | "unreadable";
@@ -71,7 +72,7 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
   let unsaved: Unsaved | null = null;
 
   // Settings that were changed here and are not written yet.
-  let pendingSettings: Partial<Settings> = {};
+  let pendingSettings: SettingsPatch = {};
 
   function update(patch: Partial<FlowSnapshot>) {
     const changed = Object.entries(patch)
@@ -114,10 +115,7 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
   /** Keeps the current objects where nothing changed, which avoids rerenders. */
   function adopt(saved: SavedData): boolean {
     const before = snapshot;
-    const settings = {
-      ...saved.settings,
-      ...pendingSettings,
-    };
+    const settings = applyPatch(saved.settings, pendingSettings);
 
     update({
       timer: saved.revision === revision
@@ -185,7 +183,7 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
 
   function applyInMemory(change: Change, at: number) {
     const { data, credit } = applyChange(snapshot, change, at);
-    const { timer, tasks, notes } = data;
+    const { timer } = data;
 
     // A read-only tab follows the clock, but the other tab does the counting.
     if (unsaved && !snapshot.readOnly) {
@@ -197,15 +195,12 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
         credits: credit
           ? [...unsaved.credits, credit]
           : unsaved.credits,
-        settings: data.settings === snapshot.settings
-          ? unsaved.settings
-          : {
-              ...unsaved.settings,
-              ...change.settings,
-            },
-        changes: tasks === snapshot.tasks && notes === snapshot.notes
-          ? unsaved.changes
-          : addChange(unsaved.changes, change, at),
+        settings: change.settings && data.settings !== snapshot.settings
+          ? mergePatches(unsaved.settings, change.settings)
+          : unsaved.settings,
+        changes: changesRecords(snapshot, data, change)
+          ? addChange(unsaved.changes, change, at)
+          : unsaved.changes,
       };
     }
 
@@ -255,16 +250,10 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
   }
 
   /** Shows the change at once. Changes made during a write are saved together. */
-  function changeSettings(patch: Partial<Settings>): Promise<void> {
-    pendingSettings = {
-      ...pendingSettings,
-      ...patch,
-    };
+  function changeSettings(patch: SettingsPatch): Promise<void> {
+    pendingSettings = mergePatches(pendingSettings, patch);
     update({
-      settings: {
-        ...snapshot.settings,
-        ...patch,
-      },
+      settings: applyPatch(snapshot.settings, patch),
     });
 
     return enqueue(async () => {
@@ -291,10 +280,7 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
       if (unsaved && !snapshot.readOnly) {
         unsaved = {
           ...unsaved,
-          settings: {
-            ...unsaved.settings,
-            ...writing,
-          },
+          settings: mergePatches(unsaved.settings, writing),
         };
         broadcast();
       }
@@ -418,8 +404,14 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
 
 export type FlowStore = ReturnType<typeof createFlowStore>;
 
+function changesRecords(before: FlowData, after: FlowData, change: Change): boolean {
+  return before.tasks !== after.tasks
+    || before.notes !== after.notes
+    || (change.workspace !== undefined && before.settings.workspaces !== after.settings.workspaces);
+}
+
 /** Typing saves the same note many times, so only the latest text is kept. */
-function addChange(changes: Unsaved["changes"], { task, note }: Change, at: number): Unsaved["changes"] {
+function addChange(changes: Unsaved["changes"], { workspace, task, note }: Change, at: number): Unsaved["changes"] {
   const last = changes.at(-1);
   const previous = last?.change.note;
 
@@ -437,7 +429,7 @@ function addChange(changes: Unsaved["changes"], { task, note }: Change, at: numb
     : [
         ...changes,
         {
-          change: { task, note },
+          change: { workspace, task, note },
           at,
         },
       ];

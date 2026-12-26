@@ -1,19 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { createId } from "@/lib/id";
 import { createNoteDraft } from "@/lib/notes/draft";
-import { DEFAULT_WORKSPACE_ID } from "@/lib/workspace-id";
 
 import type { TimerControls } from "./use-timer";
 
 /** Keeps the open note above its window, so closing the window loses nothing. */
-export function useNoteDraft({ notes, readOnly, getNotes, changeNote, hasUnsavedNotes }: TimerControls) {
+export function useNoteDraft({ notes, workspace, readOnly, getNotes, getWorkspaceId, changeNote, hasUnsavedNotes }: TimerControls) {
   const [draft] = useState(() => createNoteDraft({
-    workspaceId: DEFAULT_WORKSPACE_ID,
+    getWorkspaceId,
     getNotes,
     save: changeNote,
     createId,
   }));
+
+  // The note belongs to the workspace that was open. It is saved and put away.
+  useLayoutEffect(() => {
+    if (draft.get()) {
+      draft.close();
+    }
+  }, [draft, workspace.id]);
 
   useEffect(() => draft.sync(), [draft, notes]);
 

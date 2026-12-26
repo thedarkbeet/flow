@@ -54,7 +54,7 @@ export function applyTaskCommand(tasks: Task[], command: TaskCommand, now: numbe
         workspaceId,
         title,
         column,
-        order: topOrder(tasks, column),
+        order: topOrder(tasks, workspaceId, column),
         createdAt: now,
         archivedAt: null,
       },
@@ -97,14 +97,14 @@ export function applyTaskCommand(tasks: Task[], command: TaskCommand, now: numbe
         : replace(tasks, {
             ...task,
             column: command.column,
-            order: topOrder(tasks, command.column),
+            order: topOrder(tasks, task.workspaceId, command.column),
           });
 
     case "restore":
       return isArchived(task)
         ? replace(tasks, {
             ...task,
-            order: topOrder(tasks, task.column),
+            order: topOrder(tasks, task.workspaceId, task.column),
             archivedAt: null,
           })
         : tasks;
@@ -118,7 +118,7 @@ export function applyTaskCommand(tasks: Task[], command: TaskCommand, now: numbe
 }
 
 function move(tasks: Task[], task: Task, column: Column, beforeId: string | null): Task[] {
-  const current = tasksIn(tasks, column);
+  const current = tasksIn(tasksOf(tasks, task.workspaceId), column);
   const others = current.filter(other => other !== task);
   const index = others.findIndex(other => other.id === beforeId);
   const next = index === -1
@@ -146,15 +146,19 @@ function replace(tasks: Task[], next: Task): Task[] {
     : task);
 }
 
-function topOrder(tasks: Task[], column: Column): number {
-  const first = tasksIn(tasks, column)[0];
+function topOrder(tasks: Task[], workspaceId: string, column: Column): number {
+  const first = tasksIn(tasksOf(tasks, workspaceId), column)[0];
 
   return first
     ? first.order - 1
     : 0;
 }
 
-/** What the board shows in a column, in order. */
+export function tasksOf(tasks: Task[], workspaceId: string): Task[] {
+  return tasks.filter(task => task.workspaceId === workspaceId);
+}
+
+/** What the board of a workspace shows in a column, in order. */
 export function tasksIn(tasks: Task[], column: Column): Task[] {
   return tasks
     .filter(task => task.column === column && !isArchived(task))

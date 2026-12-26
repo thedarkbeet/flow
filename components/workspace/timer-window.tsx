@@ -7,7 +7,6 @@ import type { TimerControls } from "@/hooks/use-timer";
 
 import { Button } from "@/components/ui/button";
 import { useRemainingSeconds } from "@/hooks/use-remaining-seconds";
-import { taskInTimer } from "@/lib/storage/flow-data";
 import { describeCompletion, describeTime, INTERVAL_NAMES } from "@/lib/timer/describe";
 import { formatClock, formatWords } from "@/lib/timer/format";
 import { cn } from "@/lib/utils";
@@ -43,6 +42,8 @@ type TimerWindowProps = {
   onAskReset: () => void;
   onCancelReset: () => void;
   onReset: () => void;
+  /** Back to the workspace of the session. */
+  onGoBack: () => void;
 };
 
 export function TimerWindow({
@@ -68,8 +69,9 @@ export function TimerWindow({
   onAskReset,
   onCancelReset,
   onReset,
+  onGoBack,
 }: TimerWindowProps) {
-  const { loading, timer, settings: { durations }, problem, readOnly } = controls;
+  const { loading, timer, settings: { durations }, workspace, owner, elsewhere, problem, readOnly } = controls;
   const remaining = useRemainingSeconds(timer);
   const seconds = timer.status === "idle"
     ? durations.focus / 1000
@@ -196,10 +198,13 @@ export function TimerWindow({
                   {breakName && (
                     <p className="flex items-center gap-2.5 text-[19px]/6.75 font-medium text-break-text">
                       <Coffee aria-hidden="true" className="size-5.5" />
-                      {breakName}
+                      <span className="min-w-0 truncate">
+                        {breakName}
+                        {elsewhere && <span className="ml-2.5 text-[15px] font-normal text-muted-foreground">{`in ${owner.name}`}</span>}
+                      </span>
                     </p>
                   )}
-                  {!breakName && <TimerTask controls={controls} />}
+                  {!breakName && <TimerTask key={workspace.id} controls={controls} focusMode={focusMode} onGoBack={onGoBack} />}
                   {completion
                     ? (
                         <div className="flex h-25 flex-col justify-center gap-2 sm:h-29.25 ultrawide:h-38 short:h-22">
@@ -221,7 +226,7 @@ export function TimerWindow({
                           {time}
                         </div>
                       )}
-                  {timer.status !== "idle" && <TimerProgress timer={timer} seconds={seconds} />}
+                  {timer.status !== "idle" && <TimerProgress timer={timer} seconds={seconds} workspaceId={owner.id} />}
                   {readOnly && <OtherTabNote />}
                   {!readOnly && (confirmingReset && timer.status !== "idle"
                     ? (
@@ -282,7 +287,7 @@ function OtherTabNote() {
 }
 
 /** The line beside the digits when there is room for only one. */
-export function collapsedDetail({ timer, settings, tasks }: TimerControls): string {
+export function collapsedDetail({ timer, settings, owner, elsewhere, currentTask }: TimerControls): string {
   if (timer.status === "completed") {
     return timer.interval.kind === "focus"
       ? formatWords(timer.interval.durationMs / 1000)
@@ -293,9 +298,18 @@ export function collapsedDetail({ timer, settings, tasks }: TimerControls): stri
     return "Paused";
   }
 
-  return timer.status === "running" && timer.interval.kind !== "focus"
-    ? INTERVAL_NAMES[timer.interval.kind]
-    : taskInTimer({ timer, settings, tasks })?.title ?? settings.intention;
+  if (timer.status === "running" && timer.interval.kind !== "focus") {
+    return INTERVAL_NAMES[timer.interval.kind];
+  }
+
+  // The text in the field is for the next session of the open workspace.
+  if (elsewhere) {
+    return currentTask
+      ? `${owner.name}: ${currentTask.title}`
+      : owner.name;
+  }
+
+  return currentTask?.title ?? settings.intention;
 }
 
 /**

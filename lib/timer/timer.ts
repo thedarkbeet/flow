@@ -11,8 +11,8 @@ export type Interval = {
 };
 
 type Progress = {
-  /** Focus sessions completed in this workspace. Every fourth one earns a long break. */
-  completedFocusCount: number;
+  /** Completed focus sessions by workspace ID. Every fourth one in a workspace earns a long break. */
+  focusCounts: Record<string, number>;
 };
 
 export type TimerState = Progress & (
@@ -56,8 +56,19 @@ export type Transition = {
 
 export const FOCUS_PER_LONG_BREAK = 4;
 
-export function createIdleTimer(completedFocusCount = 0): TimerState {
-  return { status: "idle", completedFocusCount };
+export function createIdleTimer(focusCounts: Record<string, number> = {}): TimerState {
+  return { status: "idle", focusCounts };
+}
+
+export function focusCount({ focusCounts }: TimerState, workspaceId: string): number {
+  return focusCounts[workspaceId] ?? 0;
+}
+
+export function addFocus(focusCounts: Record<string, number>, workspaceId: string): Record<string, number> {
+  return {
+    ...focusCounts,
+    [workspaceId]: (focusCounts[workspaceId] ?? 0) + 1,
+  };
 }
 
 /** Expiry is settled first, then the command applies to the result. */
@@ -110,7 +121,9 @@ function settleExpiry(state: TimerState, now: number): Transition {
       status: "completed",
       interval,
       completedAt: deadline,
-      completedFocusCount: state.completedFocusCount + (isFocus ? 1 : 0),
+      focusCounts: isFocus
+        ? addFocus(state.focusCounts, interval.workspaceId)
+        : state.focusCounts,
     },
     credit: isFocus
       ? toCredit(interval, deadline)
@@ -130,7 +143,7 @@ function toCredit({ id, workspaceId, taskId, durationMs }: Interval, completedAt
 
 /** Returns the same object when the command does not fit the state. */
 function apply(state: TimerState, command: TimerCommand, now: number): TimerState {
-  const { completedFocusCount } = state;
+  const { focusCounts } = state;
 
   if (command.type === "reconcile") {
     return state;
@@ -153,7 +166,7 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
       workspaceId,
       ...(taskId !== undefined && { taskId }),
       startedAt: now,
-    }, completedFocusCount);
+    }, focusCounts);
   }
 
   if (state.status === "idle" || state.interval.id !== command.intervalId) {
@@ -169,7 +182,7 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
             status: "paused",
             interval,
             remainingMs: remainingMs(state, now),
-            completedFocusCount,
+            focusCounts,
           }
         : state;
 
@@ -179,14 +192,14 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
             status: "running",
             interval,
             deadline: now + state.remainingMs,
-            completedFocusCount,
+            focusCounts,
           }
         : state;
 
     case "reset":
       return state.status === "completed"
         ? state
-        : createIdleTimer(completedFocusCount);
+        : createIdleTimer(focusCounts);
 
     case "set-task":
       return interval.kind === "focus" && interval.taskId === undefined
@@ -198,7 +211,7 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
 
     case "skip-break":
       return state.status === "completed" && interval.kind === "focus"
-        ? createIdleTimer(completedFocusCount)
+        ? createIdleTimer(focusCounts)
         : state;
 
     case "start-break": {
@@ -206,7 +219,7 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
         return state;
       }
 
-      const kind = nextBreakKind(completedFocusCount);
+      const kind = nextBreakKind(focusCount(state, interval.workspaceId));
 
       return start({
         id: command.id,
@@ -216,16 +229,16 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
           : command.shortBreakMs,
         workspaceId: interval.workspaceId,
         startedAt: now,
-      }, completedFocusCount);
+      }, focusCounts);
     }
   }
 }
 
-function start(interval: Interval, completedFocusCount: number): TimerState {
+function start(interval: Interval, focusCounts: Record<string, number>): TimerState {
   return {
     status: "running",
     interval,
     deadline: interval.startedAt + interval.durationMs,
-    completedFocusCount,
+    focusCounts,
   };
 }
