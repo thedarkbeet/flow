@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved for M5. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are proposed for M6. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -32,7 +32,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
 | 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
-| 6 | Studies for later releases | | Open |
+| 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Proposed |
+| 7 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -163,7 +164,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Note editor | M5 | Approved, I2, I5, J2, J6 |
 | Backup | M5 | Approved, I6 |
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
-| Workspace switcher | M6 | Open |
+| Workspace switcher and window | M6 | Proposed, L1 to L6, N1 to N9, P1, P2 |
 | Music source panel | M7 | Open |
 | History list and totals | M8 | Open |
 
@@ -253,6 +254,60 @@ The design did not define these points, and they were chosen while building:
 - With the settings open, a low window scrolls to the durations and notifications. Backup is below them.
 
 Contrast measured on the rendered pixels over all three scenes at 1440×900 and 390×844: at least 4.6:1 in the board, menus, notes and backup.
+
+### Workspaces
+
+**Proposed, L1 to L6 and N1 to N9. Do not implement before approval.** P1 and P2 show the alternatives for the place of the switcher.
+
+**Switching**
+
+- The name of the open workspace is the first word in the dock, with an arrow. It opens a solid menu: all workspaces, New workspace and Manage workspaces. Choosing a name switches at once, without a question.
+- The scene crossfades as usual, and the windows of the new workspace open. An open note is saved first. Focus stays on the name in the dock.
+- Sound that is playing fades to the levels of the new workspace. Sound that is off stays off.
+- Focus and Zen have no switcher. Every tab shows the same workspace. A read-only tab has no switcher.
+
+**What belongs to a workspace**
+
+| Each workspace has its own | Shared by all |
+| --- | --- |
+| Scene and weather | Saved mixes, volume and mute |
+| Sound levels and the chosen mix | Notifications |
+| Timer lengths and the count of sessions before a long break | The one running session |
+| Tasks, notes, and the task or text in the timer | Backup |
+| Which tool is open, and whether the timer is hidden or collapsed | |
+
+On a phone a tool does not open by itself after switching. The timer does not hide while a session runs.
+
+**Managing**
+
+- The Workspaces window shares the corner with Notes, Scene and Sounds. Pressing a row opens that workspace. Its menu has Rename, Duplicate and Delete.
+- A new workspace starts from Blank or from an example, then opens. Names are unique, ignoring case, with up to 40 characters.
+- Duplicate copies the settings and open windows, not the tasks, notes or sessions. The current workspace stays open.
+- After the update everything belongs to one workspace, Home. The examples are offered and not added.
+
+| Example | Focus, short and long break | Scene and weather | Sound |
+| --- | --- | --- | --- |
+| Coding | 50, 10, 20 min | Winter Bus Stop, snow | Wind |
+| Study | 45, 10, 20 min | Evening lake, rain | Rain |
+| Reading | 30, 5, 15 min | Snowy valley, snow | Fireplace |
+
+**Deleting**
+
+- The question counts the open, done and archived tasks and the notes, and offers to save a copy. The copy is the backup of all of Flow. Keep is the main button.
+- Deleting is final. Completed focus sessions stay and still count.
+- If the open workspace is deleted, the one above it opens, or the one below the first.
+- The last workspace cannot be deleted, and neither can one whose session or break is still running or paused. The menu says why.
+
+**During a session**
+
+- Switching changes neither the time nor the task nor the owner of the session. The timer names the owner under the task, and Go back opens it.
+- The credit, Mark done and the break belong to the owner. The next session starts in the open workspace, with its lengths and its task.
+
+**Dock**
+
+- On a phone it has four columns instead of three, and the name takes two of them. The height does not change, and the words fit down to 320 px.
+- It has one row from 768 to 1023 px and from 1280 px, and two rows at other widths. This changes G8 and the widths from 640 to 767 and from 1024 to 1279 px, where one row with a name no longer fits.
+- Where the deletion window is low, a sentence replaces the table, so that the offer of a copy stays in sight.
 
 ## Layouts
 

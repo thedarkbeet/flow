@@ -4,12 +4,12 @@
 
 - Project phase: Development
 - Active milestone: M6 — Release v0.2 with reusable workspaces. M0 to M5 are done
-- Next task: M6.1, which needs a design first
+- Next task: M6.1. Its design is proposed and awaits the owner's review
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes and backup
 
 ## Current objective
 
-Design workspaces on the canvas, then build them.
+Get the design of workspaces approved, then build them.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 6 holds the proposed workspaces. Pages Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -47,6 +47,9 @@ Read this before implementing or changing the design.
 | Tasks board, notes, task in the timer, states of both, backup | I1 to I6 |
 | Tasks and notes on a phone, a tablet and in a short window | J1 to J6 |
 | Choices: phone dock, notes side by side | K1, option A chosen. K2, not chosen |
+| Workspaces, proposed: switcher, switching in a session, window, other states | L1 to L6 |
+| Workspaces, proposed: phone, tablet, short window | N1 to N9 |
+| Choices, open: place of the switcher, phone dock | P1, P2 |
 
 **Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6 and J1 to J6. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
@@ -58,7 +61,7 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] M6.1: design the workspace switcher, which is still open in [Design](DESIGN.md#components).
+- [ ] M6.1: the owner reviews the proposed [workspaces](DESIGN.md#workspaces) and chooses in P1 and P2. No code before that.
 - [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -232,6 +235,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 188 unit tests and build. All earlier browser scripts and new ones for tasks, notes and backup passed against the production build in Edge on Windows, see [Testing](TESTING.md#tasks-notes-and-backup-checklist). Text contrast, menus included, was at least 4.6:1 over all three scenes. A real 5 minute session with a pause and two reloads, followed by a real 1 minute break, ended within half a second of the deadline.
 - Not tested, carried over: a system notification on screen, real sleep of a computer, a tab hidden for more than five minutes, real browser zoom, screen readers, real phones, sound with a locked screen, Safari and Firefox.
 - Next: the owner reviews the pull request. Then study the workspace switcher for M6.1 on the design canvas.
+
+### 2026-12-25 · M6 design · partial, awaiting review
+
+- The owner merged pull request 13 with M5 and has no remarks on it. Added seventeen screens for workspaces to the same canvas on a new page. Approved screens were not changed, and the canvas has no comments. Recorded the proposal in [Design](DESIGN.md#workspaces). No application code changed.
+- Checks: lint. Rendered every new screen in Edge and inspected it for cut text and overlaps. The phone dock was also measured at 320 px. Contrast was not measured, because the screens use approved colors. The screens were not opened in the canvas itself.
+- Remaining: owner approval and the choices in P1 and P2. The timer keeps one count of sessions, and M6 needs one for each workspace.
+- Next: apply the review, then M6.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
