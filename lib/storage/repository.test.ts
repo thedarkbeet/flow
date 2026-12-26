@@ -425,6 +425,39 @@ it("settings from the second version keep everything and gain the sounds", async
   expect(await readRaw("settings")).toEqual({ ...migrated, schemaVersion: SETTINGS_VERSION, notify: false });
 });
 
+it("settings from the fifth version keep every workspace and gain music", async () => {
+  const { music, workspaces: [home], ...others } = DEFAULT_SETTINGS;
+  const { musicId, ...old } = { ...home!, scene: "evening-lake" };
+  const fifth = {
+    ...others,
+    schemaVersion: 5,
+    workspaceId: "s",
+    workspaces: [
+      old,
+      { ...old, id: "s", name: "Study" },
+    ],
+  };
+
+  await tabA.load(nothing, START);
+  await writeRaw("settings", fifth);
+
+  expect((await tabA.load(nothing, START)).settings).toEqual({
+    ...others,
+    music,
+    workspaceId: "s",
+    workspaces: [
+      { ...old, musicId },
+      {
+        ...old,
+        musicId,
+        id: "s",
+        name: "Study",
+      },
+    ],
+  });
+  expect(await readRaw("settings")).toEqual(fifth);
+});
+
 it("everything from before workspaces belongs to Home", async () => {
   await tabA.apply({
     task: {
@@ -450,6 +483,7 @@ it("everything from before workspaces belongs to Home", async () => {
     notify: true,
     volume: sounds.volume,
     mixes: sounds.mixes,
+    music: DEFAULT_SETTINGS.music,
     workspaces: [
       {
         ...HOME,

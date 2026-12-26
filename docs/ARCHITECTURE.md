@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/workspaces/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/music/, lib/workspaces/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
@@ -16,6 +16,7 @@ The application uses the root app/ directory, components/ui/, components/workspa
 | components/scenes/    | Scene rendering and weather lifecycle                     |
 | lib/scenes/           | Scene catalog, crossfade steps and particle positions     |
 | lib/audio/            | Sound catalog, audio engine and mixes                     |
+| lib/music/            | Links, what each source can do, radio and file player     |
 | lib/workspaces/       | Workspaces, their settings, names and examples            |
 
 Keep server-rendered markup deterministic. Read browser state after hydration, show a neutral loading state and prevent default settings from overwriting stored values before loading finishes. Start with a reducer and narrow subscriptions. Introduce Zustand only when shared consumers justify it. Never rerender the entire scene on each timer tick.
@@ -63,6 +64,16 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - The decoded recordings take up to 56 MB of memory while the page is open.
 - lib/audio/mix.ts holds the rules for levels and mixes. A mix is identified by its name, ignoring case, and saving under an existing name replaces it.
 
+## Music
+
+Only the logic exists. The interface waits for the approval of the [link field](DESIGN.md#spotify-and-the-link-field).
+
+- lib/music/link.ts turns pasted text into a kind and one canonical address, or refuses it. YouTube and Spotify addresses are rebuilt from checked IDs, so nothing else from the text reaches a frame.
+- lib/music/music.ts holds the shared list of links and `CAPABILITIES`, which says what each source can do and when its player has to pause.
+- lib/music/player.ts plays stations and files with one audio element, so two of them never sound together. It is created by the first play. Stop removes the address, which also closes the connection.
+- A station has failed if the browser reports no data and 15 seconds have passed, or if there is no sound after 90 seconds. Edge 159 needs about 50 seconds to start a live MP3 stream, while Chrome needs less than 2. AAC and Ogg start at once in both. A file that does not play is skipped, and after a full round without sound playback fails.
+- Files are kept in memory until the page closes. Only the current one has an object URL.
+
 ## Tasks and notes
 
 - lib/tasks/tasks.ts holds tasks as commands: add, rename, move, send, archive, restore and delete. Each task has a column and an order inside it. Only an archived task can be deleted.
@@ -94,7 +105,7 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 
 ## Persistence
 
-lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 5. Version 2 added the scene and the weather, version 3 the sounds, version 4 the chosen task, and version 5 workspaces. The timer is at version 2, which counts sessions for each workspace. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 6. Version 2 added the scene and the weather, version 3 the sounds, version 4 the chosen task, version 5 workspaces, and version 6 music links with the one that each workspace has chosen. The timer is at version 2, which counts sessions for each workspace. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
 
 - **Several tabs.** Every change is applied to the saved data inside one transaction, which can cover a timer command, a workspace, a task, a note and settings together, so all tabs can control the timer. BroadcastChannel tells the others to read again.
 - **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.

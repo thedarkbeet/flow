@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { EXAMPLE_LINK } from "@/lib/music/music";
 import { SCENES } from "@/lib/scenes/catalog";
 
 import type { Settings } from "./settings";
@@ -87,6 +88,27 @@ it("ignores a patch for a workspace that is gone", () => {
       gone: { scene: "evening-lake" },
     },
   })).toEqual(DEFAULT_SETTINGS);
+});
+
+it("shares music links and forgets a chosen one that was removed", () => {
+  const links = [
+    { ...EXAMPLE_LINK, id: "a" },
+  ];
+  const settings: Settings = {
+    ...DEFAULT_SETTINGS,
+    music: { volume: 40, links },
+    workspaces: [
+      { ...HOME, musicId: "a" },
+      study,
+    ],
+  };
+
+  expect(toOpenSettings(settings)).toMatchObject({
+    musicId: "a",
+    music: { volume: 40, links },
+  });
+  expect(toOpenSettings({ ...settings, workspaceId: "s" }).musicId).toBeNull();
+  expect(toOpenSettings({ ...settings, music: DEFAULT_SETTINGS.music }).musicId).toBeNull();
 });
 
 it("shares mixes and volume, and keeps the levels apart", () => {
