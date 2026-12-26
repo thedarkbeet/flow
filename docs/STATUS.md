@@ -3,13 +3,13 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M6 — Release v0.2 with reusable workspaces. Built and awaiting the owner's review. M0 to M5 are done
-- Next task: review of M6, then M7.1
+- Active milestone: M7 — Add music sources incrementally. The design awaits the owner's review. M0 to M6 are done
+- Next task: review of the music design, then M7.1
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup and workspaces
 
 ## Current objective
 
-Review the [workspaces](DESIGN.md#workspaces) that were built in M6.
+Review the proposed design of [music](DESIGN.md#music). No screen of M7 is implemented before it is approved.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the proposed music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -50,6 +50,9 @@ Read this before implementing or changing the design.
 | Workspaces: switcher, switching in a session, window, other states | L1 to L6 |
 | Workspaces: phone, tablet, short window | N1 to N9 |
 | Choices: place of the switcher, phone dock | P1 and P2, option A chosen in both |
+| Music, proposed: station, video, Focus, other states | Q1 to Q4 |
+| Music, proposed: phone, tablet, short window | R1 to R7 |
+| Choice, open: place of music | S1 |
 
 **Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
@@ -61,9 +64,9 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] The owner reviews and merges the pull request with M6.
-- [ ] M7.1: decide with the owner whether music sources come next, because M8 does not need them.
-- [ ] Check by hand what scripts could not, listed in the last log entry.
+- [ ] The owner reviews the music screens and the questions in the last log entry.
+- [ ] M7.1: describe the sources, their capabilities and their states in a pure module, once the design is approved.
+- [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
 ## Session entry point
@@ -258,6 +261,14 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 210 unit tests and build. Scripts drove the production build in Edge on Windows through the [workspaces checklist](TESTING.md#workspaces-checklist) and repeated the checks of the timer, scenes, sounds, tasks, notes, backup and storage, with a real five minute session and break. All passed. Two groups failed only while many ran at once: the tasks script passed twice alone, and the timer script had too strict a limit for the seconds of a break. Contrast is at least 4.5:1 except on the disabled Create and open button.
 - Not tested: a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, including sound with a locked screen, Safari and Firefox.
 - Next: apply the review of M6.
+
+### 2026-12-25 · M7 design · partial, awaiting review
+
+- The owner merged pull request 14 with M6 and has no remarks on it. The owner chose M7 as the next milestone.
+- Reviewed the rules of YouTube, Spotify and several radio stations and recorded them in [Security](SECURITY.md#music-providers). Added twelve screens for music to the same canvas on a new page. Approved screens were not changed, and the canvas has no comments. Recorded the proposal in [Design](DESIGN.md#music). No application code changed.
+- Checks: lint. Rendered every new screen in Edge and inspected it for cut text and overlaps. The stream of the example station answered over https. Contrast was not measured, because the screens use approved colors. The screens were not opened in the canvas itself.
+- Remaining: owner approval of the screens and of five points: the place of music (S1), own station addresses, YouTube with its pauses, Spotify as a link only, and files that are chosen again after a reload.
+- Next: apply the review, then M7.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

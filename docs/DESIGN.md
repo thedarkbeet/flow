@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Music from round 7 is proposed. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -33,7 +33,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
 | 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
 | 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Approved |
-| 7 | Studies for later releases | | Open |
+| 7 | Music | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), Q1 to Q4, R1 to R7, choice S1 | Proposed |
+| 8 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -165,7 +166,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Backup | M5 | Approved, I6 |
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
-| Music source panel | M7 | Open |
+| Music page of the Sounds window | M7 | Proposed, Q1 to Q4, R1 to R7, choice S1 |
 | History list and totals | M8 | Open |
 
 ## Interaction patterns
@@ -321,6 +322,38 @@ The design did not define these points, and they were chosen while building:
 - Restoring a backup keeps the timer settings open, so that its result stays in sight.
 
 Contrast measured on the rendered pixels: at least 4.5:1 in the menu, the window and the timer line. Create and open is below it while it is disabled.
+
+### Music
+
+**Proposed, Q1 to Q4, R1 to R7 and option A of S1. Not ready for implementation.**
+
+**Place**
+
+- Music is a second page of the Sounds window, next to Ambient. The dock does not change. Option B is a word of its own, which needs a third row on a phone.
+- With a video chosen the window is 520 px wide, so that the player is 480×270. On a phone and in a short window it goes from edge to edge and is at least 200 px high. In a short window the switch takes the place of the title.
+
+**Sources**
+
+| Source | How it is added | Behavior |
+| --- | --- | --- |
+| Radio | A direct https address of a stream | Plays in every mode, also with the window closed |
+| Own files | Choose files | Play in order and start again. They are not copied, so after a reload they are chosen again |
+| YouTube video | Its link | The official player with its own controls. It connects only after Play |
+| Spotify | Its link | Opens in Spotify. Flow does not play it |
+
+- One source plays at a time. Ambient sounds have their own page, volume and Stop, and can play with it.
+- Saved links and the volume are shared by all workspaces. Each workspace remembers which link is chosen. If music plays during switching, the choice of the new workspace takes over, and music stops if there is none.
+- A reload is silent. The dock says On while either kind of sound plays.
+- Ambient Sleeping Pill is offered as an example and not added by itself. Its site publishes direct links for players.
+
+**Video**
+
+- YouTube does not allow a player that is not in sight. The video pauses when its window is collapsed, closed or replaced by another tool or page, in Zen, and when the browser tab is hidden. Continue resumes it.
+- In Focus the playing video stays in its place, without the list and the buttons. Other sources need no window there.
+
+**Problems.** A station that does not answer, a video that its owner allows only on YouTube, a file that cannot be played and an unsupported link each get a message inside the window. The timer and ambient sounds continue.
+
+The provider rules behind this are in [Security](SECURITY.md#music-providers).
 
 ## Layouts
 

@@ -15,6 +15,21 @@ Maintain an asset inventory with source, author, license or owner permission, re
 - Prefer curated HTTPS radio sources. Avoid a generic server-side URL proxy. Restrict media and frame origins to reviewed hosts. Provide a stop action and remove expired access on disconnect.
 - Keep confidential credentials server-side. If authorization is needed, use the provider's supported flow with state validation and PKCE where applicable. Keep tokens out of logs, backups and shared presets.
 
+### Music providers
+
+Reviewed on 2026-12-25 for M7. No provider is implemented yet.
+
+| Provider | Rules that matter | Consequence |
+| --- | --- | --- |
+| [YouTube player](https://developers.google.com/youtube/terms/required-minimum-functionality) and [policies](https://developers.google.com/youtube/terms/developer-policies) | At least 200×200 px, 480×270 recommended. Nothing in front of the player. No playback from a player that is not displayed. The page must send its address as the referrer | Proposed: the official player, paused whenever it is out of sight |
+| [Spotify quota](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) and [policy](https://developer.spotify.com/policy) | An app in development mode has up to five users, and its owner needs Premium. Spotify sound must not overlap other audio, and a product must not be integrated with content from another service | Proposed: an external link only |
+| [SomaFM](https://somafm.com/linktous/) | Asks others not to link to its stations because of royalty costs | Not offered |
+| [Ambient Sleeping Pill](https://ambientsleepingpill.com/) | Publishes direct links for "Winamp and other players". It has no separate terms for applications | Proposed as the only example |
+
+Radio Paradise, Nightride FM and Nightwave Plaza were also considered. No permission for other applications was found, so they are not offered.
+
+An own station address conflicts with the rule above about reviewed hosts. The proposal is to allow https only, request it directly from the browser and never through a server, and treat the address as private content. The rule changes only if the owner approves this.
+
 ## Optional cloud gate
 
 Before adding server persistence, document the data model, authenticated endpoints, ownership checks, retention and rollback. Derive user identity from the verified session. Check ownership on every operation, including nested records, imports and exports. Protect cookie-authenticated mutations against cross-site requests. Separate local caches by account and prevent automatic import on a shared machine.
