@@ -1,5 +1,9 @@
 import { toGain } from "@/lib/audio/mix";
 
+import type { OpenStream, Stream } from "./stream";
+
+import { openStream } from "./stream";
+
 /** A source that sends nothing for longer does not answer. */
 export const CONNECT_MS = 15_000;
 
@@ -27,6 +31,7 @@ type PlayerOptions = {
   createAudio?: () => HTMLAudioElement;
   createUrl?: (file: File) => string;
   revokeUrl?: (url: string) => void;
+  read?: OpenStream;
 };
 
 /**
@@ -37,6 +42,7 @@ export function createMusicPlayer({
   createAudio = () => new Audio(),
   createUrl = file => URL.createObjectURL(file),
   revokeUrl = url => URL.revokeObjectURL(url),
+  read = openStream,
 }: PlayerOptions = {}) {
   const listeners = new Set<() => void>();
 
@@ -44,6 +50,8 @@ export function createMusicPlayer({
   let audio: HTMLAudioElement | null = null;
   let files: File[] = [];
   let fileUrl: string | null = null;
+  /** A station that Flow reads itself. */
+  let stream: Stream | null = null;
   let volume = 0;
   let connecting: ReturnType<typeof setTimeout> | undefined;
   let connectingSince = 0;
@@ -93,6 +101,8 @@ export function createMusicPlayer({
 
   function onWaiting() {
     if (snapshot.status === "playing") {
+      // The element reports missing data only when it reads the address itself.
+      stalled ||= stream !== null;
       update({ status: "loading" });
       expectSound();
     }
@@ -172,7 +182,7 @@ export function createMusicPlayer({
     const element = open();
     const current = ++attempt;
 
-    stalled = false;
+    stalled = stream !== null;
 
     element.src = src;
     expectSound();
@@ -182,6 +192,27 @@ export function createMusicPlayer({
         fail();
       }
     });
+  }
+
+  function startRadio(address: string) {
+    const current = attempt;
+
+    stream = read(address, open(), {
+      onData: () => stream && onData(true),
+      onRefused: () => {
+        // The attempt that it belongs to is the one that start has made.
+        if (current + 1 === attempt && isActive()) {
+          closeStream();
+          start(address);
+        }
+      },
+    });
+    start(stream?.url ?? address);
+  }
+
+  function closeStream() {
+    stream?.close();
+    stream = null;
   }
 
   function startFile(index: number) {
@@ -207,6 +238,7 @@ export function createMusicPlayer({
   function release() {
     clearTimeout(connecting);
     attempt += 1;
+    closeStream();
 
     if (audio?.hasAttribute("src")) {
       audio.pause();
@@ -247,7 +279,7 @@ export function createMusicPlayer({
     playRadio({ id, address }: { id: string; address: string }) {
       release();
       update({ status: "loading", linkId: id });
-      start(address);
+      startRadio(address);
     },
     /** Replaces the earlier files. An empty choice changes nothing. */
     setFiles(chosen: readonly File[]) {

@@ -98,6 +98,18 @@ export function addLink(music: MusicSettings, { kind, address, name, id }: Music
     : { music, id: null };
 }
 
+/** A late name does not replace one that the link has got since. */
+export function renameLink(music: MusicSettings, id: string, from: string, name: string): MusicSettings {
+  const next = normalizeLinkName(name);
+
+  return {
+    ...music,
+    links: music.links.map(link => link.id === id && link.name === from && next !== ""
+      ? { ...link, name: next }
+      : link),
+  };
+}
+
 export function removeLink(music: MusicSettings, id: string): MusicSettings {
   return {
     ...music,

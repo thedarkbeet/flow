@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import type { MusicLink } from "./music";
 
 import { parseLink } from "./link";
-import { addLink, DEFAULT_MUSIC, EXAMPLE_LINK, isMusicSettings, MAX_LINK_NAME_LENGTH, MAX_LINKS, removeLink } from "./music";
+import { addLink, DEFAULT_MUSIC, EXAMPLE_LINK, isMusicSettings, MAX_LINK_NAME_LENGTH, MAX_LINKS, removeLink, renameLink } from "./music";
 
 const radio: MusicLink = { ...EXAMPLE_LINK, id: "a" };
 const { music } = addLink(DEFAULT_MUSIC, radio);
@@ -59,4 +59,12 @@ it.each([
   { volume: 50 },
 ])("refuses damaged data %#", (value) => {
   expect(isMusicSettings(value)).toBe(false);
+});
+
+it("gives a link its name later, unless it has another one by then", () => {
+  const { music, id } = addLink(DEFAULT_MUSIC, { ...EXAMPLE_LINK, id: "a", name: "Radio" });
+
+  expect(renameLink(music, id!, "Radio", " Rainy  jazz ").links[0]?.name).toBe("Rainy jazz");
+  expect(renameLink(music, id!, "Other", "Rainy jazz")).toEqual(music);
+  expect(renameLink(music, id!, "Radio", "  ")).toEqual(music);
 });

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { MusicPlayer } from "./player";
+import type { StreamHandlers } from "./stream";
 
 import { CONNECT_MS, createMusicPlayer, MAX_CONNECT_MS, NO_MUSIC } from "./player";
 
@@ -264,4 +265,67 @@ it("releases everything", () => {
   expect(urls.size).toBe(0);
   expect(player.getSnapshot()).toEqual(NO_MUSIC);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it("reads a station itself and falls back to its address if that is refused", () => {
+  let handlers: StreamHandlers;
+  const close = vi.fn();
+
+  player = createMusicPlayer({
+    createAudio: () => {
+      audio = new FakeAudio();
+
+      return audio as unknown as HTMLAudioElement;
+    },
+    read: (_, __, given) => {
+      handlers = given;
+
+      return { url: "blob:stream", close };
+    },
+  });
+
+  player.playRadio(station);
+  expect(audio.src).toBe("blob:stream");
+
+  handlers!.onRefused();
+  expect(close).toHaveBeenCalledOnce();
+  expect(audio.src).toBe(station.address);
+  expect(player.getSnapshot().status).toBe("loading");
+
+  // An answer for a station that was left does not touch the next one.
+  const late = handlers!;
+
+  player.playRadio(other);
+  late.onRefused();
+  expect(audio.src).toBe("blob:stream");
+});
+
+it("gives up on a station that it reads itself when no data comes", () => {
+  let handlers: StreamHandlers;
+
+  player = createMusicPlayer({
+    createAudio: () => {
+      audio = new FakeAudio();
+
+      return audio as unknown as HTMLAudioElement;
+    },
+    read: (_, __, given) => {
+      handlers = given;
+
+      return {
+        url: "blob:stream",
+        close() {},
+      };
+    },
+  });
+
+  player.playRadio(station);
+  handlers!.onData();
+  vi.advanceTimersByTime(CONNECT_MS);
+  audio.tell("playing");
+  expect(player.getSnapshot().status).toBe("playing");
+
+  audio.tell("waiting");
+  vi.advanceTimersByTime(CONNECT_MS);
+  expect(player.getSnapshot().status).toBe("failed");
 });

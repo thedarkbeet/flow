@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type { SoundSettings } from "@/lib/audio/mix";
+import type { MusicSettings } from "@/lib/music/music";
 import type { NoteCommand } from "@/lib/notes/notes";
 import type { Weather } from "@/lib/scenes/weather";
 import type { Channel, FlowStore } from "@/lib/storage/flow-store";
@@ -176,6 +177,12 @@ export function useTimer() {
         },
       }),
     setSounds: (sounds: SoundSettings) => store.changeSettings(patchSounds(workspace.id, sounds)),
+    /** The change starts from the latest list, because names of links arrive late. */
+    changeMusic: (update: (music: MusicSettings) => MusicSettings) =>
+      store.changeSettings({
+        music: update(store.getSnapshot().settings.music),
+      }),
+    chooseMusic: (musicId: string | null) => change({ musicId }),
     setDuration: (key: keyof Durations, value: number) =>
       change({
         durations: { ...settings.durations, [key]: value },
