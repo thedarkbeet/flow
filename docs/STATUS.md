@@ -285,6 +285,15 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint. Documentation only.
 - Next: M7.1 and M7.2. Write a hook that owns the player of lib/music/player.ts above the windows, as hooks/use-sounds.ts does for sounds.
 
+### 2026-12-25 · M7.1 to M7.4 · partial, preparation only
+
+- No application code changed. Checked the provider interfaces before building the Music page.
+- Names: oEmbed of YouTube and Spotify allows cross-origin reading. A missing Spotify playlist answers 404 without that permission, so it looks like a network error. A missing YouTube video answers 400. The example station allows cross-origin reading, so it can use Media Source.
+- YouTube: errors 101 and 150 mean that embedding is not allowed, 100 that the video is missing or private, 153 that the referrer is missing. `onAutoplayBlocked` tells when the browser refused to play. An automatic start is allowed only while more than half of the player is visible.
+- Spotify: the iFrame API documents `ready`, `playback_started` and `playback_update`, but no error event, so a player that does not open has to be found by a time limit. `createController` documents no theme option.
+- Checks: lint. The players themselves were not run.
+- Next: M7.1 and M7.2. Write hooks/use-music.ts on the model of hooks/use-sounds.ts, then split the Sounds window into Ambient and Music.
+
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
 ```md
