@@ -5,16 +5,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NoteCommand } from "@/lib/notes/notes";
 import type { TaskCommand } from "@/lib/tasks/tasks";
 import type { TimerCommand, TimerState } from "@/lib/timer/timer";
+import type { SettingsPatch } from "@/lib/workspaces/settings";
+import type { WorkspaceSettings } from "@/lib/workspaces/workspaces";
 
 import { DEFAULT_DURATIONS } from "@/lib/timer/durations";
 import { createIdleTimer, remainingMs, transition } from "@/lib/timer/timer";
+import { DEFAULT_SETTINGS, openWorkspace } from "@/lib/workspaces/settings";
+import { HOME } from "@/lib/workspaces/workspaces";
 
 import type { Change } from "./flow-data";
 import type { DatabaseName, Unsaved } from "./repository";
-import type { Settings } from "./schema";
 
 import { createRepository } from "./repository";
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, UnreadableDataError } from "./schema";
+import { SETTINGS_VERSION, TIMER_VERSION, UnreadableDataError } from "./schema";
 
 import "fake-indexeddb/auto";
 
@@ -27,6 +30,28 @@ const nothing: Unsaved = {
   settings: {},
   changes: [],
   knewSaved: false,
+};
+
+/** Settings as the version before workspaces wrote them. */
+const fourth = {
+  schemaVersion: 4,
+  durations: { ...DEFAULT_DURATIONS, focus: 50 * MINUTE },
+  intention: "Read",
+  taskId: null,
+  notify: true,
+  scene: "evening-lake",
+  weather: { kind: "snow", intensity: 80 },
+  sounds: {
+    volume: 30,
+    levels: { rain: 40, wind: 15 },
+    mixes: [
+      {
+        name: "Дождь",
+        levels: { rain: 40, wind: 15 },
+      },
+    ],
+    mix: "Дождь",
+  },
 };
 
 let currentName: string | null;
@@ -53,7 +78,13 @@ function openTab(database: DatabaseName = {
   return {
     ...repository,
     applyCommand: (timer: TimerCommand, now: number) => repository.apply({ timer }, now),
-    saveSettings: (settings: Partial<Settings>) => repository.apply({ settings }, START),
+    saveSettings: (settings: SettingsPatch) => repository.apply({ settings }, START),
+  };
+}
+
+function home(settings: Partial<WorkspaceSettings>): SettingsPatch {
+  return {
+    workspaces: { default: settings },
   };
 }
 
@@ -132,18 +163,24 @@ describe("t03: reload", () => {
     expect(first.timer).toMatchObject({
       status: "completed",
       completedAt: START + 25 * MINUTE,
-      completedFocusCount: 1,
+      focusCounts: { default: 1 },
     });
     expect(second).toEqual(first);
     expect(await completions()).toEqual(["a"]);
   });
 
   it("keeps settings", async () => {
-    await tabA.saveSettings({ intention: "Подготовить заметки" });
+    await tabA.saveSettings(home({ intention: "Подготовить заметки" }));
     await tabB.saveSettings({ notify: true });
 
     expect((await openTab().load(nothing, START)).settings)
-      .toEqual({ ...DEFAULT_SETTINGS, intention: "Подготовить заметки", notify: true });
+      .toEqual({
+        ...DEFAULT_SETTINGS,
+        notify: true,
+        workspaces: [
+          { ...HOME, intention: "Подготовить заметки" },
+        ],
+      });
   });
 });
 
@@ -159,7 +196,10 @@ describe("t06: two tabs", () => {
     ]);
 
     for (const { timer } of results) {
-      expect(timer).toMatchObject({ status: "completed", completedFocusCount: 1 });
+      expect(timer).toMatchObject({
+        status: "completed",
+        focusCounts: { default: 1 },
+      });
     }
 
     expect(await completions()).toEqual(["a"]);
@@ -190,9 +230,9 @@ describe("t06: two tabs", () => {
 
 it("t07: a changed duration leaves the running deadline alone", async () => {
   await tabA.applyCommand(startFocus("a"), START);
-  await tabB.saveSettings({
+  await tabB.saveSettings(home({
     durations: { ...DEFAULT_DURATIONS, focus: 50 * MINUTE },
-  });
+  }));
 
   expect((await tabA.load(nothing, START + MINUTE)).timer).toMatchObject({
     deadline: START + 25 * MINUTE,
@@ -205,7 +245,7 @@ describe("t08: unreadable data", () => {
     [
       "a newer timer schema",
       "timer",
-      { schemaVersion: 2, anything: true },
+      { schemaVersion: TIMER_VERSION + 1, anything: true },
     ],
     [
       "a damaged timer",
@@ -222,9 +262,9 @@ describe("t08: unreadable data", () => {
       { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION + 1 },
     ],
     [
-      "damaged settings",
+      "settings without workspaces",
       "settings",
-      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, intention: 5 },
+      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, workspaces: [] },
     ],
     [
       "damaged settings of the first version",
@@ -240,8 +280,7 @@ describe("t08: unreadable data", () => {
       "damaged weather",
       "settings",
       {
-        ...DEFAULT_SETTINGS,
-        schemaVersion: SETTINGS_VERSION,
+        ...fourth,
         weather: { kind: "fog", intensity: 35 },
       },
     ],
@@ -249,24 +288,44 @@ describe("t08: unreadable data", () => {
       "damaged sounds",
       "settings",
       {
-        ...DEFAULT_SETTINGS,
-        schemaVersion: SETTINGS_VERSION,
-        sounds: { ...DEFAULT_SETTINGS.sounds, volume: 500 },
+        ...fourth,
+        sounds: { ...fourth.sounds, volume: 500 },
       },
     ],
     [
       "damaged settings of the second version",
       "settings",
       {
-        ...DEFAULT_SETTINGS,
+        ...fourth,
         schemaVersion: 2,
         weather: null,
       },
     ],
     [
+      "a missing open workspace",
+      "settings",
+      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, workspaceId: "gone" },
+    ],
+    [
+      "a damaged workspace",
+      "settings",
+      {
+        ...DEFAULT_SETTINGS,
+        schemaVersion: SETTINGS_VERSION,
+        workspaces: [
+          { ...HOME, panels: null },
+        ],
+      },
+    ],
+    [
+      "sounds that are missing",
+      "settings",
+      { ...fourth, sounds: null },
+    ],
+    [
       "settings without a scene",
       "settings",
-      { ...DEFAULT_SETTINGS, schemaVersion: SETTINGS_VERSION, scene: undefined },
+      { ...fourth, scene: undefined },
     ],
   ];
 
@@ -276,7 +335,7 @@ describe("t08: unreadable data", () => {
 
     await expect(tabA.load({
       ...nothing,
-      timer: createIdleTimer(3),
+      timer: createIdleTimer({ default: 3 }),
       settings: { notify: true },
     }, START))
       .rejects
@@ -291,7 +350,7 @@ describe("t08: unreadable data", () => {
   });
 
   it("starts fresh in a new database and keeps the old one", async () => {
-    const value = { schemaVersion: 2, anything: true };
+    const value = { schemaVersion: TIMER_VERSION + 1, anything: true };
 
     await tabA.load(nothing, START);
     await writeRaw("timer", value);
@@ -317,61 +376,316 @@ describe("settings from the first version", () => {
   });
 
   it("are read with the default scene, weather and sounds", async () => {
-    const { schemaVersion, ...saved } = first;
-
     expect((await tabA.load(nothing, START)).settings).toEqual({
       ...DEFAULT_SETTINGS,
-      ...saved,
+      notify: true,
+      workspaces: [
+        { ...HOME, durations: first.durations },
+      ],
     });
     expect(await readRaw("settings")).toEqual(first);
   });
 
   it("are written in the current version by the next change", async () => {
-    await tabA.saveSettings({ scene: "evening-lake" });
+    await tabA.saveSettings(home({ scene: "evening-lake" }));
 
     expect(await readRaw("settings")).toEqual({
-      ...first,
+      ...DEFAULT_SETTINGS,
       schemaVersion: SETTINGS_VERSION,
-      scene: "evening-lake",
-      weather: DEFAULT_SETTINGS.weather,
-      sounds: DEFAULT_SETTINGS.sounds,
-      taskId: null,
+      notify: true,
+      workspaces: [
+        { ...HOME, durations: first.durations, scene: "evening-lake" },
+      ],
     });
-    expect((await openTab().load(nothing, START)).settings.scene).toBe("evening-lake");
+    expect(openWorkspace((await openTab().load(nothing, START)).settings).scene).toBe("evening-lake");
   });
 });
 
 it("settings from the second version keep everything and gain the sounds", async () => {
-  const { sounds, ...others } = DEFAULT_SETTINGS;
-  const second = {
-    ...others,
-    schemaVersion: 2,
-    intention: "",
-    scene: "evening-lake",
-    weather: { kind: "snow", intensity: 80 },
-  };
+  const { sounds, taskId, ...others } = fourth;
+  const second = { ...others, schemaVersion: 2, intention: "" };
 
   await tabA.load(nothing, START);
   await writeRaw("settings", second);
 
-  const { schemaVersion, ...saved } = second;
+  const { durations, notify, scene, weather } = second;
+  const migrated = {
+    ...DEFAULT_SETTINGS,
+    notify,
+    workspaces: [
+      { ...HOME, durations, scene, weather },
+    ],
+  };
 
-  expect((await tabA.load(nothing, START)).settings).toEqual({ ...saved, sounds });
+  expect((await tabA.load(nothing, START)).settings).toEqual(migrated);
   expect(await readRaw("settings")).toEqual(second);
 
-  await tabA.saveSettings({ notify: true });
+  await tabA.saveSettings({ notify: false });
 
-  expect(await readRaw("settings")).toEqual({
-    ...second,
-    schemaVersion: SETTINGS_VERSION,
+  expect(await readRaw("settings")).toEqual({ ...migrated, schemaVersion: SETTINGS_VERSION, notify: false });
+});
+
+it("everything from before workspaces belongs to Home", async () => {
+  await tabA.apply({
+    task: {
+      type: "add",
+      id: "t",
+      workspaceId: "default",
+      title: "Read",
+      column: "backlog",
+    },
+  }, START);
+  await writeRaw("settings", fourth);
+  await writeRaw("timer", {
+    schemaVersion: 1,
+    revision: 7,
+    state: { status: "idle", completedFocusCount: 3 },
+  });
+
+  const { settings, timer, tasks } = await tabA.load(nothing, START);
+  const { durations, intention, taskId, scene, weather, sounds } = fourth;
+
+  expect(settings).toEqual({
+    workspaceId: "default",
     notify: true,
-    sounds,
+    volume: sounds.volume,
+    mixes: sounds.mixes,
+    workspaces: [
+      {
+        ...HOME,
+        durations,
+        intention,
+        taskId,
+        scene,
+        weather,
+        levels: sounds.levels,
+        mix: sounds.mix,
+      },
+    ],
+  });
+  expect(timer).toEqual(createIdleTimer({ default: 3 }));
+  expect(tasks).toMatchObject([
+    { id: "t", workspaceId: "default" },
+  ]);
+  // Reading alone rewrites nothing.
+  expect(await readRaw("settings")).toEqual(fourth);
+});
+
+describe("workspaces", () => {
+  const create = (id: string, name: string, settings: Partial<WorkspaceSettings> = {}): Change => ({
+    workspace: { type: "create", id, name, settings },
+  });
+  const drop = (id: string): Change => ({
+    timer: { type: "reconcile" },
+    workspace: { type: "delete", id },
+  });
+  const add = (id: string, workspaceId: string): Change => ({
+    task: {
+      type: "add",
+      id,
+      workspaceId,
+      title: id,
+      column: "backlog",
+    },
+  });
+  const names = ({ settings }: Awaited<ReturnType<Tab["load"]>>) => settings.workspaces.map(({ name }) => name);
+
+  it("are created and opened in one change, and survive a reload", async () => {
+    await tabA.apply({
+      ...create("s", " Study ", { scene: "evening-lake" }),
+      settings: { workspaceId: "s" },
+    }, START);
+
+    const { settings } = await openTab().load(nothing, START);
+
+    expect(openWorkspace(settings)).toEqual({
+      ...HOME,
+      id: "s",
+      name: "Study",
+      scene: "evening-lake",
+    });
+    expect(settings.workspaces).toHaveLength(2);
+  });
+
+  it("have different names, also when two tabs create them at once", async () => {
+    await Promise.all([
+      tabA.apply({
+        ...create("a", "Study"),
+        settings: { workspaceId: "a" },
+      }, START),
+      tabB.apply({
+        ...create("b", "STUDY"),
+        settings: { workspaceId: "b" },
+      }, START),
+    ]);
+    await tabA.apply(create("c", "Coding"), START);
+
+    const renamed = await tabA.apply({
+      workspace: { type: "rename", id: "c", name: "study" },
+    }, START);
+
+    expect(names(renamed)).toEqual(["Home", "Study", "Coding"]);
+    expect(renamed.settings.workspaceId).toBe("a");
+  });
+
+  it("t07: opening another one leaves the running session, its task and its owner alone", async () => {
+    await tabA.apply(create("s", "Study"), START);
+    await tabA.applyCommand({
+      ...startFocus("a"),
+      taskId: "t",
+    } as TimerCommand, START);
+
+    const before = (await tabA.load(nothing, START)).timer;
+    const opened = await tabB.apply({
+      settings: { workspaceId: "s" },
+    }, START + MINUTE);
+
+    expect(opened.timer).toEqual(before);
+    await tabA.load(nothing, START + 25 * MINUTE);
+    expect(await records("completions")).toMatchObject([
+      { intervalId: "a", workspaceId: "default", taskId: "t" },
+    ]);
+    expect((await tabA.load(nothing, START + 26 * MINUTE)).timer.focusCounts).toEqual({ default: 1 });
+  });
+
+  it("take their tasks, notes and count when deleted, and leave the sessions", async () => {
+    await tabA.apply({
+      ...create("s", "Study"),
+      settings: { workspaceId: "s" },
+    }, START);
+    await tabA.apply(add("mine", "default"), START);
+    await tabA.apply(add("theirs", "s"), START);
+    await tabA.apply({
+      note: {
+        type: "save",
+        id: "n",
+        workspaceId: "s",
+        text: "Lab",
+        base: "",
+        copyId: "c",
+      },
+    }, START);
+    await tabA.applyCommand({
+      ...startFocus("a"),
+      workspaceId: "s",
+    } as TimerCommand, START);
+
+    expect(names(await tabA.apply(drop("s"), START + MINUTE))).toEqual(["Home", "Study"]);
+
+    // The time ran out unseen, so the session is credited first.
+    const { settings, timer, tasks, notes } = await tabA.apply(drop("s"), START + 25 * MINUTE);
+
+    expect(settings.workspaceId).toBe("default");
+    expect(timer).toEqual(createIdleTimer());
+    expect(tasks.map(({ id }) => id)).toEqual(["mine"]);
+    expect(notes).toEqual([]);
+    expect(await records("tasks")).toHaveLength(1);
+    expect(await records("notes")).toEqual([]);
+    expect(await completions()).toEqual(["a"]);
+  });
+
+  it("keep the last one", async () => {
+    expect(names(await tabA.apply(drop("default"), START))).toEqual(["Home"]);
+  });
+
+  it("receive nothing after they are deleted", async () => {
+    await tabA.apply(create("s", "Study"), START);
+    await tabA.apply(drop("s"), START);
+    await tabB.apply({
+      ...add("late", "s"),
+      note: {
+        type: "save",
+        id: "n",
+        workspaceId: "s",
+        text: "Late",
+        base: "",
+        copyId: "c",
+      },
+      settings: {
+        workspaceId: "s",
+        workspaces: {
+          s: { scene: "evening-lake" },
+        },
+      },
+    }, START);
+
+    const { timer, tasks, notes, settings } = await tabB.applyCommand({
+      ...startFocus("a"),
+      workspaceId: "s",
+    } as TimerCommand, START);
+
+    expect(timer.status).toBe("idle");
+    expect(tasks).toEqual([]);
+    expect(notes).toEqual([]);
+    expect(settings).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("order the tasks of each one separately", async () => {
+    await tabA.apply(create("s", "Study"), START);
+
+    for (const [id, workspaceId] of [
+      ["a", "default"],
+      ["b", "s"],
+      ["c", "default"],
+    ] as const) {
+      await tabA.apply(add(id, workspaceId), START);
+    }
+
+    const { tasks } = await tabA.apply({
+      task: {
+        type: "move",
+        id: "c",
+        column: "backlog",
+        beforeId: null,
+      },
+    }, START);
+
+    expect(tasks.find(({ id }) => id === "b")).toMatchObject({ order: 0 });
+    expect(tasks.filter(({ workspaceId }) => workspaceId === "default").sort((a, b) => a.order - b.order).map(({ id }) => id))
+      .toEqual(["a", "c"]);
+  });
+
+  it("that were not saved are added later, once", async () => {
+    await tabA.apply(create("old", "Old"), START);
+
+    const unsaved: Unsaved = {
+      ...nothing,
+      changes: [
+        create("s", "Study"),
+        add("t", "s"),
+        {
+          workspace: { type: "delete", id: "old" },
+        } as const,
+      ].map(change => ({ change, at: START })),
+      settings: {
+        workspaceId: "s",
+        workspaces: {
+          s: { scene: "evening-lake" },
+        },
+      },
+      knewSaved: true,
+    };
+
+    await tabA.load(unsaved, START);
+
+    const result = await tabA.load(unsaved, START);
+
+    expect(names(result)).toEqual(["Home", "Study"]);
+    expect(openWorkspace(result.settings)).toMatchObject({ id: "s", scene: "evening-lake" });
+    expect(result.tasks).toMatchObject([
+      { id: "t", workspaceId: "s" },
+    ]);
   });
 });
 
 describe("the intention from before tasks existed", () => {
-  const { taskId: _, ...others } = DEFAULT_SETTINGS;
+  const { taskId: _, ...others } = fourth;
   const third = { ...others, schemaVersion: 3, intention: " Подготовить  заметки " };
+
+  /** Until workspaces there was one count. */
+  function toOldTimer({ focusCounts, ...state }: TimerState) {
+    return { ...state, completedFocusCount: focusCounts.default };
+  }
 
   async function openOld(timer?: TimerState) {
     const database = await openDB("flow", 1, {
@@ -385,13 +699,17 @@ describe("the intention from before tasks existed", () => {
     await database.put("settings", third, "current");
 
     if (timer) {
-      await database.put("timer", { schemaVersion: 1, revision: 4, state: timer }, "current");
+      await database.put("timer", {
+        schemaVersion: 1,
+        revision: 4,
+        state: toOldTimer(timer),
+      }, "current");
     }
 
     database.close();
   }
 
-  const running = transition(createIdleTimer(1), startFocus("a"), START).state;
+  const running = transition(createIdleTimer({ default: 1 }), startFocus("a"), START).state;
 
   it("becomes one task in progress that stays in the timer", async () => {
     await openOld();
@@ -404,7 +722,7 @@ describe("the intention from before tasks existed", () => {
     expect(a.tasks).toMatchObject([
       { title: "Подготовить заметки", column: "progress", archivedAt: null },
     ]);
-    expect(a.settings).toMatchObject({ intention: "", taskId: a.tasks[0]?.id });
+    expect(openWorkspace(a.settings)).toMatchObject({ intention: "", taskId: a.tasks[0]?.id });
     expect(b).toEqual(a);
     expect(await openTab().load(nothing, START)).toEqual(a);
   });
@@ -418,7 +736,7 @@ describe("the intention from before tasks existed", () => {
       status: "running",
       deadline: START + 25 * MINUTE,
       interval: { id: "a", taskId: tasks[0]?.id },
-      completedFocusCount: 1,
+      focusCounts: { default: 1 },
     });
   });
 
@@ -427,7 +745,10 @@ describe("the intention from before tasks existed", () => {
 
     const { timer, tasks } = await tabA.load(nothing, START + 60 * MINUTE);
 
-    expect(timer).toMatchObject({ status: "completed", completedFocusCount: 2 });
+    expect(timer).toMatchObject({
+      status: "completed",
+      focusCounts: { default: 2 },
+    });
     expect(await records("completions")).toMatchObject([
       { intervalId: "a", taskId: tasks[0]?.id },
     ]);
@@ -445,7 +766,7 @@ describe("the intention from before tasks existed", () => {
 
     const { timer, tasks } = await tabA.load(nothing, START + 60 * MINUTE);
 
-    expect(timer.completedFocusCount).toBe(2);
+    expect(timer.focusCounts).toEqual({ default: 2 });
     expect(await records("completions")).toMatchObject([
       { intervalId: "a", taskId: tasks[0]?.id },
     ]);
@@ -476,7 +797,7 @@ describe("tasks and notes", () => {
         taskId: `task ${id}`,
       } as TimerCommand,
       task: add(`task ${id}`),
-      settings: { taskId: `task ${id}` },
+      settings: home({ taskId: `task ${id}` }),
     });
 
     await Promise.all([
@@ -488,7 +809,7 @@ describe("tasks and notes", () => {
 
     // The start that came second adds no task either.
     expect(tasks.map(task => task.id)).toEqual(["task a"]);
-    expect(settings.taskId).toBe("task a");
+    expect(openWorkspace(settings).taskId).toBe("task a");
     expect(timer).toMatchObject({
       interval: { taskId: "task a" },
     });
@@ -525,7 +846,10 @@ describe("tasks and notes", () => {
 
     const { timer } = await tabA.applyCommand({ type: "set-task", intervalId: "a", taskId: "t" }, START + 26 * MINUTE);
 
-    expect(timer).toMatchObject({ status: "completed", completedFocusCount: 1 });
+    expect(timer).toMatchObject({
+      status: "completed",
+      focusCounts: { default: 1 },
+    });
     expect(await records("completions")).toMatchObject([
       { intervalId: "a", taskId: "t", completedAt: START + 25 * MINUTE },
     ]);
@@ -621,27 +945,24 @@ describe("tasks and notes", () => {
 });
 
 it("keeps saved mixes", async () => {
-  const sounds = {
-    volume: 30,
-    levels: { rain: 40, wind: 15 },
-    mixes: [
-      {
-        name: "Дождь",
-        levels: { rain: 40, wind: 15 },
-      },
-    ],
-    mix: "Дождь",
-  };
+  const { sounds: { volume, levels, mixes, mix } } = fourth;
 
-  await tabA.saveSettings({ sounds });
+  await tabA.saveSettings({
+    volume,
+    mixes,
+    ...home({ levels, mix }),
+  });
 
-  expect((await openTab().load(nothing, START)).settings.sounds).toEqual(sounds);
+  const { settings } = await openTab().load(nothing, START);
+
+  expect(settings).toMatchObject({ volume, mixes });
+  expect(openWorkspace(settings)).toMatchObject({ levels, mix });
 });
 
 it("keeps the ID of a scene that has left the catalog", async () => {
-  await tabA.saveSettings({ scene: "removed" });
+  await tabA.saveSettings(home({ scene: "removed" }));
 
-  expect((await openTab().load(nothing, START)).settings.scene).toBe("removed");
+  expect(openWorkspace((await openTab().load(nothing, START)).settings).scene).toBe("removed");
 });
 
 describe("saving again after a failure", () => {
@@ -656,9 +977,9 @@ describe("saving again after a failure", () => {
     await tabA.applyCommand(startFocus("a"), START);
 
     const unsaved: Unsaved = {
-      timer: createIdleTimer(1),
+      timer: createIdleTimer({ default: 1 }),
       credits: [credit],
-      settings: { intention: "Read" },
+      settings: home({ intention: "Read" }),
       changes: [],
       knewSaved: true,
     };
@@ -667,8 +988,8 @@ describe("saving again after a failure", () => {
 
     const result = await tabA.load(unsaved, START + 30 * MINUTE);
 
-    expect(result.timer).toEqual(createIdleTimer(1));
-    expect(result.settings.intention).toBe("Read");
+    expect(result.timer).toEqual(createIdleTimer({ default: 1 }));
+    expect(openWorkspace(result.settings).intention).toBe("Read");
     expect(await completions()).toEqual(["a"]);
   });
 
@@ -701,7 +1022,7 @@ describe("saving again after a failure", () => {
     expect(result.timer).toMatchObject({
       status: "running",
       interval: { id: "new" },
-      completedFocusCount: 1,
+      focusCounts: { default: 1 },
     });
     expect(await completions()).toEqual(["old"]);
   });

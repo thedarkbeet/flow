@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type { SoundSettings } from "@/lib/audio/mix";
 import type { NoteCommand } from "@/lib/notes/notes";
@@ -6,14 +6,15 @@ import type { Weather } from "@/lib/scenes/weather";
 import type { Channel, FlowStore } from "@/lib/storage/flow-store";
 import type { Task, TaskCommand } from "@/lib/tasks/tasks";
 import type { Durations } from "@/lib/timer/durations";
+import type { Panels, WorkspaceSettings } from "@/lib/workspaces/workspaces";
 
 import { createId } from "@/lib/id";
-import { chosenTask } from "@/lib/storage/flow-data";
+import { chosenTask, taskInTimer, whyKept } from "@/lib/storage/flow-data";
 import { createFlowStore, INITIAL_SNAPSHOT } from "@/lib/storage/flow-store";
 import { createRepository } from "@/lib/storage/repository";
-import { findOpenTitle, normalizeTitle } from "@/lib/tasks/tasks";
+import { findOpenTitle, normalizeTitle, tasksOf } from "@/lib/tasks/tasks";
 import { remainingMs } from "@/lib/timer/timer";
-import { DEFAULT_WORKSPACE_ID } from "@/lib/workspace-id";
+import { findWorkspace, openWorkspace, patchSounds, toOpenSettings } from "@/lib/workspaces/settings";
 
 import { onEverySecond } from "./use-remaining-seconds";
 
@@ -23,7 +24,11 @@ const DATABASE_NAME_KEY = "flow:database";
 export function useTimer() {
   const [store] = useState(createBrowserStore);
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, () => INITIAL_SNAPSHOT);
-  const { timer, settings, tasks } = snapshot;
+  const { timer, settings: saved, tasks: allTasks, notes: allNotes } = snapshot;
+  const workspace = openWorkspace(saved);
+  const settings = useMemo(() => toOpenSettings(saved), [saved]);
+  const tasks = useMemo(() => tasksOf(allTasks, workspace.id), [allTasks, workspace.id]);
+  const notes = useMemo(() => allNotes.filter(note => note.workspaceId === workspace.id), [allNotes, workspace.id]);
 
   useStoreLifecycle(store);
 
@@ -86,52 +91,132 @@ export function useTimer() {
     ? ""
     : timer.interval.id;
 
+  // A session keeps its workspace while another one is open. After a break
+  // the next session is for the open one.
+  const breakIsOver = timer.status === "completed" && timer.interval.kind !== "focus";
+  const owner = timer.status === "idle" || breakIsOver
+    ? workspace
+    : findWorkspace(saved, timer.interval.workspaceId) ?? workspace;
+
+  const change = (patch: Partial<WorkspaceSettings>, id = workspace.id) =>
+    store.changeSettings({
+      workspaces: { [id]: patch },
+    });
+
   return {
     ...snapshot,
-    setIntention: (intention: string) => store.changeSettings({ intention }),
+    /** Of the open workspace, with what all of them share. */
+    settings,
+    tasks,
+    notes,
+    workspace,
+    workspaces: saved.workspaces,
+    /** The workspace that the timer works for. */
+    owner,
+    elsewhere: owner !== workspace,
+    /** The task that the timer shows. It can belong to another workspace. */
+    currentTask: taskInTimer({ timer, settings, tasks: allTasks }),
+    countRecords: (id: string) => ({
+      tasks: tasksOf(allTasks, id),
+      notes: allNotes.filter(note => note.workspaceId === id).length,
+    }),
+    whyKept: (id: string) => whyKept({ timer, settings: saved }, id),
+    openWorkspace: (workspaceId: string) => store.changeSettings({ workspaceId }),
+    /** Resolves to false if the name was taken meanwhile. */
+    createWorkspace: async (name: string, initial: Partial<WorkspaceSettings>, open: boolean) => {
+      const id = createId();
+
+      await store.apply({
+        workspace: {
+          type: "create",
+          id,
+          name,
+          settings: initial,
+        },
+        settings: open
+          ? { workspaceId: id }
+          : undefined,
+      });
+
+      return findWorkspace(store.getSnapshot().settings, id) !== undefined;
+    },
+    renameWorkspace: (id: string, name: string) =>
+      store.apply({
+        workspace: { type: "rename", id, name },
+      }),
+    /** Resolves to the name of the workspace that is open afterwards, or null if this one had to stay. */
+    deleteWorkspace: async (id: string) => {
+      await store.apply({
+        timer: { type: "reconcile" },
+        workspace: { type: "delete", id },
+      });
+
+      const { settings: left } = store.getSnapshot();
+
+      return findWorkspace(left, id)
+        ? null
+        : openWorkspace(left).name;
+    },
+    setPanels: (panels: Partial<Panels>) => change({
+      panels: {
+        // Two changes can come before the next render.
+        ...(findWorkspace(store.getSnapshot().settings, workspace.id) ?? workspace).panels,
+        ...panels,
+      },
+    }),
+    getWorkspaceId: () => store.getSnapshot().settings.workspaceId,
+    setIntention: (intention: string) => change({ intention }),
     setNotify: (notify: boolean) => store.changeSettings({ notify }),
-    setScene: (scene: string) => store.changeSettings({ scene }),
+    setScene: (scene: string) => change({ scene }),
     setWeather: (weather: Partial<Weather>) =>
-      store.changeSettings({
+      change({
         weather: {
           ...settings.weather,
           ...weather,
         },
       }),
-    setSounds: (sounds: SoundSettings) => store.changeSettings({ sounds }),
+    setSounds: (sounds: SoundSettings) => store.changeSettings(patchSounds(workspace.id, sounds)),
     setDuration: (key: keyof Durations, value: number) =>
-      store.changeSettings({
+      change({
         durations: { ...settings.durations, [key]: value },
       }),
     /** Typed text becomes a task at the same moment. */
     startFocus: () => {
-      const { taskId, task } = nameTask(tasks, settings.intention, chosenTask(snapshot));
+      const { taskId, task } = nameTask(tasks, workspace.id, settings.intention, chosenTask({ settings, tasks }));
 
       return store.apply({
         timer: {
           type: "start-focus",
           id: createId(),
           durationMs: settings.durations.focus,
-          workspaceId: DEFAULT_WORKSPACE_ID,
+          workspaceId: workspace.id,
           taskId,
         },
         task,
-        settings: { intention: "", taskId: taskId ?? null },
+        settings: {
+          workspaces: {
+            [workspace.id]: { intention: "", taskId: taskId ?? null },
+          },
+        },
       });
     },
     /** Names a session that was started without a task. */
     nameSession: (title: string, chosen?: Task) => {
-      const { taskId, task } = nameTask(tasks, title, chosen);
+      const { taskId, task } = nameTask(tasksOf(allTasks, owner.id), owner.id, title, chosen);
 
       return taskId === undefined
         ? Promise.resolve()
         : store.apply({
             timer: { type: "set-task", intervalId, taskId },
             task,
-            settings: { taskId },
+            settings: {
+              workspaces: {
+                [owner.id]: { taskId },
+              },
+            },
           });
     },
-    chooseTask: (taskId: string | null) => store.changeSettings({ intention: "", taskId }),
+    chooseTask: (taskId: string | null) => change({ intention: "", taskId }),
     changeTask: (task: TaskCommand) => store.apply({ task }),
     changeNote: (note: NoteCommand) => store.apply({ note }),
     hasUnsavedNotes: store.hasUnsavedNotes,
@@ -142,8 +227,8 @@ export function useTimer() {
       type: "start-break",
       intervalId,
       id: createId(),
-      shortBreakMs: settings.durations.shortBreak,
-      longBreakMs: settings.durations.longBreak,
+      shortBreakMs: owner.durations.shortBreak,
+      longBreakMs: owner.durations.longBreak,
     }),
     skipBreak: () => store.send({ type: "skip-break", intervalId }),
     pause: () => store.send({ type: "pause", intervalId }),
@@ -207,7 +292,7 @@ function createBrowserStore(): FlowStore {
 }
 
 /** The chosen task, an open one with the same title, or a new one in progress. */
-function nameTask(tasks: Task[], text: string, chosen?: Task): { taskId?: string; task?: TaskCommand } {
+function nameTask(tasks: Task[], workspaceId: string, text: string, chosen?: Task): { taskId?: string; task?: TaskCommand } {
   const title = normalizeTitle(text);
   const known = chosen ?? findOpenTitle(tasks, title);
 
@@ -226,7 +311,7 @@ function nameTask(tasks: Task[], text: string, chosen?: Task): { taskId?: string
     task: {
       type: "add",
       id,
-      workspaceId: DEFAULT_WORKSPACE_ID,
+      workspaceId,
       title,
       column: "progress",
     },

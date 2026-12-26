@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved for M5. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -32,7 +32,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
 | 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
-| 6 | Studies for later releases | | Open |
+| 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Approved |
+| 7 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -163,7 +164,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Note editor | M5 | Approved, I2, I5, J2, J6 |
 | Backup | M5 | Approved, I6 |
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
-| Workspace switcher | M6 | Open |
+| Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
 | Music source panel | M7 | Open |
 | History list and totals | M8 | Open |
 
@@ -223,7 +224,7 @@ The design did not define these points, and they were chosen while building:
 
 - A sound that is still loading shows "…" in place of its percentage.
 - On a phone the mixes show two rows and scroll. The dock does not say On there, but screen readers hear it.
-- The dock has less padding under 768 px and from 1024 to 1279 px. From 1024 to 1119 px an open tool also hides On and the time of a hidden timer.
+- The dock has less padding where its words barely fit. The widths changed with the [workspaces](#workspaces).
 - Notices sit above the dock up to 1023 px instead of 863 px, because the dock is wider.
 
 ### Tasks and notes
@@ -237,7 +238,7 @@ The design did not define these points, and they were chosen while building:
 - After a session, Mark done beside the task completes it. The rest of E3 does not change.
 - A note is plain text. It has no separate title, its first line is the name. The bottom row says whether it is saved.
 - Backup is at the end of the timer settings. Restoring replaces the data, and the old data is set aside.
-- The dock has two rows where one row does not fit: on phones and in short windows under 1024 px.
+- The dock has two rows where one row does not fit, see [workspaces](#workspaces).
 - Menus use a solid `#151e30`, because text behind them would show through.
 
 The design did not define these points, and they were chosen while building:
@@ -254,6 +255,73 @@ The design did not define these points, and they were chosen while building:
 
 Contrast measured on the rendered pixels over all three scenes at 1440×900 and 390×844: at least 4.6:1 in the board, menus, notes and backup.
 
+### Workspaces
+
+**Approved, L1 to L6, N1 to N9 and option A of P1 and P2.** The other options were not chosen.
+
+**Switching**
+
+- The name of the open workspace is the first word in the dock, with an arrow. It opens a solid menu: all workspaces, New workspace and Manage workspaces. Choosing a name switches at once, without a question.
+- The scene crossfades as usual, and the windows of the new workspace open. An open note is saved first. Focus stays on the name in the dock.
+- Sound that is playing fades to the levels of the new workspace. Sound that is off stays off.
+- Focus and Zen have no switcher. Every tab shows the same workspace. A read-only tab has no switcher.
+
+**What belongs to a workspace**
+
+| Each workspace has its own | Shared by all |
+| --- | --- |
+| Scene and weather | Saved mixes, volume and mute |
+| Sound levels and the chosen mix | Notifications |
+| Timer lengths and the count of sessions before a long break | The one running session |
+| Tasks, notes, and the task or text in the timer | Backup |
+| Which tool is open, and whether the timer is hidden or collapsed | |
+
+On a phone a tool does not open by itself after switching. The timer does not hide while a session runs.
+
+**Managing**
+
+- The Workspaces window shares the corner with Notes, Scene and Sounds. Pressing a row opens that workspace. Its menu has Rename, Duplicate and Delete.
+- A new workspace starts from Blank or from an example, then opens. Names are unique, ignoring case, with up to 40 characters.
+- Duplicate copies the settings and open windows, not the tasks, notes or sessions. The current workspace stays open.
+- After the update everything belongs to one workspace, Home. The examples are offered and not added.
+
+| Example | Focus, short and long break | Scene and weather | Sound |
+| --- | --- | --- | --- |
+| Coding | 50, 10, 20 min | Winter Bus Stop, snow | Wind |
+| Study | 45, 10, 20 min | Evening lake, rain | Rain |
+| Reading | 30, 5, 15 min | Snowy valley, snow | Fireplace |
+
+**Deleting**
+
+- The question counts the open, done and archived tasks and the notes, and offers to save a copy. The copy is the backup of all of Flow. Keep is the main button.
+- Deleting is final. Completed focus sessions stay and still count.
+- If the open workspace is deleted, the one above it opens, or the one below the first.
+- The last workspace cannot be deleted, and neither can one whose session or break is still running or paused. The menu says why.
+
+**During a session**
+
+- Switching changes neither the time nor the task nor the owner of the session. The timer names the owner under the task, and Go back opens it.
+- The credit, Mark done and the break belong to the owner. The next session starts in the open workspace, with its lengths and its task.
+
+**Dock**
+
+- On a phone it has four columns instead of three, and the name takes two of them. The height does not change, and the words fit down to 320 px.
+- It has one row from 768 to 1023 px and from 1280 px, and two rows at other widths. This changes G8 and the widths from 640 to 767 and from 1024 to 1279 px, where one row with a name no longer fits.
+- Where the deletion window is low, a sentence replaces the table, so that the offer of a copy stays in sight.
+
+The design did not define these points, and they were chosen while building:
+
+- Pressing a row leaves the Workspaces window open, so that several can be compared. On a phone it closes the sheet, which would cover the result.
+- Closing the Workspaces window brings back the tool that it replaced. A new workspace starts without open tools.
+- Tools that were open return after a reload, because they belong to the workspace.
+- A break of another workspace shows as "On break" in the menu, and its line has no Go back.
+- In a two-row dock Sounds does not say On, and Timer does not show the time while it is hidden. Screen readers still hear that sound is on. From 768 to 895 px the time is hidden too, and from 1280 to 1439 px both are hidden beside an open tool.
+- On phones lower than 700 px the timer collapses when Workspaces opens. For a new workspace and for deletion it collapses on every phone.
+- Choosing an example whose name is taken offers the next number, such as Study 2.
+- Restoring a backup keeps the timer settings open, so that its result stays in sight.
+
+Contrast measured on the rendered pixels: at least 4.5:1 in the menu, the window and the timer line. Create and open is below it while it is disabled.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.
@@ -262,7 +330,7 @@ Contrast measured on the rendered pixels over all three scenes at 1440×900 and 
 | --- | --- | --- | --- |
 | Under 640 px wide | 12 | Timer on top at full width, dock at the bottom in two rows. The timer collapses but does not hide. A tool is a sheet over the dock | D5, G1 to G6, J1 to J3 |
 | 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left. Tasks above the dock at full width from 768 px | G7, J4 |
-| 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right | G8 |
+| 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right. The dock has two rows | G8 |
 | 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right. Tasks to the right of the timer, aligned at the top | D1 to E8, I1 |
 | 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
 | Under 560 px high, 640 px or wider | 12 | Under 1024 px the dock has two rows. A tool opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
@@ -323,3 +391,11 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | Mark done is added to the approved screen E3 | The task often ends with the session | |
 | 2026-12-24 | Restoring a backup replaces everything and sets the old data aside | Simple to understand, and nothing is deleted | |
 | 2026-12-24 | Notes are plain text, Markdown preview waits | Not needed for the first version | |
+| 2026-12-25 | Workspaces | The owner approved L1 to L6 and N1 to N9 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | The switcher is the first word in the dock (P1, option A) | The timer can be hidden, and a window of its own moves the board | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | Four columns in the phone dock (P2, option A), and two rows where a name does not fit in one | The height on a phone stays the same. Supersedes the three columns of K1 and the single row of G8 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | Examples are offered and not added. Existing data belongs to Home | Nothing appears that was not asked for | |
+| 2026-12-25 | Duplicating leaves out tasks and notes | It copies the surroundings, not the work | |
+| 2026-12-25 | The copy offered before deletion is the backup of all of Flow | The format exists. Restoring it replaces everything | |
+| 2026-12-25 | Sessions of a deleted workspace stay | Totals in M8 must not shrink | |
+| 2026-12-25 | All tabs show the same workspace | Scene and settings already work this way | |

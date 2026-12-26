@@ -6,6 +6,7 @@ export const SAVE_DELAY_MS = 600;
 
 export type NoteDraft = {
   id: string;
+  workspaceId: string;
   text: string;
   /** Typed since the last save. */
   dirty: boolean;
@@ -14,7 +15,8 @@ export type NoteDraft = {
 };
 
 type DraftOptions = {
-  workspaceId: string;
+  /** Where a new note belongs. */
+  getWorkspaceId: () => string;
   getNotes: () => Note[];
   /** Resolves to false if the text was dropped, because another tab is in control. */
   save: (command: NoteCommand) => Promise<boolean>;
@@ -22,7 +24,7 @@ type DraftOptions = {
 };
 
 /** The note that is open. It saves itself shortly after typing stops. */
-export function createNoteDraft({ workspaceId, getNotes, save, createId }: DraftOptions) {
+export function createNoteDraft({ getWorkspaceId, getNotes, save, createId }: DraftOptions) {
   const listeners = new Set<() => void>();
 
   let draft: NoteDraft | null = null;
@@ -42,7 +44,7 @@ export function createNoteDraft({ workspaceId, getNotes, save, createId }: Draft
       return;
     }
 
-    const { id, text } = draft;
+    const { id, workspaceId, text } = draft;
     const previousBase = base;
     const copyId = createId();
     const saving = save({
@@ -115,6 +117,7 @@ export function createNoteDraft({ workspaceId, getNotes, save, createId }: Draft
       base = saved?.text ?? "";
       set({
         id: saved?.id ?? createId(),
+        workspaceId: saved?.workspaceId ?? getWorkspaceId(),
         text: base,
         dirty: false,
         conflict: false,

@@ -1,7 +1,7 @@
 import type { TimerState } from "./timer";
 
 import { formatClock, formatWords } from "./format";
-import { FOCUS_PER_LONG_BREAK, nextBreakKind } from "./timer";
+import { FOCUS_PER_LONG_BREAK, focusCount, nextBreakKind } from "./timer";
 
 export const INTERVAL_NAMES = {
   "focus": "Focus",
@@ -32,7 +32,7 @@ export function describeCompletion(timer: TimerState & { status: "completed" }, 
 
   return {
     title: "Session done",
-    detail: nextBreakKind(timer.completedFocusCount) === "long-break"
+    detail: nextBreakKind(focusCount(timer, timer.interval.workspaceId)) === "long-break"
       ? "Four sessions. Time for a longer break."
       : `${formatWords(timer.interval.durationMs / 1000)} of focus${saved ? ", saved" : ""}.`,
   };
@@ -76,9 +76,9 @@ export function describeTitle(timer: TimerState, seconds: number): string | null
     : `${time} ${INTERVAL_NAMES[timer.interval.kind]}`;
 }
 
-/** Position in the cycle of focus sessions that ends with a long break. */
-export function cyclePosition(timer: TimerState) {
-  const count = timer.completedFocusCount;
+/** Position of a workspace in the cycle of focus sessions that ends with a long break. */
+export function cyclePosition(timer: TimerState, workspaceId: string) {
+  const count = focusCount(timer, workspaceId);
   const justFinished = timer.status === "completed" && timer.interval.kind === "focus";
   const done = justFinished
     ? (count - 1) % FOCUS_PER_LONG_BREAK + 1

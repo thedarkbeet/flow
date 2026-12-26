@@ -9,6 +9,9 @@
 /* Short windows where the dock has two rows. The timer gets smaller, so that its main button stays in sight. */
 @custom-variant short (@media (40rem <= width < 64rem) and (height < 35rem));
 
+/* Too low for a table with a question under it. */
+@custom-variant low (@media (height < 35rem));
+
 /* Approved values, see docs/DESIGN.md. */
 :root {
   color-scheme: dark;
@@ -57,10 +60,16 @@
 
 @media (width >= 40rem) {
   :root {
-    --dock-height: 58px;
     --edge-x: 24px;
     --edge-top: 24px;
     --edge-bottom: 24px;
+  }
+}
+
+/* The dock has one row here, and two everywhere else. */
+@media (48rem <= width < 64rem) and (height >= 35rem), (width >= 80rem) {
+  :root {
+    --dock-height: 58px;
   }
 }
 
@@ -86,12 +95,6 @@
     --edge-x: 12px;
     --edge-top: 12px;
     --edge-bottom: 12px;
-  }
-}
-
-@media (40rem <= width < 64rem) and (height < 35rem) {
-  :root {
-    --dock-height: 110px;
   }
 }
 
@@ -192,59 +195,91 @@
 
   .dock {
     display: flex;
+    gap: 4px;
   }
 
-  /* Seven words need less padding where they barely fit or a window opens beside them. */
-  @media (width < 48rem), (64rem <= width < 80rem) {
+  /* A long name is cut, so that the words beside it stay. */
+  .dock-name {
+    max-width: 176px;
+  }
+
+  /* The words need less padding where they barely fit or a window opens beside them. */
+  @media (width < 90rem) {
     .dock {
       --dock-padding: 10px;
     }
-  }
-  @media (64rem <= width < 67rem) {
-    .dock {
-      --dock-padding: 8px;
+    .dock-name {
+      max-width: 148px;
     }
   }
 
-  /* Two rows: three and three on a phone, four and three in a short window. */
-  @media (width < 40rem), (40rem <= width < 64rem) and (height < 35rem) {
+  /* Two rows, with the name first. On a phone it takes two of the four columns. */
+  @media (width < 48rem), (64rem <= width < 80rem), (width < 64rem) and (height < 35rem) {
     .dock[data-tools="true"] {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+      flex-wrap: wrap;
       gap: 2px 0;
+    }
+    /* An open menu adds elements that are not buttons. */
+    .dock[data-tools="true"] > button {
+      flex: 0 0 25%;
+      min-width: 0;
+    }
+    .dock[data-tools="true"] > .dock-line {
+      display: none;
+    }
+    .dock[data-tools="true"] > .dock-name {
+      max-width: none;
+    }
+    /* The page title still has the time. */
+    .dock[data-tools="true"] .dock-time {
+      display: none;
+    }
+    /* Screen readers still say that the sound is on. */
+    .dock[data-tools="true"] .dock-extra {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (width < 40rem) {
+    .dock[data-tools="true"] > .dock-name {
+      flex-basis: 50%;
     }
     .dock[data-tools="false"] > * {
       flex: 1;
     }
-    .dock > .dock-line {
+    .dock[data-tools="false"] > .dock-line {
       display: none;
     }
   }
-  @media (width < 40rem) {
-    .dock[data-tools="true"] > * {
-      grid-column: span 4;
-    }
-  }
-  @media (40rem <= width < 64rem) and (height < 35rem) {
-    .dock {
-      --dock-padding: 10px;
-    }
+  @media (40rem <= width < 48rem), (64rem <= width < 80rem), (40rem <= width < 64rem) and (height < 35rem) {
     .dock[data-tools="true"] {
-      width: 296px;
+      width: 342px;
     }
-    .dock > * {
-      grid-column: span 4;
+    .dock[data-tools="true"] > .dock-name {
+      flex-basis: calc(100% - 210px);
     }
-    .dock > :nth-child(-n + 4) {
-      grid-column: span 3;
-    }
-    .dock .dock-extra {
-      display: none;
+    .dock[data-tools="true"] > :is([data-tool="tasks"], [data-tool="notes"], [data-tool="scene"]) {
+      flex-basis: 70px;
     }
   }
 
-  /* No room for them beside an open window. The page title still has the time. */
-  @media (64rem <= width < 70rem) {
+  @media (width < 22rem) {
+    .dock {
+      --dock-padding: 7px;
+    }
+  }
+
+  /* No room for them beside an open window or a long name. */
+  @media (48rem <= width < 56rem) {
+    .dock .dock-time {
+      display: none;
+    }
+  }
+  @media (80rem <= width < 90rem) {
     .dock[data-tool="true"] :is(.dock-time, .dock-extra) {
       display: none;
     }
@@ -291,7 +326,7 @@
       right: var(--edge-x);
       bottom: var(--edge-bottom);
       left: auto;
-      width: min(342px, calc(100vw - 2 * var(--edge-x) - 19.5rem));
+      width: min(342px, calc(100vw - 2 * var(--edge-x) - 22.375rem));
       max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 66px);
     }
     .scene-picture {
@@ -333,6 +368,13 @@
     .tool-window[data-tall="true"] {
       top: min(var(--edge-top) + var(--timer-height) + 14px, 100dvh - 290px);
       max-height: none;
+    }
+  }
+
+  /* The list of workspaces grows, and the timer stays in sight above it. */
+  @media (width < 40rem) {
+    .tool-window.workspaces-window {
+      max-height: max(290px, 100dvh - var(--edge-top) - var(--timer-height) - 14px);
     }
   }
 

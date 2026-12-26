@@ -70,7 +70,11 @@ describe("t02: expiry", () => {
   it("completes exactly at the deadline and shows 00:00", () => {
     const { state, credit } = transition(started, { type: "reconcile" }, deadline);
 
-    expect(state).toMatchObject({ status: "completed", completedAt: deadline, completedFocusCount: 1 });
+    expect(state).toMatchObject({
+      status: "completed",
+      completedAt: deadline,
+      focusCounts: { default: 1 },
+    });
     expect(credit).toEqual({
       intervalId: "a",
       workspaceId: "default",
@@ -97,7 +101,11 @@ describe("t02: expiry", () => {
     ]);
 
     expect(credits).toEqual(["a"]);
-    expect(state).toMatchObject({ status: "completed", completedAt: deadline, completedFocusCount: 1 });
+    expect(state).toMatchObject({
+      status: "completed",
+      completedAt: deadline,
+      focusCounts: { default: 1 },
+    });
   });
 });
 
@@ -119,7 +127,7 @@ describe("t04: sleep", () => {
       status: "completed",
       interval: { id: "a", kind: "focus" },
       completedAt: at(10, 25),
-      completedFocusCount: 1,
+      focusCounts: { default: 1 },
     });
   });
 });
@@ -174,8 +182,35 @@ describe("t05: long break", () => {
       "long-break",
       "short-break",
     ]);
-    expect(state.completedFocusCount).toBe(5);
+    expect(state.focusCounts).toEqual({ default: 5 });
   });
+});
+
+it("counts the sessions of each workspace on its own", () => {
+  let state = createIdleTimer({ default: 3, study: 1 });
+
+  for (const [id, workspaceId, kind] of [
+    ["a", "study", "short-break"],
+    ["b", "default", "long-break"],
+  ] as const) {
+    state = transition(state, {
+      ...startFocus(id),
+      workspaceId,
+    } as TimerCommand, at(10, 0)).state;
+    state = transition(state, {
+      type: "start-break",
+      intervalId: id,
+      id: `${id}-break`,
+      ...breaks,
+    }, at(10, 30)).state;
+
+    expect(state).toMatchObject({
+      interval: { kind, workspaceId },
+    });
+    state = transition(state, { type: "reset", intervalId: `${id}-break` }, at(10, 31)).state;
+  }
+
+  expect(state.focusCounts).toEqual({ default: 4, study: 2 });
 });
 
 describe("other transitions", () => {
@@ -209,7 +244,7 @@ describe("other transitions", () => {
     expect(breakDone).toMatchObject({
       status: "completed",
       interval: { id: "b" },
-      completedFocusCount: 1,
+      focusCounts: { default: 1 },
     });
     expect(transition(onBreak, { type: "reconcile" }, at(10, 35)).credit).toBeNull();
     expect(transition(breakDone, startFocus("c"), at(10, 40)).state)
@@ -223,7 +258,7 @@ describe("other transitions", () => {
   it("skips a break by returning to idle and keeping the count", () => {
     expect(transition(completed, { type: "skip-break", intervalId: "a" }, at(10, 26)))
       .toEqual({
-        state: createIdleTimer(1),
+        state: createIdleTimer({ default: 1 }),
         credit: null,
       });
   });

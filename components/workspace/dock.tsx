@@ -1,5 +1,7 @@
 import type { Ref } from "react";
 
+import { useRef } from "react";
+
 import type { TimerControls } from "@/hooks/use-timer";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +10,7 @@ import { formatClock } from "@/lib/timer/format";
 import { cn } from "@/lib/utils";
 
 import { windowSurface } from "./window";
+import { WorkspaceMenu } from "./workspace-menu";
 
 /** Windows that open from the dock, one at a time. */
 const TOOLS = [
@@ -17,7 +20,10 @@ const TOOLS = [
   ["sounds", "Sounds"],
 ] as const;
 
-export type Tool = typeof TOOLS[number][0];
+export type DockTool = typeof TOOLS[number][0];
+
+/** Workspaces open from the menu of the workspace name. */
+export type Tool = DockTool | "workspaces";
 
 type DockProps = {
   shown: boolean;
@@ -26,11 +32,14 @@ type DockProps = {
   /** Sound is on, also when its window is closed. */
   soundsPlaying: boolean;
   timerShown: boolean;
-  toolButtonRefs: Record<Tool, Ref<HTMLButtonElement>>;
+  toolButtonRefs: Record<DockTool, Ref<HTMLButtonElement>>;
+  workspaceButtonRef: Ref<HTMLButtonElement>;
   timerButtonRef: Ref<HTMLButtonElement>;
   focusButtonRef: Ref<HTMLButtonElement>;
   zenButtonRef: Ref<HTMLButtonElement>;
-  onToggleTool: (tool: Tool) => void;
+  onToggleTool: (tool: DockTool) => void;
+  onCreateWorkspace: () => void;
+  onManageWorkspaces: () => void;
   onToggleTimer: () => void;
   onEnterFocus: () => void;
   onEnterZen: () => void;
@@ -43,16 +52,22 @@ export function Dock({
   soundsPlaying,
   timerShown,
   toolButtonRefs,
+  workspaceButtonRef,
   timerButtonRef,
   focusButtonRef,
   zenButtonRef,
   onToggleTool,
+  onCreateWorkspace,
+  onManageWorkspaces,
   onToggleTimer,
   onEnterFocus,
   onEnterZen,
 }: DockProps) {
+  const dockRef = useRef<HTMLElement>(null);
+
   return (
     <nav
+      ref={dockRef}
       aria-label="Workspace"
       data-shown={shown}
       data-tool={openTool !== null}
@@ -60,15 +75,28 @@ export function Dock({
       data-tools={!controls.readOnly}
       className={cn(
         windowSurface,
-        "dock presence absolute bottom-(--edge-bottom) left-(--edge-x) items-center gap-1 p-1.25 max-sm:right-(--edge-x)",
+        "dock presence absolute bottom-(--edge-bottom) left-(--edge-x) items-center p-1.25 max-sm:right-(--edge-x)",
         // On a phone an open sheet takes its place.
         openTool && "max-sm:invisible",
       )}
     >
+      {!controls.readOnly && (
+        <>
+          <WorkspaceMenu
+            ref={workspaceButtonRef}
+            controls={controls}
+            dockRef={dockRef}
+            onCreate={onCreateWorkspace}
+            onManage={onManageWorkspaces}
+          />
+          <DockLine />
+        </>
+      )}
       {!controls.readOnly && TOOLS.map(([tool, name]) => (
         <Button
           key={tool}
           ref={toolButtonRefs[tool]}
+          data-tool={tool}
           variant="ghost"
           size="dock"
           aria-pressed={openTool === tool}
@@ -96,7 +124,7 @@ export function Dock({
           ? <DockMark />
           : <DockTime controls={controls} />}
       </Button>
-      <span aria-hidden="true" className="dock-line mx-1 h-6 w-px bg-border" />
+      <DockLine />
       <Button ref={focusButtonRef} variant="ghost" size="dock" onClick={onEnterFocus}>
         Focus
       </Button>
@@ -105,6 +133,10 @@ export function Dock({
       </Button>
     </nav>
   );
+}
+
+function DockLine() {
+  return <span aria-hidden="true" className="dock-line mx-1 h-6 w-px bg-border" />;
 }
 
 /** Marks a window that is open. */

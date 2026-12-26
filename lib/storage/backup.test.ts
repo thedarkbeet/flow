@@ -36,7 +36,11 @@ const history: Change[] = [
       title: "Подготовить заметки",
       column: "progress",
     },
-    settings: { taskId: "t", scene: "evening-lake" },
+    settings: {
+      workspaces: {
+        default: { taskId: "t", scene: "evening-lake" },
+      },
+    },
   },
   {
     task: {
@@ -115,7 +119,10 @@ describe("a backup", () => {
     const { timer: _, revision, ...original } = await used.load(nothing, START);
 
     expect(restored).toEqual({ ...original, revision: 1 });
-    expect(timer).toEqual({ status: "idle", completedFocusCount: 1 });
+    expect(timer).toEqual({
+      status: "idle",
+      focusCounts: { default: 1 },
+    });
     expect((await fresh.collect(START)).completions).toEqual([
       {
         intervalId: "s",
@@ -168,6 +175,32 @@ describe("a backup", () => {
   });
 });
 
+it("a backup from before workspaces is restored into Home", async () => {
+  const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));
+  const { focusCounts, settings: { workspaces: [home], volume, mixes, notify }, ...others } = file;
+  const { durations, intention, taskId, scene, weather, levels, mix } = home;
+  const backup = parseBackup(JSON.stringify({
+    ...others,
+    version: 1,
+    completedFocusCount: focusCounts.default,
+    settings: {
+      schemaVersion: 4,
+      durations,
+      intention,
+      taskId,
+      notify,
+      scene,
+      weather,
+      sounds: { volume, levels, mixes, mix },
+    },
+  }));
+
+  expect(backup).toEqual(parseBackup(JSON.stringify(file)));
+  expect(backup.settings.workspaces).toMatchObject([
+    { name: "Home", scene: "evening-lake", taskId: "t" },
+  ]);
+});
+
 describe("t09: a file", () => {
   async function changed(change: (file: any) => void) {
     const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));
@@ -200,7 +233,7 @@ describe("t09: a file", () => {
     ],
     [
       "with damaged settings",
-      file => file.settings.durations = null,
+      file => file.settings.workspaces = [],
     ],
     [
       "without a date",
@@ -219,7 +252,7 @@ describe("t09: a file", () => {
   it.each<[string, (file: any) => void]>([
     [
       "backup",
-      file => file.version = 2,
+      file => file.version = 3,
     ],
     [
       "settings",

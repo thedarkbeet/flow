@@ -7,15 +7,19 @@ import { flushSync } from "react-dom";
 import type { TimerControls } from "@/hooks/use-timer";
 
 import { Button } from "@/components/ui/button";
-import { taskInTimer } from "@/lib/storage/flow-data";
 import { isOpen, MAX_TITLE_LENGTH, suggestTasks } from "@/lib/tasks/tasks";
 
 const fieldClassName = "h-12 w-full shrink-0 rounded-md border border-input bg-secondary px-3.5 text-[17px] transition-[background-color,border-color,color] duration-140 ease-flow placeholder:text-muted-foreground placeholder:opacity-100 hover:border-border-hover";
 
+type TimerTaskProps = {
+  controls: TimerControls;
+  focusMode: boolean;
+  onGoBack: () => void;
+};
+
 /** The task that the timer is for: a field before a session, and plain text during it. */
-export function TimerTask({ controls }: { controls: TimerControls }) {
-  const { timer, settings, readOnly } = controls;
-  const task = taskInTimer(controls);
+export function TimerTask({ controls, focusMode, onGoBack }: TimerTaskProps) {
+  const { timer, settings, owner, elsewhere, currentTask: task, readOnly } = controls;
   const inFocusSession = timer.status !== "idle" && timer.interval.kind === "focus";
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -26,31 +30,62 @@ export function TimerTask({ controls }: { controls: TimerControls }) {
 
     return title === ""
       ? null
-      : <TaskTitle title={title} />;
+      : (
+          <TaskTitle
+            title={title}
+            detail={elsewhere
+              ? `In ${owner.name}`
+              : undefined}
+          />
+        );
   }
 
   if (inFocusSession) {
+    const markDone = task && timer.status === "completed" && isOpen(task) && (
+      <Button
+        variant="ghost"
+        size="quiet"
+        className="-mr-3 text-ring"
+        onClick={() => controls.changeTask({ type: "send", id: task.id, column: "done" })}
+      >
+        Mark done
+      </Button>
+    );
+    const goBack = elsewhere && timer.status !== "completed" && (
+      <div data-shown={!focusMode} className="presence">
+        <Button variant="ghost" size="quiet" className="-mr-3 text-ring" aria-label={`Go back to ${owner.name}`} onClick={onGoBack}>
+          Go back
+        </Button>
+      </div>
+    );
+
     if (task) {
       return (
-        <TaskTitle title={task.title}>
-          {timer.status === "completed" && isOpen(task) && (
-            <Button
-              variant="ghost"
-              size="quiet"
-              className="-mr-3 text-ring"
-              onClick={() => controls.changeTask({ type: "send", id: task.id, column: "done" })}
-            >
-              Mark done
-            </Button>
-          )}
+        <TaskTitle
+          title={task.title}
+          detail={elsewhere
+            ? `In ${owner.name}`
+            : undefined}
+        >
+          {goBack || markDone}
         </TaskTitle>
       );
     }
 
     // A deleted task leaves nothing to show, but the session still belongs to it.
-    return timer.interval.taskId === undefined
-      ? <SessionName onName={controls.nameSession} />
-      : null;
+    const name = timer.interval.taskId === undefined && <SessionName onName={controls.nameSession} />;
+
+    return elsewhere
+      ? (
+          <div className="flex flex-col gap-1">
+            {name}
+            <div className="flex min-h-11 items-center gap-2">
+              <p className="min-w-0 flex-1 truncate text-[15px]/5.5 text-muted-foreground">{`In ${owner.name}`}</p>
+              {goBack}
+            </div>
+          </div>
+        )
+      : name || null;
   }
 
   if (task) {
@@ -74,10 +109,13 @@ export function TimerTask({ controls }: { controls: TimerControls }) {
   return <TaskField ref={inputRef} controls={controls} />;
 }
 
-function TaskTitle({ title, children }: { title: string; children?: ReactNode }) {
+function TaskTitle({ title, detail, children }: { title: string; detail?: string; children?: ReactNode }) {
   return (
     <div className={children ? "flex min-h-12 items-center gap-2 short:-my-1 short:min-h-11" : undefined}>
-      <p className="min-w-0 flex-1 text-[19px]/6.75 font-medium wrap-anywhere">{title}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-[19px]/6.75 font-medium wrap-anywhere">{title}</p>
+        {detail && <p className="truncate text-[15px]/5.5 text-muted-foreground">{detail}</p>}
+      </div>
       {children}
     </div>
   );

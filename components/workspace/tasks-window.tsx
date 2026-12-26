@@ -13,7 +13,6 @@ import { createId } from "@/lib/id";
 import { chosenTask } from "@/lib/storage/flow-data";
 import { archivedTasks, COLUMN_NAMES, COLUMNS, MAX_TITLE_LENGTH, tasksIn } from "@/lib/tasks/tasks";
 import { cn } from "@/lib/utils";
-import { DEFAULT_WORKSPACE_ID } from "@/lib/workspace-id";
 
 import type { TaskAction } from "./task-card";
 import type { ToolWindowState } from "./tool-window";
@@ -36,8 +35,9 @@ type TasksWindowProps = ToolWindowState & {
 type Part = "complete" | "menu" | "restore";
 
 export function TasksWindow({ controls, titleRef, ...state }: TasksWindowProps) {
-  const { tasks, problem, changeTask } = controls;
+  const { tasks, workspace, problem, changeTask } = controls;
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [shownId, setShownId] = useState(workspace.id);
   const [message, setMessage] = useState("");
   const boardRef = useRef<HTMLDivElement>(null);
 
@@ -58,6 +58,13 @@ export function TasksWindow({ controls, titleRef, ...state }: TasksWindowProps) 
       (target ?? titleRef.current)?.focus();
     }
   }, [tasks, titleRef]);
+
+  // Another workspace opens with its board.
+  if (shownId !== workspace.id) {
+    setShownId(workspace.id);
+    setArchiveOpen(false);
+    setMessage("");
+  }
 
   /** Announces the change, because its result can be out of sight. */
   function change(command: TaskCommand, said: string, focus?: { ids: string[]; part: Part }) {
@@ -104,7 +111,7 @@ export function TasksWindow({ controls, titleRef, ...state }: TasksWindowProps) 
       <div ref={boardRef} className="@container px-5 pt-3 pb-5">
         {archiveOpen
           ? <Archive tasks={tasks} onChange={change} />
-          : <Board controls={controls} onChange={change} />}
+          : <Board key={workspace.id} controls={controls} onChange={change} />}
       </div>
       <p role="status" className="sr-only">{message}</p>
     </ToolWindow>
@@ -115,7 +122,7 @@ type OnChange = (command: TaskCommand, said: string, focus?: { ids: string[]; pa
 
 /** Three columns, or one with a switch where they do not fit. */
 function Board({ controls, onChange }: { controls: TimerControls; onChange: OnChange }) {
-  const { tasks } = controls;
+  const { tasks, workspace } = controls;
   const [shownColumn, setShownColumn] = useState<Column>("backlog");
   const [editingId, setEditingId] = useState<string | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -224,7 +231,7 @@ function Board({ controls, onChange }: { controls: TimerControls; onChange: OnCh
                 onAdd={title => onChange({
                   type: "add",
                   id: createId(),
-                  workspaceId: DEFAULT_WORKSPACE_ID,
+                  workspaceId: workspace.id,
                   title,
                   column,
                 }, "Task added")}

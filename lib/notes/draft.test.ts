@@ -9,6 +9,7 @@ let notes: Note[];
 let writes: string[];
 let wait: Promise<void>;
 let control: boolean;
+let workspaceId: string;
 let draft: ReturnType<typeof createNoteDraft>;
 
 const theirs = (text: string) => notes.map(note => ({ ...note, text }));
@@ -20,11 +21,12 @@ beforeEach(() => {
   writes = [];
   wait = Promise.resolve();
   control = true;
+  workspaceId = "default";
 
   let count = 0;
 
   draft = createNoteDraft({
-    workspaceId: "default",
+    getWorkspaceId: () => workspaceId,
     getNotes: () => notes,
     save: async (command) => {
       await wait;
@@ -46,6 +48,17 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.useRealTimers());
+
+it("saves a note in the workspace where it was opened", async () => {
+  draft.open(null);
+  draft.edit("Lab");
+  workspaceId = "study";
+  draft.close();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(notes).toMatchObject([
+    { text: "Lab", workspaceId: "default" },
+  ]);
+});
 
 it("saves once, shortly after typing stops", async () => {
   draft.open(null);

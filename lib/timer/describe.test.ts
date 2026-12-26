@@ -18,24 +18,24 @@ const running: TimerState = {
   status: "running",
   interval,
   deadline: 1_500_000,
-  completedFocusCount: 1,
+  focusCounts: { default: 1 },
 };
 const paused: TimerState = {
   status: "paused",
   interval,
   remainingMs: 727_000,
-  completedFocusCount: 1,
+  focusCounts: { default: 1 },
 };
 const onBreak: TimerState = { ...running, interval: shortBreak };
 
-function completed(completedFocusCount: number, kind: "focus" | "break" = "focus") {
+function completed(count: number, kind: "focus" | "break" = "focus") {
   return {
     status: "completed",
     interval: kind === "focus"
       ? interval
       : shortBreak,
     completedAt: 0,
-    completedFocusCount,
+    focusCounts: { default: count },
   } as const;
 }
 
@@ -72,7 +72,7 @@ describe("cyclePosition", () => {
   it.each([
     [
       "the first session",
-      createIdleTimer(0),
+      createIdleTimer(),
       0,
     ],
     ["a second session", running, 1],
@@ -97,6 +97,6 @@ describe("cyclePosition", () => {
       1,
     ],
   ])("counts %s", (_, timer, done) => {
-    expect(cyclePosition(timer)).toEqual({ done, total: 4 });
+    expect(cyclePosition(timer, "default")).toEqual({ done, total: 4 });
   });
 });

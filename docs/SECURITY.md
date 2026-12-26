@@ -2,7 +2,7 @@
 
 ## Guest mode
 
-Local browser data can be cleared or shared by people using the same profile. Explain this before users rely on stored notes. A backup file is available in the timer settings. It is not encrypted, and the application says so. Restoring keeps the replaced data in the browser, so clearing the site data is the only way to remove everything. Keep intentions, notes, media URLs and task titles out of logs, analytics, query strings and default page titles.
+Local browser data can be cleared or shared by people using the same profile. Explain this before users rely on stored notes. A backup file is available in the timer settings. It is not encrypted, and the application says so. Restoring keeps the replaced data in the browser, so clearing the site data is the only way to remove everything. Deleting a workspace deletes its tasks and notes at once, and a database that was set aside keeps its own copy. Keep intentions, notes, media URLs and task titles out of logs, analytics, query strings and default page titles.
 
 Treat imports, stored values, Markdown and media URLs as untrusted input. Validate field types, lengths, counts and allowed schemes. Render plain text by default. Disable raw HTML in Markdown and sanitize rendered output. Test malformed backups without touching live data.
 
