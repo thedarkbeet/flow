@@ -3,13 +3,13 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M7 — Add music sources incrementally. The design awaits the owner's review. M0 to M6 are done
-- Next task: review of the music design, then M7.1
+- Active milestone: M7 — Add music sources incrementally. The design is approved, except for Spotify and the link field. M0 to M6 are done
+- Next task: review of T1 to T5, then the Music page for M7.1 and M7.2
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup and workspaces
 
 ## Current objective
 
-Review the proposed design of [music](DESIGN.md#music). No screen of M7 is implemented before it is approved.
+Review [Spotify and the link field](DESIGN.md#spotify-and-the-link-field). The Music page is not built before that, because the field is part of it.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the proposed music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens and the proposed T1 to T5, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -50,9 +50,10 @@ Read this before implementing or changing the design.
 | Workspaces: switcher, switching in a session, window, other states | L1 to L6 |
 | Workspaces: phone, tablet, short window | N1 to N9 |
 | Choices: place of the switcher, phone dock | P1 and P2, option A chosen in both |
-| Music, proposed: station, video, Focus, other states | Q1 to Q4 |
-| Music, proposed: phone, tablet, short window | R1 to R7 |
-| Choice, open: place of music | S1 |
+| Music: station, video, Focus, other states | Q1 to Q4 |
+| Music: phone, tablet, short window | R1 to R7 |
+| Choice: place of music | S1, option A chosen |
+| Spotify and the link field, proposed | T1 to T5 |
 
 **Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
@@ -64,8 +65,8 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] The owner reviews the music screens and the questions in the last log entry.
-- [ ] M7.1: describe the sources, their capabilities and their states in a pure module, once the design is approved.
+- [ ] The owner reviews T1 to T5.
+- [ ] M7.1 and M7.2: build the Music page on top of lib/music/, starting with a hook that owns the player above the windows.
 - [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -269,6 +270,15 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint. Rendered every new screen in Edge and inspected it for cut text and overlaps. The stream of the example station answered over https. Contrast was not measured, because the screens use approved colors. The screens were not opened in the canvas itself.
 - Remaining: owner approval of the screens and of five points: the place of music (S1), own station addresses, YouTube with its pauses, Spotify as a link only, and files that are chosen again after a reload.
 - Next: apply the review, then M7.1.
+
+### 2026-12-25 · M7 design approved, M7.1 and M7.2 · partial
+
+- The owner approved Q1 to Q4, R1 to R7, option A of S1 and the recommendations, and asked for an embedded Spotify player with a link field and a refresh button. Added T1 to T5 to the canvas for this. Recorded a possible conflict with the Spotify widget terms in [Security](SECURITY.md#music-providers).
+- Added lib/music/ with link parsing, the list of links, the capabilities of each source and the player of stations and files. Settings moved to version 6, and older settings and backups are migrated. Nothing of this is visible yet. No dependencies were added.
+- Checks: lint, typecheck, unit tests and build. The scripts for workspaces, storage, tasks, notes, sounds and the timer passed against the production build in Edge, also with settings of version 5. The player alone was run in Edge and Chrome with a live station, files, damaged files, a missing station and one that sends nothing.
+- Found: headless Edge 159 starts live MP3 streams, the example station included, only after 47 to 58 seconds. Chrome starts them in less than 2, and Edge plays AAC and Ogg at once. The player now waits while data arrives. In a trial, reading the same streams through Media Source started them in Edge in less than 2 seconds. Add this with the Music page, for stations that allow cross-origin reading.
+- Remaining: approval of T1 to T5, the interface, the YouTube and Spotify players. The delay in Edge was not checked in an ordinary window.
+- Next: apply the review, then build the Music page.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

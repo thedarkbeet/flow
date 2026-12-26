@@ -12,23 +12,24 @@ Maintain an asset inventory with source, author, license or owner permission, re
 
 - Use official provider interfaces. Recheck [Spotify access](https://developer.spotify.com/personal) and [YouTube requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) at implementation time. Record the review date and supported behavior.
 - Load third-party frames only when the user activates that provider. Keep the YouTube player visible and unobstructed during playback. Never extract audio or bypass playback restrictions.
-- Prefer curated HTTPS radio sources. Avoid a generic server-side URL proxy. Restrict media and frame origins to reviewed hosts. Provide a stop action and remove expired access on disconnect.
+- Prefer curated HTTPS radio sources. Avoid a generic server-side URL proxy. Restrict frame origins to reviewed hosts. A station can have any https address that the person adds. Provide a stop action and remove expired access on disconnect.
 - Keep confidential credentials server-side. If authorization is needed, use the provider's supported flow with state validation and PKCE where applicable. Keep tokens out of logs, backups and shared presets.
 
 ### Music providers
 
-Reviewed on 2026-12-25 for M7. No provider is implemented yet.
+Reviewed on 2026-12-25 for M7. Playback of stations and files exists in lib/music/ without an interface. No frame is loaded yet.
 
 | Provider | Rules that matter | Consequence |
 | --- | --- | --- |
-| [YouTube player](https://developers.google.com/youtube/terms/required-minimum-functionality) and [policies](https://developers.google.com/youtube/terms/developer-policies) | At least 200×200 px, 480×270 recommended. Nothing in front of the player. No playback from a player that is not displayed. The page must send its address as the referrer | Proposed: the official player, paused whenever it is out of sight |
-| [Spotify quota](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) and [policy](https://developer.spotify.com/policy) | An app in development mode has up to five users, and its owner needs Premium. Spotify sound must not overlap other audio, and a product must not be integrated with content from another service | Proposed: an external link only |
+| [YouTube player](https://developers.google.com/youtube/terms/required-minimum-functionality) and [policies](https://developers.google.com/youtube/terms/developer-policies) | At least 200×200 px, 480×270 recommended. Nothing in front of the player. No playback from a player that is not displayed. The page must send its address as the referrer | Approved: the official player, paused whenever it is out of sight |
+| [Spotify quota](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) and [policy](https://developer.spotify.com/policy) | An app in development mode has up to five users, and its owner needs Premium. Spotify sound must not overlap other audio | The Web API and the playback SDK are not used |
+| [Spotify embed](https://developer.spotify.com/documentation/embeds) and [widget terms](https://developer.spotify.com/documentation/embeds/terms) | Needs no key and no account in Flow. The player must not be altered or obscured. A product must not integrate Spotify with internet radio or with streams from another service | Requested by the owner: the unaltered embed. **Open risk:** Flow also offers radio and YouTube, which this rule may forbid. Review it before a public release |
 | [SomaFM](https://somafm.com/linktous/) | Asks others not to link to its stations because of royalty costs | Not offered |
-| [Ambient Sleeping Pill](https://ambientsleepingpill.com/) | Publishes direct links for "Winamp and other players". It has no separate terms for applications | Proposed as the only example |
+| [Ambient Sleeping Pill](https://ambientsleepingpill.com/) | Publishes direct links for "Winamp and other players". It has no separate terms for applications | The only example |
 
 Radio Paradise, Nightride FM and Nightwave Plaza were also considered. No permission for other applications was found, so they are not offered.
 
-An own station address conflicts with the rule above about reviewed hosts. The proposal is to allow https only, request it directly from the browser and never through a server, and treat the address as private content. The rule changes only if the owner approves this.
+A station address must use https and must not contain a password. The browser requests it directly and never through a server, so the station sees the visitor like any website does. Treat the address as private content. It is part of the backup.
 
 ## Optional cloud gate
 
