@@ -66,13 +66,18 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 
 ## Music
 
-Only the logic exists. The [interface](DESIGN.md#music) is approved and not built yet.
-
 - lib/music/link.ts turns pasted text into a kind and one canonical address, or refuses it. YouTube and Spotify addresses are rebuilt from checked IDs, so nothing else from the text reaches a frame.
 - lib/music/music.ts holds the shared list of links and `CAPABILITIES`, which says what each source can do and when its player has to pause.
-- lib/music/player.ts plays stations and files with one audio element, so two of them never sound together. It is created by the first play. Stop removes the address, which also closes the connection.
-- A station has failed if the browser reports no data and 15 seconds have passed, or if there is no sound after 90 seconds. Edge 159 needs about 50 seconds to start a live MP3 stream, while Chrome needs less than 2. AAC and Ogg start at once in both. A file that does not play is skipped, and after a full round without sound playback fails.
+- hooks/use-music.ts sits above the windows and lets one source play at a time. If the chosen link changes, in this tab or another, playing music follows it. A provider never connects that way: its player waits for a press.
+- lib/music/player.ts plays stations and files with one audio element. It is created by the first play. Stop removes the address, which also closes the connection.
+- lib/music/stream.ts reads a live MP3 station and passes it on through Media Source, because Edge 159 otherwise needs about 50 seconds to start one. What was heard more than 30 to 60 seconds ago is dropped. If the station forbids cross-origin reading, sends another format or sends a file, the audio element gets the address itself.
+- A station has failed if no data comes for 15 seconds, or if there is no sound after 90 seconds. A file that does not play is skipped, and after a full round without sound playback fails.
 - Files are kept in memory until the page closes. Only the current one has an object URL.
+- lib/music/embed.ts holds the one YouTube or Spotify player. It knows why the player is out of sight (window, scroll, menu, tab) and pauses it then. It also pauses a player that a media key starts out of sight. Nothing continues by itself.
+- lib/music/youtube.ts and spotify.ts load the official scripts on the first press. Spotify reports no errors, so silence for 15 seconds counts as one. In a playlist, YouTube videos that do not play are skipped.
+- The element for the frame stays mounted in the Sounds window in every mode. Moving it would load the player again.
+- lib/music/names.ts asks YouTube or Spotify for the name of a new link. Until the answer the link has a general name.
+- The last tab that starts music plays alone, as with sounds. The two kinds use separate channels.
 
 ## Tasks and notes
 

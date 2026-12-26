@@ -17,7 +17,7 @@ Maintain an asset inventory with source, author, license or owner permission, re
 
 ### Music providers
 
-Reviewed on 2026-12-25 for M7. Playback of stations and files exists in lib/music/ without an interface. No frame is loaded yet.
+Reviewed on 2026-12-25 for M7. Built on 2026-12-26 in lib/music/. Scripts and frames of a provider load only after a press, and nothing loads after a page reload.
 
 | Provider | Rules that matter | Consequence |
 | --- | --- | --- |
@@ -28,6 +28,10 @@ Reviewed on 2026-12-25 for M7. Playback of stations and files exists in lib/musi
 | [Ambient Sleeping Pill](https://ambientsleepingpill.com/) | Publishes direct links for "Winamp and other players". It has no separate terms for applications | The only example |
 
 Radio Paradise, Nightride FM and Nightwave Plaza were also considered. No permission for other applications was found, so they are not offered.
+
+- YouTube frames come from www.youtube-nocookie.com, and its script from www.youtube.com. Spotify frames and script come from open.spotify.com, which loads another script from embed-cdn.spotifycdn.com. These scripts run inside the page and could read local data, so this is trust in both providers. There is no content security policy yet.
+- The name of a pasted link is requested from the oEmbed address of the same provider.
+- Before a public release, check what the YouTube policies ask an application to show, such as links to its terms and privacy policy.
 
 A station address must use https and must not contain a password. The browser requests it directly and never through a server, so the station sees the visitor like any website does. Treat the address as private content. It is part of the backup.
 

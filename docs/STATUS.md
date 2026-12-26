@@ -3,17 +3,17 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M7 — Add music sources incrementally. The design is approved, and the logic of links, stations and files exists. M0 to M6 are done
-- Next task: M7.1 and M7.2, the Music page with stations and files
-- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup and workspaces
+- Active milestone: M7 is built and waits for the review of the owner. M0 to M6 are done
+- Next task: apply the review of M7, then M8.1
+- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces and music
 
 ## Current objective
 
-Build the approved [Music page](DESIGN.md#music) on top of lib/music/: stations and files first, then YouTube, then Spotify.
+Get M7 reviewed and merged.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/ and saving in lib/storage/.
 
 ## Design handoff
 
@@ -65,7 +65,8 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] M7.1 and M7.2: build the Music page on top of lib/music/, starting with a hook that owns the player above the windows.
+- [ ] Try Spotify with a signed-in account and music on a real phone.
+- [ ] Before a public release, settle the open risk of the Spotify widget terms, see [Security](SECURITY.md#music-providers).
 - [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -293,6 +294,16 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Spotify: the iFrame API documents `ready`, `playback_started` and `playback_update`, but no error event, so a player that does not open has to be found by a time limit. `createController` documents no theme option.
 - Checks: lint. The players themselves were not run.
 - Next: M7.1 and M7.2. Write hooks/use-music.ts on the model of hooks/use-sounds.ts, then split the Sounds window into Ambient and Music.
+
+### 2026-12-26 · M7.1 to M7.5 · done, awaiting review
+
+- The Sounds window has a second page, Music: stations, own files, YouTube and Spotify, with a link field and a refresh button. One source plays at a time, beside ambient sounds. [Architecture](ARCHITECTURE.md#music) describes the parts. The data format did not change, and no dependencies were added.
+- Points that the design left open are listed in [Design](DESIGN.md#spotify-and-the-link-field). One narrows an approved rule: switching workspaces does not connect to YouTube or Spotify by itself.
+- Live MP3 stations are read through Media Source. In headless Edge the example station started in 1.4 seconds instead of about 50.
+- Found and fixed while checking: windows that overlapped only after their opening movement were not noticed, and in Focus the timer did not make room.
+- Checks: lint, typecheck, 287 unit tests and build. Scripts drove the production build through the [music checklist](TESTING.md#music-checklist) and repeated the checks of the timer, scenes, sounds, tasks, notes, storage and workspaces. All passed. Contrast is at least 4.5:1, apart from list rows that were scrolled partly out of sight and could not be measured. A real five minute session with a pause and reloads, and its break, ended within half a second of the deadline.
+- Not tested: Spotify with an account, an ordinary Edge window, a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, Safari and Firefox.
+- Next: apply the review of M7, then M8.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

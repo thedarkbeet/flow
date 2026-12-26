@@ -101,11 +101,11 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M6
 
-- [ ] **M7.1** Define provider capabilities and a single active music source. Keep ambient controls independent where permitted. Model loading, blocked, unsupported and failed states.
-- [ ] **M7.2** Start with a permitted HTTPS radio stream and user-selected local files. Test unavailable stations, format errors and object URL cleanup.
-- [ ] **M7.3** Review current YouTube embed rules. Implement a visible official player for supported links. Pause before hiding it or entering Zen. Test embedding disabled.
-- [ ] **M7.4** Check Spotify access, account limits and playback requirements. Prefer the simplest approved integration. If unavailable, offer an external link and record the limitation.
-- [ ] **M7.5** Verify source switching stops previous playback, disconnect clears provider state and provider failures leave focus timing untouched.
+- [x] **M7.1** Define provider capabilities and a single active music source. Keep ambient controls independent where permitted. Model loading, blocked, unsupported and failed states.
+- [x] **M7.2** Start with a permitted HTTPS radio stream and user-selected local files. Test unavailable stations, format errors and object URL cleanup.
+- [x] **M7.3** Review current YouTube embed rules. Implement a visible official player for supported links. Pause before hiding it or entering Zen. Test embedding disabled.
+- [x] **M7.4** Check Spotify access, account limits and playback requirements. Prefer the simplest approved integration. If unavailable, offer an external link and record the limitation.
+- [x] **M7.5** Verify source switching stops previous playback, disconnect clears provider state and provider failures leave focus timing untouched.
 
 **Exit condition** Every exposed source passes its own smoke test. Document deferred sources explicitly. Never make a provider account mandatory for the timer.
 

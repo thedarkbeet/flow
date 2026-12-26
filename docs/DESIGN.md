@@ -367,6 +367,20 @@ The provider rules behind this are in [Security](SECURITY.md#music-providers).
 - Like a video, the Spotify player stays in Focus and pauses when it leaves the screen. It continues when another browser tab is open, because Spotify has no rule about that.
 - Without a Spotify sign-in in the same browser it plays short previews only. A line under the player says so.
 
+The design did not define these points, and they were chosen while building:
+
+- The Sounds window opens on Ambient after a reload and on the last page after that.
+- A pasted video plays at once and a pasted Spotify link shows its player. A station waits for Play, unless music plays already.
+- Another choice in the list takes over if music plays. Otherwise it only becomes the chosen one.
+- While a player is paused, Continue is the main button and Stop stands beside it. Stop removes the player.
+- Switching to a workspace with another YouTube or Spotify link stops the music and does not connect to it. This narrows the rule above, because providers connect only after a press.
+- The list shows four rows and scrolls, two and a part of the next beside the tall Spotify player.
+- On a phone the sheet with the player covers the dock, so it closes before Focus is pressed. Focus then shows the player again, paused.
+- In Focus the timer collapses if the player needs its space.
+- A menu that opens over the player pauses it.
+- In a short window the Sounds window has no collapse button, and the page buttons take the place of the title.
+- The line about previews is not shown on a phone and in a short window, as in T3 and T4.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.

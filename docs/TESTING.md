@@ -21,7 +21,7 @@ Inject a fake clock. Exercise the reducer without waiting for a real timer.
 | T09 | Import invalid data and retry a valid import                  | No partial writes or duplicate session IDs            |
 | T10 | Finish at 23:59 and recover after midnight                    | Credit belongs to the deadline day in the chosen zone |
 
-T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T09 is in lib/storage/backup.test.ts and repository.test.ts. T10 belongs to a later milestone. Workspace commands, ownership and migration are tested in lib/storage/repository.test.ts, and names, examples and patches in lib/workspaces/. Task and note commands, conflicts and the note draft are tested in lib/tasks/ and lib/notes/. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts. The sound catalog, mixes and the engine with a fake audio context are tested in lib/audio/. Music links, the list and the player with a fake audio element are tested in lib/music/.
+T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T09 is in lib/storage/backup.test.ts and repository.test.ts. T10 belongs to a later milestone. Workspace commands, ownership and migration are tested in lib/storage/repository.test.ts, and names, examples and patches in lib/workspaces/. Task and note commands, conflicts and the note draft are tested in lib/tasks/ and lib/notes/. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts. The sound catalog, mixes and the engine with a fake audio context are tested in lib/audio/. Music links, the list, the player with a fake audio element, the reading of a station and the rules for provider players are tested in lib/music/.
 
 ## v0.1 browser checklist
 
@@ -76,6 +76,21 @@ Run by scripts against the production build in Edge on Windows on 2026-12-25.
 - [x] Two tabs show the same workspace. A read-only tab has no switcher.
 - [x] All sizes above, plus 320×640, 640×900, 768×1024, 1023×500, 1024×768 and 1280×720, also with 30 workspaces and the longest name.
 - [ ] Switch on a real touch device and with a screen reader.
+
+## Music checklist
+
+Run by scripts against the production build on Windows on 2026-12-26. The rules were checked in Edge with stand-ins for the providers, and the real services in Edge and Chrome.
+
+- [x] Nothing connects before a press, also after a reload.
+- [x] Add a station, a video and a playlist. A known link is chosen and not repeated. An unsupported link keeps its text.
+- [x] The example station starts in Edge and Chrome in less than 2 seconds and plays for more than a minute in Zen with a steady buffer.
+- [x] Files: order, skip, a damaged one, only damaged ones, object URLs released, forgotten after a reload.
+- [x] A video pauses when its window is hidden, collapsed or replaced, on the other page, in Zen, in a hidden tab and under a menu. It stays in Focus. Spotify plays on in a hidden tab.
+- [x] Failures: a dead station, a video that cannot be embedded, a missing one, a silent Spotify, a blocked script. The timer and ambient sounds continue.
+- [x] Switching sources and workspaces, removing a link in another tab, and two tabs never leave two players.
+- [x] All sizes above, plus 320×640, 640×900, 768×1024, 1023×500, 1024×768 and 1280×720.
+- [ ] Spotify with a signed-in account.
+- [ ] A real phone, Safari and Firefox.
 
 ## Later releases
 
