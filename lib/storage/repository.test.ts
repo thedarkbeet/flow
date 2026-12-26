@@ -2,12 +2,16 @@ import { IDBFactory } from "fake-indexeddb";
 import { openDB } from "idb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { TimerCommand } from "@/lib/timer/timer";
+import type { NoteCommand } from "@/lib/notes/notes";
+import type { TaskCommand } from "@/lib/tasks/tasks";
+import type { TimerCommand, TimerState } from "@/lib/timer/timer";
 
 import { DEFAULT_DURATIONS } from "@/lib/timer/durations";
-import { createIdleTimer, remainingMs } from "@/lib/timer/timer";
+import { createIdleTimer, remainingMs, transition } from "@/lib/timer/timer";
 
-import type { Repository, Unsaved } from "./repository";
+import type { Change } from "./flow-data";
+import type { DatabaseName, Unsaved } from "./repository";
+import type { Settings } from "./schema";
 
 import { createRepository } from "./repository";
 import { DEFAULT_SETTINGS, SETTINGS_VERSION, UnreadableDataError } from "./schema";
@@ -21,12 +25,13 @@ const nothing: Unsaved = {
   timer: null,
   credits: [],
   settings: {},
+  changes: [],
   knewSaved: false,
 };
 
 let currentName: string | null;
-let tabA: Repository;
-let tabB: Repository;
+let tabA: Tab;
+let tabB: Tab;
 
 beforeEach(() => {
   vi.stubGlobal("indexedDB", new IDBFactory());
@@ -35,13 +40,21 @@ beforeEach(() => {
   tabB = openTab();
 });
 
-function openTab() {
-  return createRepository({
-    read: () => currentName,
-    write: (name) => {
-      currentName = name;
-    },
-  });
+type Tab = ReturnType<typeof openTab>;
+
+function openTab(database: DatabaseName = {
+  read: () => currentName,
+  write: (name) => {
+    currentName = name;
+  },
+}) {
+  const repository = createRepository(database);
+
+  return {
+    ...repository,
+    applyCommand: (timer: TimerCommand, now: number) => repository.apply({ timer }, now),
+    saveSettings: (settings: Partial<Settings>) => repository.apply({ settings }, START),
+  };
 }
 
 function startFocus(id: string): TimerCommand {
@@ -60,6 +73,15 @@ async function completions(name = "flow") {
   database.close();
 
   return keys;
+}
+
+async function records(store: string) {
+  const database = await openDB("flow");
+  const values: unknown[] = await database.getAll(store);
+
+  database.close();
+
+  return values;
 }
 
 async function writeRaw(store: string, value: unknown) {
@@ -263,7 +285,7 @@ describe("t08: unreadable data", () => {
   });
 
   it("rejects a database from a newer version", async () => {
-    (await openDB("flow", 2)).close();
+    (await openDB("flow", 3)).close();
 
     await expect(tabA.load(nothing, START)).rejects.toMatchObject({ name: "VersionError" });
   });
@@ -285,7 +307,7 @@ describe("settings from the first version", () => {
   const first = {
     schemaVersion: 1,
     durations: { ...DEFAULT_DURATIONS, focus: 50 * MINUTE },
-    intention: "Read",
+    intention: "",
     notify: true,
   };
 
@@ -313,6 +335,7 @@ describe("settings from the first version", () => {
       scene: "evening-lake",
       weather: DEFAULT_SETTINGS.weather,
       sounds: DEFAULT_SETTINGS.sounds,
+      taskId: null,
     });
     expect((await openTab().load(nothing, START)).settings.scene).toBe("evening-lake");
   });
@@ -323,7 +346,7 @@ it("settings from the second version keep everything and gain the sounds", async
   const second = {
     ...others,
     schemaVersion: 2,
-    intention: "Read",
+    intention: "",
     scene: "evening-lake",
     weather: { kind: "snow", intensity: 80 },
   };
@@ -343,6 +366,257 @@ it("settings from the second version keep everything and gain the sounds", async
     schemaVersion: SETTINGS_VERSION,
     notify: true,
     sounds,
+  });
+});
+
+describe("the intention from before tasks existed", () => {
+  const { taskId: _, ...others } = DEFAULT_SETTINGS;
+  const third = { ...others, schemaVersion: 3, intention: " Подготовить  заметки " };
+
+  async function openOld(timer?: TimerState) {
+    const database = await openDB("flow", 1, {
+      upgrade(old) {
+        old.createObjectStore("settings");
+        old.createObjectStore("timer");
+        old.createObjectStore("completions", { keyPath: "intervalId" });
+      },
+    });
+
+    await database.put("settings", third, "current");
+
+    if (timer) {
+      await database.put("timer", { schemaVersion: 1, revision: 4, state: timer }, "current");
+    }
+
+    database.close();
+  }
+
+  const running = transition(createIdleTimer(1), startFocus("a"), START).state;
+
+  it("becomes one task in progress that stays in the timer", async () => {
+    await openOld();
+
+    const [a, b] = await Promise.all([
+      tabA.load(nothing, START),
+      tabB.load(nothing, START),
+    ]);
+
+    expect(a.tasks).toMatchObject([
+      { title: "Подготовить заметки", column: "progress", archivedAt: null },
+    ]);
+    expect(a.settings).toMatchObject({ intention: "", taskId: a.tasks[0]?.id });
+    expect(b).toEqual(a);
+    expect(await openTab().load(nothing, START)).toEqual(a);
+  });
+
+  it("takes over a running session without touching its time", async () => {
+    await openOld(running);
+
+    const { timer, tasks } = await tabA.load(nothing, START + MINUTE);
+
+    expect(timer).toMatchObject({
+      status: "running",
+      deadline: START + 25 * MINUTE,
+      interval: { id: "a", taskId: tasks[0]?.id },
+      completedFocusCount: 1,
+    });
+  });
+
+  it("takes over a session that ended while Flow was closed, and counts it once", async () => {
+    await openOld(running);
+
+    const { timer, tasks } = await tabA.load(nothing, START + 60 * MINUTE);
+
+    expect(timer).toMatchObject({ status: "completed", completedFocusCount: 2 });
+    expect(await records("completions")).toMatchObject([
+      { intervalId: "a", taskId: tasks[0]?.id },
+    ]);
+  });
+
+  it("takes over a session whose result is still on the screen", async () => {
+    const { state, credit } = transition(running, { type: "reconcile" }, START + 25 * MINUTE);
+
+    await openOld(state);
+
+    const database = await openDB("flow");
+
+    await database.put("completions", { ...credit, schemaVersion: 1 });
+    database.close();
+
+    const { timer, tasks } = await tabA.load(nothing, START + 60 * MINUTE);
+
+    expect(timer.completedFocusCount).toBe(2);
+    expect(await records("completions")).toMatchObject([
+      { intervalId: "a", taskId: tasks[0]?.id },
+    ]);
+  });
+});
+
+describe("tasks and notes", () => {
+  const add = (id: string, title = id): TaskCommand => ({
+    type: "add",
+    id,
+    workspaceId: "default",
+    title,
+    column: "backlog",
+  });
+  const save = (text: string, base = ""): NoteCommand => ({
+    type: "save",
+    id: "n",
+    workspaceId: "default",
+    text,
+    base,
+    copyId: `copy of ${base}`,
+  });
+
+  it("start a session together with its new task", async () => {
+    const start = (id: string): Change => ({
+      timer: {
+        ...startFocus(id),
+        taskId: `task ${id}`,
+      } as TimerCommand,
+      task: add(`task ${id}`),
+      settings: { taskId: `task ${id}` },
+    });
+
+    await Promise.all([
+      tabA.apply(start("a"), START),
+      tabB.apply(start("b"), START),
+    ]);
+
+    const { tasks, settings, timer } = await tabA.load(nothing, START);
+
+    // The start that came second adds no task either.
+    expect(tasks.map(task => task.id)).toEqual(["task a"]);
+    expect(settings.taskId).toBe("task a");
+    expect(timer).toMatchObject({
+      interval: { taskId: "task a" },
+    });
+  });
+
+  it("keep a session when its task is archived and deleted", async () => {
+    await tabA.apply({
+      task: add("t"),
+    }, START);
+    await tabA.applyCommand({
+      ...startFocus("a"),
+      taskId: "t",
+    } as TimerCommand, START);
+    await tabA.apply({
+      task: {
+        type: "archive",
+        ids: ["t"],
+      },
+    }, START + MINUTE);
+    await tabA.load(nothing, START + 25 * MINUTE);
+    await tabA.apply({
+      task: { type: "delete", id: "t" },
+    }, START + 26 * MINUTE);
+
+    expect(await records("tasks")).toEqual([]);
+    expect(await records("completions")).toMatchObject([
+      { intervalId: "a", taskId: "t" },
+    ]);
+  });
+
+  it("add the task to a completed session that had none, without counting it again", async () => {
+    await tabA.applyCommand(startFocus("a"), START);
+    await tabA.load(nothing, START + 25 * MINUTE);
+
+    const { timer } = await tabA.applyCommand({ type: "set-task", intervalId: "a", taskId: "t" }, START + 26 * MINUTE);
+
+    expect(timer).toMatchObject({ status: "completed", completedFocusCount: 1 });
+    expect(await records("completions")).toMatchObject([
+      { intervalId: "a", taskId: "t", completedAt: START + 25 * MINUTE },
+    ]);
+  });
+
+  it("from two tabs are all kept", async () => {
+    await Promise.all([
+      tabA.apply({
+        task: add("a"),
+      }, START),
+      tabB.apply({
+        task: add("b"),
+      }, START),
+      tabA.apply({
+        note: save("Lab"),
+      }, START),
+    ]);
+    await tabB.apply({
+      note: save("Lab, from B", "Lab"),
+    }, START + 1);
+    await tabA.apply({
+      note: save("Lab, from A", "Lab"),
+    }, START + 2);
+
+    const { tasks, notes } = await openTab().load(nothing, START);
+
+    expect(tasks.map(task => task.id)).toEqual(["a", "b"]);
+    expect(notes.map(note => note.text)).toEqual(["Lab, from B", "Lab, from A"]);
+  });
+
+  it("that were not saved are added later, once", async () => {
+    await tabA.apply({
+      task: add("a"),
+    }, START);
+
+    const unsaved: Unsaved = {
+      ...nothing,
+      changes: [
+        {
+          change: {
+            task: { type: "rename", id: "a", title: "A" },
+          },
+          at: START + 1,
+        },
+        {
+          change: {
+            task: add("b"),
+          },
+          at: START + 2,
+        },
+        {
+          change: {
+            note: save("Lab"),
+          },
+          at: START + 3,
+        },
+      ],
+      knewSaved: true,
+    };
+
+    await tabA.load(unsaved, START + 4);
+
+    const { tasks, notes } = await tabA.load(unsaved, START + 4);
+
+    expect(tasks.map(task => task.title).toSorted()).toEqual(["A", "b"]);
+    expect(notes).toMatchObject([
+      { text: "Lab", updatedAt: START + 3 },
+    ]);
+  });
+
+  it.each([
+    [
+      "tasks",
+      { id: "t", schemaVersion: 1, title: 5 },
+    ],
+    [
+      "notes",
+      { id: "n", schemaVersion: 2, text: "Newer" },
+    ],
+  ])("reject damaged %s and leave them untouched", async (store, value) => {
+    await tabA.load(nothing, START);
+
+    const database = await openDB("flow");
+
+    await database.put(store, value);
+    database.close();
+
+    await expect(tabA.apply({
+      task: add("a"),
+    }, START)).rejects.toBeInstanceOf(UnreadableDataError);
+    expect(await records(store)).toEqual([value]);
   });
 });
 
@@ -385,6 +659,7 @@ describe("saving again after a failure", () => {
       timer: createIdleTimer(1),
       credits: [credit],
       settings: { intention: "Read" },
+      changes: [],
       knewSaved: true,
     };
 
@@ -416,7 +691,7 @@ describe("saving again after a failure", () => {
   it("counts a saved session that ended unseen and keeps the current one", async () => {
     await tabA.applyCommand(startFocus("old"), START);
 
-    const current = (await createRepository({
+    const current = (await openTab({
       read: () => "other",
       write: () => {},
     })

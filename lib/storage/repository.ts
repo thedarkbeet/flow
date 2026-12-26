@@ -1,23 +1,60 @@
-import type { DBSchema, IDBPDatabase } from "idb";
+import type { DBSchema, IDBPDatabase, IDBPTransaction } from "idb";
 
-import { openDB } from "idb";
+import { deleteDB, openDB } from "idb";
 
-import type { FocusRecord, TimerCommand, TimerState } from "@/lib/timer/timer";
+import type { FocusRecord, TimerState } from "@/lib/timer/timer";
 
+import { createId } from "@/lib/id";
+import { applyNoteCommand } from "@/lib/notes/notes";
+import { applyTaskCommand } from "@/lib/tasks/tasks";
 import { createIdleTimer, transition } from "@/lib/timer/timer";
+import { DEFAULT_WORKSPACE_ID } from "@/lib/workspace-id";
 
-import type { Settings, StoredCompletion, StoredSettings, StoredTimer } from "./schema";
+import type { Backup } from "./backup";
+import type { Change, FlowData } from "./flow-data";
+import type { Settings, StoredCompletion, StoredNote, StoredSettings, StoredTask, StoredTimer } from "./schema";
 
-import { DEFAULT_SETTINGS, parseSettings, parseTimer, SCHEMA_VERSION, SETTINGS_VERSION } from "./schema";
+import { applyChange } from "./flow-data";
+import {
+  DEFAULT_SETTINGS,
+  hasOldIntention,
+  parseCompletion,
+  parseNote,
+  parseSettings,
+  parseTask,
+  parseTimer,
+  SCHEMA_VERSION,
+  SETTINGS_VERSION,
+} from "./schema";
 
-const DATABASE_VERSION = 1;
+/** Version 2 added tasks and notes. */
+const DATABASE_VERSION = 2;
 const DEFAULT_NAME = "flow";
 const KEY = "current";
+const STORES = [
+  "settings",
+  "timer",
+  "completions",
+  "tasks",
+  "notes",
+] as const;
 
 type FlowDatabase = DBSchema & {
   settings: { key: string; value: StoredSettings };
   timer: { key: string; value: StoredTimer };
   completions: { key: string; value: StoredCompletion };
+  tasks: { key: string; value: StoredTask };
+  notes: { key: string; value: StoredNote };
+};
+
+type WriteTransaction = IDBPTransaction<FlowDatabase, typeof STORES, "readwrite">;
+
+const EMPTY: SavedData = {
+  timer: createIdleTimer(),
+  revision: 0,
+  settings: DEFAULT_SETTINGS,
+  tasks: [],
+  notes: [],
 };
 
 /** Remembers which database is in use after old data has been set aside. */
@@ -32,12 +69,16 @@ export type Unsaved = {
   timer: TimerState | null;
   credits: FocusRecord[];
   settings: Partial<Settings>;
+  /** Changes to tasks and notes with their time, repeated on the saved data later. */
+  changes: { change: Pick<Change, "task" | "note">; at: number }[];
   /** True if saved data had been read before saving stopped. */
   knewSaved: boolean;
 };
 
-export type SavedTimer = { timer: TimerState; revision: number };
-export type SavedData = SavedTimer & { settings: Settings };
+export type SavedData = FlowData & {
+  /** Grows with every change of the timer. */
+  revision: number;
+};
 
 export type Repository = ReturnType<typeof createRepository>;
 
@@ -51,10 +92,15 @@ export function createRepository(name: DatabaseName) {
 
   function open(databaseName: string) {
     return openDB<FlowDatabase>(databaseName, DATABASE_VERSION, {
-      upgrade(database) {
-        database.createObjectStore("settings");
-        database.createObjectStore("timer");
-        database.createObjectStore("completions", { keyPath: "intervalId" });
+      upgrade(database, oldVersion) {
+        if (oldVersion < 1) {
+          database.createObjectStore("settings");
+          database.createObjectStore("timer");
+          database.createObjectStore("completions", { keyPath: "intervalId" });
+        }
+
+        database.createObjectStore("tasks", { keyPath: "id" });
+        database.createObjectStore("notes", { keyPath: "id" });
       },
       // A newer Flow in another tab may upgrade. The next call reopens or fails visibly.
       blocking: close,
@@ -80,119 +126,161 @@ export function createRepository(name: DatabaseName) {
   }
 
   /**
-   * Applies a command to the saved timer, not to the caller's copy, in one
+   * Applies a change to the saved data, not to the caller's copy, in one
    * transaction. Two tabs therefore take turns, and a completed session is
    * recorded once.
    */
-  async function applyCommand(command: TimerCommand, now: number): Promise<SavedTimer> {
-    const tx = (await connect()).transaction(["timer", "completions"], "readwrite");
+  async function apply(change: Change, now: number): Promise<SavedData> {
+    const tx = (await connect()).transaction(STORES, "readwrite");
 
     return guard(tx, async () => {
-      const saved = await readTimer(tx.objectStore("timer"));
-      const { state, credit } = transition(saved.timer, command, now);
+      const saved = await read(tx);
+      const named = nameOldIntention(saved, now);
+      const { data, credit } = applyChange(named.data, change, now);
 
-      if (state === saved.timer) {
-        return saved;
+      for (const record of [named.credit, credit]) {
+        if (record) {
+          await tx.objectStore("completions").put({ ...record, schemaVersion: SCHEMA_VERSION });
+        }
       }
 
-      const next = { timer: state, revision: saved.revision + 1 };
-
-      await tx.objectStore("timer").put(toStoredTimer(next), KEY);
-
-      if (credit) {
-        await tx.objectStore("completions").put({ ...credit, schemaVersion: SCHEMA_VERSION });
-      }
-
-      return next;
-    });
-  }
-
-  async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
-    const tx = (await connect()).transaction("settings", "readwrite");
-
-    return guard(tx, async () => {
-      const settings = {
-        ...await readSettings(tx.store),
-        ...patch,
-      };
-
-      await tx.store.put({ ...settings, schemaVersion: SETTINGS_VERSION }, KEY);
-
-      return settings;
+      return write(tx, saved, data);
     });
   }
 
   /** Reads everything, settles an expired interval and adds what was not saved yet. */
   async function load(unsaved: Unsaved, now: number): Promise<SavedData> {
-    const tx = (await connect()).transaction(["settings", "timer", "completions"], "readwrite");
+    const tx = (await connect()).transaction(STORES, "readwrite");
 
     return guard(tx, async () => {
-      const timers = tx.objectStore("timer");
       const completions = tx.objectStore("completions");
-      const saved = await readTimer(timers);
-      const settings = {
-        ...await readSettings(tx.objectStore("settings")),
-        ...unsaved.settings,
-      };
+      const saved = await read(tx);
+      const { data: current, credit: named } = nameOldIntention(saved, now);
 
       // If the saved timer was known, the unsaved one already continues it.
       const settled = unsaved.knewSaved
-        ? { state: saved.timer, credit: null }
-        : transition(saved.timer, { type: "reconcile" }, now);
+        ? { state: current.timer, credit: null }
+        : transition(current.timer, { type: "reconcile" }, now);
 
       const credits = new Map(
-        [settled.credit, ...unsaved.credits]
+        [named, settled.credit, ...unsaved.credits]
           .filter(credit => credit !== null)
           .map(credit => [credit.intervalId, credit]),
       );
 
-      let completedFocusCount = saved.timer.completedFocusCount;
+      let { completedFocusCount } = saved.timer;
 
       for (const [id, credit] of credits) {
-        if (await completions.getKey(id) === undefined) {
-          await completions.put({ ...credit, schemaVersion: SCHEMA_VERSION });
+        const isNew = await completions.getKey(id) === undefined;
+
+        if (isNew) {
           completedFocusCount += 1;
+        }
+
+        // A saved one can still gain its task.
+        if (isNew || credit.taskId !== undefined) {
+          await completions.put({ ...credit, schemaVersion: SCHEMA_VERSION });
         }
       }
 
-      if (Object.keys(unsaved.settings).length > 0) {
-        await tx.objectStore("settings").put({ ...settings, schemaVersion: SETTINGS_VERSION }, KEY);
+      let { tasks, notes } = current;
+
+      for (const { change, at } of unsaved.changes) {
+        tasks = change.task
+          ? applyTaskCommand(tasks, change.task, at)
+          : tasks;
+        notes = change.note
+          ? applyNoteCommand(notes, change.note, at)
+          : notes;
       }
 
-      if (settled.state === saved.timer && !unsaved.timer && credits.size === 0) {
-        return { ...saved, settings };
-      }
+      const timerChanged = settled.state !== saved.timer || unsaved.timer !== null || credits.size > 0;
 
-      const next = {
-        timer: {
-          ...(unsaved.timer ?? settled.state),
-          completedFocusCount,
-        },
-        revision: saved.revision + 1,
-      };
-
-      await timers.put(toStoredTimer(next), KEY);
-
-      return { ...next, settings };
+      return write(tx, saved, {
+        timer: timerChanged
+          ? {
+              ...(unsaved.timer ?? settled.state),
+              completedFocusCount,
+            }
+          : saved.timer,
+        settings: Object.keys(unsaved.settings).length > 0
+          ? {
+              ...current.settings,
+              ...unsaved.settings,
+            }
+          : current.settings,
+        tasks,
+        notes,
+      });
     });
   }
 
-  /** Switches to a new database and leaves the old one as it is. */
-  async function startFresh() {
+  /**
+   * Switches to a new database and leaves the old one as it is. If anything
+   * fails, the old one stays in use.
+   */
+  async function startFresh(fill?: (database: IDBPDatabase<FlowDatabase>) => Promise<void>) {
     const freshName = `${DEFAULT_NAME}-${Date.now()}`;
-    const fresh = open(freshName);
+    const fresh = await open(freshName);
 
-    await fresh;
-    name.write(freshName);
+    try {
+      await fill?.(fresh);
+      name.write(freshName);
+    }
+    catch (error) {
+      fresh.close();
+      void deleteDB(freshName).catch(() => {});
+
+      throw error;
+    }
+
     close();
-    connection = fresh;
+    connection = Promise.resolve(fresh);
+  }
+
+  /** Everything that a backup holds. */
+  async function collect(now: number): Promise<Backup> {
+    const tx = (await connect()).transaction(STORES, "readwrite");
+
+    return guard(tx, async () => {
+      const { timer: { completedFocusCount }, settings, tasks, notes } = await read(tx);
+      const completions = await tx.objectStore("completions").getAll();
+
+      return {
+        exportedAt: now,
+        completedFocusCount,
+        settings,
+        tasks,
+        notes,
+        completions: completions.map(parseCompletion),
+      };
+    });
+  }
+
+  /** Replaces everything. The data so far stays in its own database. */
+  function restore({ completedFocusCount, settings, tasks, notes, completions }: Backup): Promise<void> {
+    return startFresh(async (database) => {
+      const tx = database.transaction(STORES, "readwrite");
+
+      await guard(tx, async () => {
+        await write(tx, EMPTY, {
+          timer: createIdleTimer(completedFocusCount),
+          settings,
+          tasks,
+          notes,
+        });
+        await Promise.all(completions.map(record =>
+          tx.objectStore("completions").put({ ...record, schemaVersion: SCHEMA_VERSION })));
+      });
+    });
   }
 
   return {
-    applyCommand,
-    saveSettings,
+    apply,
     load,
-    startFresh,
+    startFresh: () => startFresh(),
+    collect,
+    restore,
     close,
   };
 }
@@ -222,31 +310,105 @@ async function guard<Result>(tx: Transaction, work: () => Promise<Result>): Prom
   }
 }
 
-type Reader = { get: (key: string) => Promise<unknown> };
+type SavedWithOrigin = SavedData & {
+  /** The intention was saved before tasks existed. */
+  oldIntention: boolean;
+};
 
-async function readTimer(store: Reader): Promise<SavedTimer> {
-  const value = await store.get(KEY);
+async function read(tx: WriteTransaction): Promise<SavedWithOrigin> {
+  const [timer, settings, tasks, notes] = await Promise.all([
+    tx.objectStore("timer").get(KEY) as Promise<unknown>,
+    tx.objectStore("settings").get(KEY) as Promise<unknown>,
+    tx.objectStore("tasks").getAll(),
+    tx.objectStore("notes").getAll(),
+  ]);
+  const { state, revision } = timer === undefined
+    ? {
+        state: createIdleTimer(),
+        revision: 0,
+      }
+    : parseTimer(timer);
 
-  if (value === undefined) {
-    return {
-      timer: createIdleTimer(),
-      revision: 0,
-    };
+  return {
+    timer: state,
+    revision,
+    settings: settings === undefined
+      ? DEFAULT_SETTINGS
+      : parseSettings(settings),
+    tasks: tasks.map(parseTask),
+    notes: notes.map(parseNote),
+    oldIntention: hasOldIntention(settings),
+  };
+}
+
+/** Writes only what differs from the saved data. */
+async function write(tx: WriteTransaction, saved: SavedData, { timer, settings, tasks, notes }: FlowData): Promise<SavedData> {
+  const revision = timer === saved.timer
+    ? saved.revision
+    : saved.revision + 1;
+
+  if (timer !== saved.timer) {
+    await tx.objectStore("timer").put({ schemaVersion: SCHEMA_VERSION, revision, state: timer }, KEY);
   }
 
-  const { state, revision } = parseTimer(value);
+  if (settings !== saved.settings) {
+    await tx.objectStore("settings").put({ ...settings, schemaVersion: SETTINGS_VERSION }, KEY);
+  }
 
-  return { timer: state, revision };
+  await writeRecords(tx.objectStore("tasks"), saved.tasks, tasks);
+  await writeRecords(tx.objectStore("notes"), saved.notes, notes);
+
+  return {
+    timer,
+    revision,
+    settings,
+    tasks,
+    notes,
+  };
 }
 
-async function readSettings(store: Reader): Promise<Settings> {
-  const value = await store.get(KEY);
+type RecordStore<Item> = {
+  put: (item: Item & { schemaVersion: number }) => Promise<unknown>;
+  delete: (id: string) => Promise<void>;
+};
 
-  return value === undefined
-    ? DEFAULT_SETTINGS
-    : parseSettings(value);
+async function writeRecords<Item extends { id: string }>(store: RecordStore<Item>, saved: Item[], next: Item[]) {
+  if (saved === next) {
+    return;
+  }
+
+  const before = new Set(saved);
+  const kept = new Set(next.map(item => item.id));
+
+  await Promise.all([
+    ...next.filter(item => !before.has(item)).map(item => store.put({ ...item, schemaVersion: SCHEMA_VERSION })),
+    ...saved.filter(item => !kept.has(item.id)).map(item => store.delete(item.id)),
+  ]);
 }
 
-function toStoredTimer({ timer, revision }: SavedTimer): StoredTimer {
-  return { schemaVersion: SCHEMA_VERSION, revision, state: timer };
+/**
+ * Before tasks existed the timer had only a text. It becomes the first task
+ * and stays in the timer. A focus session that is not over yet, or was just
+ * completed, belongs to it.
+ */
+function nameOldIntention({ oldIntention, ...saved }: SavedWithOrigin, now: number) {
+  if (!oldIntention) {
+    return { data: saved, credit: null };
+  }
+
+  const taskId = createId();
+
+  return applyChange(saved, {
+    timer: saved.timer.status === "idle"
+      ? undefined
+      : { type: "set-task", intervalId: saved.timer.interval.id, taskId },
+    task: {
+      type: "add",
+      id: taskId,
+      workspaceId: DEFAULT_WORKSPACE_ID,
+      title: saved.settings.intention,
+      column: "progress",
+    },
+    settings: { intention: "", taskId },
+  }, now);
 }

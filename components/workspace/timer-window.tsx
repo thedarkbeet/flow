@@ -7,14 +7,15 @@ import type { TimerControls } from "@/hooks/use-timer";
 
 import { Button } from "@/components/ui/button";
 import { useRemainingSeconds } from "@/hooks/use-remaining-seconds";
+import { taskInTimer } from "@/lib/storage/flow-data";
 import { describeCompletion, describeTime, INTERVAL_NAMES } from "@/lib/timer/describe";
 import { formatClock, formatWords } from "@/lib/timer/format";
 import { cn } from "@/lib/utils";
 
-import { IntentionField, IntentionText, SessionIntention } from "./intention-field";
 import { ResetConfirmation, TimerActions } from "./timer-actions";
 import { TimerProgress } from "./timer-progress";
 import { TimerSettings } from "./timer-settings";
+import { TimerTask } from "./timer-task";
 import { windowSurface } from "./window";
 
 const SETTINGS_ID = "timer-settings";
@@ -68,7 +69,7 @@ export function TimerWindow({
   onCancelReset,
   onReset,
 }: TimerWindowProps) {
-  const { loading, timer, settings: { durations, intention }, problem, readOnly } = controls;
+  const { loading, timer, settings: { durations }, problem, readOnly } = controls;
   const remaining = useRemainingSeconds(timer);
   const seconds = timer.status === "idle"
     ? durations.focus / 1000
@@ -81,7 +82,6 @@ export function TimerWindow({
   const breakName = timer.status !== "idle" && timer.interval.kind !== "focus" && !completion
     ? INTERVAL_NAMES[timer.interval.kind]
     : null;
-  const inFocusSession = timer.status !== "idle" && timer.interval.kind === "focus";
 
   const { primaryRef, onFocus, onBlur } = useFocusRecovery();
 
@@ -92,7 +92,7 @@ export function TimerWindow({
       data-shown={shown}
       className={cn(
         windowSurface,
-        "presence absolute top-(--edge-top) left-(--edge-x) flex max-h-[calc(100dvh-var(--edge-top)-var(--edge-bottom)-72px)] flex-col",
+        "presence absolute top-(--edge-top) left-(--edge-x) flex max-h-[calc(100dvh-var(--edge-top)-var(--edge-bottom)-var(--dock-height)-14px)] flex-col",
         "max-sm:right-(--edge-x) sm:w-104 sm:data-[shown=false]:translate-y-2 ultrawide:w-134",
         // On a phone the timer collapses but does not hide.
         !zen && "max-sm:visible! max-sm:opacity-100!",
@@ -192,21 +192,17 @@ export function TimerWindow({
           {loading
             ? <TimerSkeleton />
             : (
-                <div className="flex flex-col gap-4 px-5 pt-2 pb-5 sm:gap-4.5 sm:px-6 sm:pt-3 sm:pb-6 ultrawide:gap-5.75">
+                <div className="flex flex-col gap-4 px-5 pt-2 pb-5 sm:gap-4.5 sm:px-6 sm:pt-3 sm:pb-6 ultrawide:gap-5.75 short:gap-3 short:pb-4">
                   {breakName && (
                     <p className="flex items-center gap-2.5 text-[19px]/6.75 font-medium text-break-text">
                       <Coffee aria-hidden="true" className="size-5.5" />
                       {breakName}
                     </p>
                   )}
-                  {readOnly && !breakName && intention.trim() !== "" && <IntentionText intention={intention} />}
-                  {!readOnly && inFocusSession && <SessionIntention intention={intention} onChange={controls.setIntention} />}
-                  {!readOnly && !breakName && !inFocusSession && (
-                    <IntentionField intention={intention} onChange={controls.setIntention} />
-                  )}
+                  {!breakName && <TimerTask controls={controls} />}
                   {completion
                     ? (
-                        <div className="flex h-25 flex-col justify-center gap-2 sm:h-29.25 ultrawide:h-38">
+                        <div className="flex h-25 flex-col justify-center gap-2 sm:h-29.25 ultrawide:h-38 short:h-22">
                           <p className="text-[46px]/13.5 font-light tracking-[-1px] whitespace-nowrap">{completion.title}</p>
                           <p className="text-muted-foreground">{completion.detail}</p>
                         </div>
@@ -216,10 +212,10 @@ export function TimerWindow({
                           role="timer"
                           aria-label={timeLabel}
                           className={cn(
-                            "-ml-[0.05em] flex h-25 items-center overflow-y-clip font-light tracking-[-0.0515em] whitespace-nowrap tabular-nums sm:h-29.25 ultrawide:h-38",
+                            "-ml-[0.05em] flex h-25 items-center overflow-y-clip font-light tracking-[-0.0515em] whitespace-nowrap tabular-nums sm:h-29.25 ultrawide:h-38 short:h-22",
                             seconds < 3600
-                              ? "text-[clamp(72px,30vw,118px)] leading-[0.86] sm:text-[136px] ultrawide:text-[177px]"
-                              : "text-[clamp(56px,22vw,86px)] leading-none sm:text-[98px] ultrawide:text-[128px]",
+                              ? "text-[clamp(72px,30vw,118px)] leading-[0.86] sm:text-[136px] ultrawide:text-[177px] short:text-[104px]"
+                              : "text-[clamp(56px,22vw,86px)] leading-none sm:text-[98px] ultrawide:text-[128px] short:text-[86px]",
                           )}
                         >
                           {time}
@@ -286,7 +282,7 @@ function OtherTabNote() {
 }
 
 /** The line beside the digits when there is room for only one. */
-export function collapsedDetail({ timer, settings }: TimerControls): string {
+export function collapsedDetail({ timer, settings, tasks }: TimerControls): string {
   if (timer.status === "completed") {
     return timer.interval.kind === "focus"
       ? formatWords(timer.interval.durationMs / 1000)
@@ -299,7 +295,7 @@ export function collapsedDetail({ timer, settings }: TimerControls): string {
 
   return timer.status === "running" && timer.interval.kind !== "focus"
     ? INTERVAL_NAMES[timer.interval.kind]
-    : settings.intention;
+    : taskInTimer({ timer, settings, tasks })?.title ?? settings.intention;
 }
 
 /**

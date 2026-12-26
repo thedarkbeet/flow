@@ -9,6 +9,8 @@ import { useNotificationPermission } from "@/hooks/use-notifications";
 import { stepDuration } from "@/lib/timer/durations";
 import { cn } from "@/lib/utils";
 
+import { BackupSettings } from "./backup-settings";
+
 const ROWS = [
   { key: "focus", label: "Focus" },
   { key: "shortBreak", label: "Short break" },
@@ -52,18 +54,22 @@ export function TimerSettings({ id, controls }: TimerSettingsProps) {
   }
 
   return (
-    <div ref={ref} id={id} role="group" aria-label="Timer settings" className="mt-1 flex scroll-mb-5 sm:scroll-mb-6 flex-col gap-2.5 border-t pt-4.5">
-      {ROWS.map(({ key, label }) => (
-        <div key={key} className="flex items-center gap-2">
-          <span className="flex-1">{label}</span>
-          {renderStep(key, label, -1)}
-          <span aria-live="polite" className="w-17 text-center tabular-nums">
-            {`${durations[key] / 60_000} min`}
-          </span>
-          {renderStep(key, label, 1)}
-        </div>
-      ))}
-      <NotificationSetting controls={controls} />
+    <div id={id} role="group" aria-label="Timer settings" className="mt-1 flex flex-col gap-2.5 border-t pt-4.5">
+      {/* Backup is needed less often, so it does not push the timer out of sight. */}
+      <div ref={ref} className="flex scroll-mb-5 flex-col gap-2.5 sm:scroll-mb-6">
+        {ROWS.map(({ key, label }) => (
+          <div key={key} className="flex items-center gap-2">
+            <span className="flex-1">{label}</span>
+            {renderStep(key, label, -1)}
+            <span aria-live="polite" className="w-17 text-center tabular-nums">
+              {`${durations[key] / 60_000} min`}
+            </span>
+            {renderStep(key, label, 1)}
+          </div>
+        ))}
+        <NotificationSetting controls={controls} />
+      </div>
+      <BackupSettings controls={controls} />
     </div>
   );
 }

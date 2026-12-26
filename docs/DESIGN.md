@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved for M5. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -31,7 +31,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 2 | One refined direction | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), D1 to D5 and E1 to E8 | Approved |
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
-| 5 | Studies for later releases | | Open |
+| 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
+| 6 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -80,6 +81,7 @@ The values below come from round 2. [Variables](#variables) completes the set. S
 | border, input | `rgba(164, 190, 235, 0.24)` | Lines and control edges |
 | ring | `#8db8ff` | 3 px outline, 2 px offset. Also links and accent text |
 | destructive | `#eef3fb` | v0.1 has no red. Warnings use an icon and words |
+| menu, drag (new) | `#151e30`, `#202b42` | Solid menus and a dragged card |
 | break, break-foreground, break-text (new) | `#2fb89c`, `#050d1c`, `#6fd8c2` | Breaks |
 | track (new) | `rgba(179, 192, 214, 0.28)` | Unfilled progress and slider track |
 | radius | 12 px | Controls. Windows use 16 px, segments 9 px |
@@ -156,8 +158,11 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Scene picker | M3 | Approved in D2, failure in F5 |
 | Slider for weather and sound levels | M3 | Approved in D2 |
 | Sound mixer | M4 | Approved, H1 to H3 |
-| Task card and board | M5 | Open |
-| Note editor | M5 | Open |
+| Task card and board | M5 | Approved, I1, I4, J1, J4, J5 |
+| Task in the timer | M5 | Approved, I3 |
+| Note editor | M5 | Approved, I2, I5, J2, J6 |
+| Backup | M5 | Approved, I6 |
+| Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher | M6 | Open |
 | Music source panel | M7 | Open |
 | History list and totals | M8 | Open |
@@ -218,8 +223,36 @@ The design did not define these points, and they were chosen while building:
 
 - A sound that is still loading shows "…" in place of its percentage.
 - On a phone the mixes show two rows and scroll. The dock does not say On there, but screen readers hear it.
-- The dock has less padding on a phone, from 1024 to 1119 px, and in a short window under 1024 px. In that short window an open tool also hides On and the time of a hidden timer.
+- The dock has less padding under 768 px and from 1024 to 1279 px. From 1024 to 1119 px an open tool also hides On and the time of a hidden timer.
 - Notices sit above the dock up to 1023 px instead of 863 px, because the dock is wider.
+
+### Tasks and notes
+
+**Approved, I1 to I6, J1 to J6 and option A of K1.** K2 was not chosen.
+
+- The board stands to the right of the timer. Where three columns do not fit, it shows one column and a switch. Notes share the corner with Scene and Sounds. One tool is open at a time.
+- A card has a button that completes it and a menu with every other action, moves included. Dragging is an addition for a mouse.
+- Text typed in the timer becomes a task in In Progress on Start. The existing intention becomes the first task and stays chosen in the timer.
+- A task is archived first and deleted only from the archive.
+- After a session, Mark done beside the task completes it. The rest of E3 does not change.
+- A note is plain text. It has no separate title, its first line is the name. The bottom row says whether it is saved.
+- Backup is at the end of the timer settings. Restoring replaces the data, and the old data is set aside.
+- The dock has two rows where one row does not fit: on phones and in short windows under 1024 px.
+- Menus use a solid `#151e30`, because text behind them would show through.
+
+The design did not define these points, and they were chosen while building:
+
+- A new task, a task sent to another column and a restored one go to the top. Reopening a done task moves it to In Progress.
+- Starting with the title of an open task uses that task instead of adding a second one.
+- Archive appears in the title once there is any task.
+- On a tablet a long board scrolls inside and stays below the timer.
+- Counts of three digits take a second line in the switch where they do not fit.
+- In a short window the timer digits are smaller, so that the main button stays in sight.
+- On phones lower than 700 px the timer collapses when Tasks opens. With a note open it collapses on every phone.
+- Backup cannot be used while saving does not work. A file from a newer Flow says so.
+- With the settings open, a low window scrolls to the durations and notifications. Backup is below them.
+
+Contrast measured on the rendered pixels over all three scenes at 1440×900 and 390×844: at least 4.6:1 in the board, menus, notes and backup.
 
 ## Layouts
 
@@ -227,12 +260,12 @@ The design did not define these points, and they were chosen while building:
 
 | Window | Margin | Layout | Screens |
 | --- | --- | --- | --- |
-| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom with Scene, Sounds, Focus and Zen. The timer collapses but does not hide. Scene is a sheet over the dock | D5, G1 to G6 |
-| 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left | G7 |
+| Under 640 px wide | 12 | Timer on top at full width, dock at the bottom in two rows. The timer collapses but does not hide. A tool is a sheet over the dock | D5, G1 to G6, J1 to J3 |
+| 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left. Tasks above the dock at full width from 768 px | G7, J4 |
 | 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right | G8 |
-| 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right | D1 to E8 |
+| 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right. Tasks to the right of the timer, aligned at the top | D1 to E8, I1 |
 | 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
-| Under 560 px high, 640 px or wider | 12 | Scene opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
+| Under 560 px high, 640 px or wider | 12 | Under 1024 px the dock has two rows. A tool opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
 
 A window taller than the free space scrolls inside. If the timer and Scene would overlap at any size, the one opened first shows collapsed until the other closes. A laptop at 200% zoom gets the short layout.
 
@@ -283,3 +316,10 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | v0.1 ships the three placeholders from the canvas under their own names | Their rights are known, and the names stay true | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Sounds window with mixes, mute and failures | The owner approved H1 to H3 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-24 | Attic rain, wood fire and winter wind as the first sounds | The owner chose from seven CC0 recordings | |
+| 2026-12-24 | Tasks, notes and backup | The owner approved I1 to I6 and J1 to J6 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | The dock has two rows on phones and in short windows (K1, option A) | Every tool stays one tap away | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Notes open in the corner of Scene and Sounds, not as a wide window (K2) | The scene stays in sight | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-24 | Tasks can be deleted for good, only from the archive | Nothing is lost by one click | |
+| 2026-12-24 | Mark done is added to the approved screen E3 | The task often ends with the session | |
+| 2026-12-24 | Restoring a backup replaces everything and sets the old data aside | Simple to understand, and nothing is deleted | |
+| 2026-12-24 | Notes are plain text, Markdown preview waits | Not needed for the first version | |

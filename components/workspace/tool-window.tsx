@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronUp, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,17 @@ export type ToolWindowState = {
 
 type ToolWindowProps = ToolWindowState & {
   title: string;
+  /** The name in button labels. The title can change inside a window. */
+  name?: string;
   className?: string;
+  /** On a phone the window takes all the space below the timer. */
+  tall?: boolean;
+  /** Leads back to the main view of the window. */
+  back?: { label: string; onClick: () => void };
+  /** Buttons beside the title. */
+  actions?: ReactNode;
+  /** A row that stays in sight while the content scrolls. */
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -26,25 +36,42 @@ type ToolWindowProps = ToolWindowState & {
 export function ToolWindow({
   ref,
   title,
+  name = title.toLowerCase(),
   shown,
   collapsed,
   titleRef,
   className,
+  tall = false,
+  back,
+  actions,
+  footer,
   children,
   onToggleCollapsed,
   onHide,
 }: ToolWindowProps) {
-  const name = title.toLowerCase();
-
   return (
     <section
       ref={ref}
       aria-label={title}
       data-shown={shown}
+      data-tall={tall}
       className={cn(windowSurface, "tool-window presence flex flex-col data-[shown=false]:translate-y-2", className)}
+      // Escape leads back first and closes the window after that.
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && back && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          back.onClick();
+        }
+      }}
     >
-      <div className="relative z-10 flex h-12 shrink-0 items-center pr-1 pl-5">
+      <div className="relative z-10 flex h-12 shrink-0 items-center pr-1 data-[back=false]:pl-5 data-[back=true]:pl-1" data-back={back !== undefined}>
+        {back && (
+          <Button variant="ghost" size="icon" aria-label={back.label} onClick={back.onClick}>
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+        )}
         <h2 ref={titleRef} tabIndex={-1} className="mr-auto rounded-sm text-[15px]/6 font-semibold">{title}</h2>
+        {!collapsed && actions}
         <Button
           variant="ghost"
           size="icon"
@@ -73,6 +100,7 @@ export function ToolWindow({
           {children}
         </div>
       </div>
+      {!collapsed && footer}
     </section>
   );
 }

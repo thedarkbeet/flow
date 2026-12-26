@@ -9,21 +9,28 @@ import { cn } from "@/lib/utils";
 
 import { windowSurface } from "./window";
 
+/** Windows that open from the dock, one at a time. */
+const TOOLS = [
+  ["tasks", "Tasks"],
+  ["notes", "Notes"],
+  ["scene", "Scene"],
+  ["sounds", "Sounds"],
+] as const;
+
+export type Tool = typeof TOOLS[number][0];
+
 type DockProps = {
   shown: boolean;
   controls: TimerControls;
-  sceneShown: boolean;
-  soundsShown: boolean;
+  openTool: Tool | null;
   /** Sound is on, also when its window is closed. */
   soundsPlaying: boolean;
   timerShown: boolean;
-  sceneButtonRef: Ref<HTMLButtonElement>;
-  soundsButtonRef: Ref<HTMLButtonElement>;
+  toolButtonRefs: Record<Tool, Ref<HTMLButtonElement>>;
   timerButtonRef: Ref<HTMLButtonElement>;
   focusButtonRef: Ref<HTMLButtonElement>;
   zenButtonRef: Ref<HTMLButtonElement>;
-  onToggleScene: () => void;
-  onToggleSounds: () => void;
+  onToggleTool: (tool: Tool) => void;
   onToggleTimer: () => void;
   onEnterFocus: () => void;
   onEnterZen: () => void;
@@ -32,17 +39,14 @@ type DockProps = {
 export function Dock({
   shown,
   controls,
-  sceneShown,
-  soundsShown,
+  openTool,
   soundsPlaying,
   timerShown,
-  sceneButtonRef,
-  soundsButtonRef,
+  toolButtonRefs,
   timerButtonRef,
   focusButtonRef,
   zenButtonRef,
-  onToggleScene,
-  onToggleSounds,
+  onToggleTool,
   onToggleTimer,
   onEnterFocus,
   onEnterZen,
@@ -51,42 +55,33 @@ export function Dock({
     <nav
       aria-label="Workspace"
       data-shown={shown}
-      data-tool={sceneShown || soundsShown}
+      data-tool={openTool !== null}
+      // A tab that only shows the timer does not offer the tools.
+      data-tools={!controls.readOnly}
       className={cn(
         windowSurface,
-        "dock presence absolute bottom-(--edge-bottom) left-(--edge-x) flex items-center gap-1 p-1.25 max-sm:right-(--edge-x)",
+        "dock presence absolute bottom-(--edge-bottom) left-(--edge-x) items-center gap-1 p-1.25 max-sm:right-(--edge-x)",
         // On a phone an open sheet takes its place.
-        (sceneShown || soundsShown) && "max-sm:invisible",
+        openTool && "max-sm:invisible",
       )}
     >
-      {/* A tab that only shows the timer does not offer Scene and Sounds. */}
-      {!controls.readOnly && (
+      {!controls.readOnly && TOOLS.map(([tool, name]) => (
         <Button
-          ref={sceneButtonRef}
+          key={tool}
+          ref={toolButtonRefs[tool]}
           variant="ghost"
           size="dock"
-          aria-pressed={sceneShown}
-          className="aria-pressed:bg-secondary max-sm:flex-1"
-          onClick={onToggleScene}
+          aria-pressed={openTool === tool}
+          className="aria-pressed:bg-secondary"
+          onClick={() => onToggleTool(tool)}
         >
-          Scene
-          {sceneShown && <DockMark />}
+          {name}
+          {openTool === tool && <DockMark />}
+          {tool === "sounds" && soundsPlaying && openTool !== tool && (
+            <span className="dock-extra ml-1.5 text-ring max-sm:sr-only">On</span>
+          )}
         </Button>
-      )}
-      {!controls.readOnly && (
-        <Button
-          ref={soundsButtonRef}
-          variant="ghost"
-          size="dock"
-          aria-pressed={soundsShown}
-          className="aria-pressed:bg-secondary max-sm:flex-1"
-          onClick={onToggleSounds}
-        >
-          Sounds
-          {soundsShown && <DockMark />}
-          {soundsPlaying && !soundsShown && <span className="dock-extra ml-1.5 text-ring max-sm:sr-only">On</span>}
-        </Button>
-      )}
+      ))}
       {/* On a phone the timer collapses but does not hide. */}
       <Button
         ref={timerButtonRef}
@@ -101,11 +96,11 @@ export function Dock({
           ? <DockMark />
           : <DockTime controls={controls} />}
       </Button>
-      <span aria-hidden="true" className="mx-1 h-6 w-px bg-border max-sm:hidden" />
-      <Button ref={focusButtonRef} variant="ghost" size="dock" className="max-sm:flex-1" onClick={onEnterFocus}>
+      <span aria-hidden="true" className="dock-line mx-1 h-6 w-px bg-border" />
+      <Button ref={focusButtonRef} variant="ghost" size="dock" onClick={onEnterFocus}>
         Focus
       </Button>
-      <Button ref={zenButtonRef} variant="ghost" size="dock" className="max-sm:flex-1" onClick={onEnterZen}>
+      <Button ref={zenButtonRef} variant="ghost" size="dock" onClick={onEnterZen}>
         Zen
       </Button>
     </nav>

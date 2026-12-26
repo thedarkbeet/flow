@@ -21,6 +21,7 @@ const buttonVariants = cva(
         dock: "h-12 px-(--dock-padding,1.125rem)",
         segment: "h-11 flex-1 rounded-sm px-2 text-[15px] aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary-hover aria-pressed:active:bg-primary-pressed",
         warning: "h-11 gap-1.75 px-2.5 text-[15px] [&_svg]:size-4",
+        quiet: "h-11 px-3 text-[15px]",
         step: "size-11 [&_svg]:size-4.5",
         icon: "size-11 text-muted-foreground hover:text-foreground active:text-foreground [&_svg]:size-4.5",
       },

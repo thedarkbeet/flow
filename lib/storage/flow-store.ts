@@ -1,19 +1,20 @@
-import type { TimerCommand, TimerState } from "@/lib/timer/timer";
+import type { TimerCommand } from "@/lib/timer/timer";
 
-import { createIdleTimer, transition } from "@/lib/timer/timer";
+import { createIdleTimer } from "@/lib/timer/timer";
 
-import type { Repository, SavedData, SavedTimer, Unsaved } from "./repository";
+import type { Backup } from "./backup";
+import type { Change, FlowData } from "./flow-data";
+import type { Repository, SavedData, Unsaved } from "./repository";
 import type { Settings } from "./schema";
 
+import { applyChange } from "./flow-data";
 import { DEFAULT_SETTINGS, UnreadableDataError } from "./schema";
 import { createTabLock } from "./tab-lock";
 
 export type SavingProblem = "unavailable" | "unreadable";
 
-export type FlowSnapshot = {
+export type FlowSnapshot = FlowData & {
   loading: boolean;
-  timer: TimerState;
-  settings: Settings;
   /** Why changes stay in this tab only, or null while they are saved. */
   problem: SavingProblem | null;
   /** Another tab controls the timer. This one only shows it. */
@@ -24,13 +25,15 @@ export const INITIAL_SNAPSHOT: FlowSnapshot = {
   loading: true,
   timer: createIdleTimer(),
   settings: DEFAULT_SETTINGS,
+  tasks: [],
+  notes: [],
   problem: null,
   readOnly: false,
 };
 
 type Message
   = | { type: "hello" }
-    | { type: "state"; timer: TimerState; settings: Settings; unsaved: Unsaved | null };
+    | { type: "state"; data: FlowData; unsaved: Unsaved | null };
 
 export type Channel = Pick<BroadcastChannel, "postMessage" | "close"> & {
   onmessage: ((event: MessageEvent<Message>) => void) | null;
@@ -47,6 +50,7 @@ const NOTHING_UNSAVED: Unsaved = {
   timer: null,
   credits: [],
   settings: {},
+  changes: [],
   knewSaved: false,
 };
 
@@ -88,39 +92,44 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
     return queue;
   }
 
+  /** Like enqueue, but a failure reaches the caller and not the queue. */
+  function enqueueResult<Result>(task: () => Promise<Result>): Promise<Result> {
+    const result = queue.then(task);
+
+    queue = result.then(() => {}, () => {});
+
+    return result;
+  }
+
   function broadcast() {
+    const { timer, settings, tasks, notes } = snapshot;
+
     channel?.postMessage({
       type: "state",
-      timer: snapshot.timer,
-      settings: snapshot.settings,
+      data: { timer, settings, tasks, notes },
       unsaved,
     } satisfies Message);
   }
 
-  /** Keeps the current timer object when nothing changed, which avoids rerenders. */
-  function adoptTimer(saved: SavedTimer): boolean {
-    if (saved.revision === revision) {
-      return false;
-    }
-
-    revision = saved.revision;
-    update({ timer: saved.timer });
-
-    return true;
-  }
-
+  /** Keeps the current objects where nothing changed, which avoids rerenders. */
   function adopt(saved: SavedData): boolean {
+    const before = snapshot;
     const settings = {
       ...saved.settings,
       ...pendingSettings,
     };
-    const settingsChanged = JSON.stringify(settings) !== JSON.stringify(snapshot.settings);
 
-    if (settingsChanged) {
-      update({ settings });
-    }
+    update({
+      timer: saved.revision === revision
+        ? before.timer
+        : saved.timer,
+      settings: keepIfEqual(before.settings, settings),
+      tasks: keepIfEqual(before.tasks, saved.tasks),
+      notes: keepIfEqual(before.notes, saved.notes),
+    });
+    revision = saved.revision;
 
-    return adoptTimer(saved) || settingsChanged;
+    return snapshot !== before;
   }
 
   /** Continues in memory. Without sole control the tab becomes read-only. */
@@ -174,51 +183,74 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
     }
   }
 
-  function applyInMemory(command: TimerCommand, at: number) {
-    const { state, credit } = transition(snapshot.timer, command, at);
-
-    if (state === snapshot.timer) {
-      return;
-    }
+  function applyInMemory(change: Change, at: number) {
+    const { data, credit } = applyChange(snapshot, change, at);
+    const { timer, tasks, notes } = data;
 
     // A read-only tab follows the clock, but the other tab does the counting.
     if (unsaved && !snapshot.readOnly) {
       unsaved = {
         ...unsaved,
-        timer: state,
+        timer: timer === snapshot.timer
+          ? unsaved.timer
+          : timer,
         credits: credit
           ? [...unsaved.credits, credit]
           : unsaved.credits,
+        settings: data.settings === snapshot.settings
+          ? unsaved.settings
+          : {
+              ...unsaved.settings,
+              ...change.settings,
+            },
+        changes: tasks === snapshot.tasks && notes === snapshot.notes
+          ? unsaved.changes
+          : addChange(unsaved.changes, change, at),
       };
     }
 
-    update({ timer: state });
+    const before = snapshot;
 
-    if (!snapshot.readOnly) {
+    update(data);
+
+    if (snapshot !== before && !snapshot.readOnly) {
       broadcast();
     }
   }
 
-  function send(command: TimerCommand): Promise<void> {
+  /**
+   * Saves the change, or keeps it in this tab while nothing can be saved.
+   * Resolves to false if another tab is in control and the change was dropped.
+   */
+  function apply(change: Change): Promise<boolean> {
     const at = now();
 
-    return enqueue(async () => {
+    return enqueueResult(async () => {
       if (!unsaved) {
         try {
-          if (adoptTimer(await repository.applyCommand(command, at))) {
+          if (adopt(await repository.apply(change, at))) {
             broadcast();
           }
 
-          return;
+          return true;
         }
         catch (error) {
           await stopSaving(error);
         }
       }
+      else if (change.note && !snapshot.readOnly) {
+        // Text is worth another attempt with every change.
+        applyInMemory(change, at);
+        await load();
 
-      if (!snapshot.readOnly || command.type === "reconcile") {
-        applyInMemory(command, at);
+        return true;
       }
+
+      if (!snapshot.readOnly || change.timer?.type === "reconcile") {
+        applyInMemory(change, at);
+      }
+
+      return !snapshot.readOnly;
     });
   }
 
@@ -246,7 +278,7 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
 
       if (!unsaved) {
         try {
-          await repository.saveSettings(writing);
+          adopt(await repository.apply({ settings: writing }, now()));
           broadcast();
 
           return;
@@ -282,7 +314,7 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
       else if (snapshot.readOnly) {
         unsaved = message.unsaved ?? { ...NOTHING_UNSAVED, knewSaved: true };
         revision = -1;
-        update({ timer: message.timer, settings: message.settings });
+        update(message.data);
 
         // The other tab can save, so perhaps this one can too.
         if (!message.unsaved) {
@@ -316,12 +348,19 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
       lock.letGo();
       repository.close();
     },
-    send,
+    apply,
+    send: (command: TimerCommand) => apply({ timer: command }),
     changeSettings,
+    /** Text that would be lost with this tab. */
+    hasUnsavedNotes: () => !snapshot.readOnly
+      && unsaved !== null
+      && unsaved.changes.some(({ change }) => change.note),
     /** Catches up after the tab was hidden or the computer slept. */
     refresh: () => enqueue(async () => {
       if (unsaved) {
-        applyInMemory({ type: "reconcile" }, now());
+        applyInMemory({
+          timer: { type: "reconcile" },
+        }, now());
       }
       else {
         await load();
@@ -343,6 +382,31 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
       revision = -1;
       await load();
     }),
+    /** Fails while nothing can be saved, because sessions cannot be read then. */
+    collect(): Promise<Backup> {
+      return enqueueResult(() => {
+        if (unsaved) {
+          throw new Error("Storage is not available");
+        }
+
+        return repository.collect(now());
+      });
+    },
+    /** Rejects and changes nothing if the backup cannot be saved. */
+    restore(backup: Backup): Promise<void> {
+      return enqueueResult(async () => {
+        // Another tab may have started a session meanwhile.
+        const { timer } = await repository.load(NOTHING_UNSAVED, now());
+
+        if (unsaved || timer.status === "running" || timer.status === "paused") {
+          throw new Error("Not now");
+        }
+
+        await repository.restore(backup);
+        revision = -1;
+        await load();
+      });
+    },
     /** Another tab switched to a new database. */
     reopen: () => enqueue(async () => {
       repository.close();
@@ -353,6 +417,37 @@ export function createFlowStore({ repository, locks, openChannel, now = Date.now
 }
 
 export type FlowStore = ReturnType<typeof createFlowStore>;
+
+/** Typing saves the same note many times, so only the latest text is kept. */
+function addChange(changes: Unsaved["changes"], { task, note }: Change, at: number): Unsaved["changes"] {
+  const last = changes.at(-1);
+  const previous = last?.change.note;
+
+  return note?.type === "save" && previous?.type === "save" && previous.id === note.id
+    ? [
+        ...changes.slice(0, -1),
+        {
+          // The base is what storage has, not what this tab had in between.
+          change: {
+            note: { ...note, base: previous.base },
+          },
+          at,
+        },
+      ]
+    : [
+        ...changes,
+        {
+          change: { task, note },
+          at,
+        },
+      ];
+}
+
+function keepIfEqual<Value>(current: Value, next: Value): Value {
+  return JSON.stringify(current) === JSON.stringify(next)
+    ? current
+    : next;
+}
 
 function toProblem(error: unknown): SavingProblem {
   const unreadable = error instanceof UnreadableDataError

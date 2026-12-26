@@ -2,7 +2,7 @@
 
 A personal workspace for focused work. Pick a task, set a timer and settle into a scene you can return to tomorrow.
 
-**v0.1 is being tested.** It has a focus and break timer that survives reloads, three scenes, rain and snow, and the Focus and Zen modes. Everything stays in the browser, without an account or external service.
+**v0.1 is being tested.** It has a focus and break timer that survives reloads, three scenes, rain and snow, and the Focus and Zen modes. For v0.2 it has ambient sounds, a task board, notes and a backup file. Everything stays in the browser, without an account or external service.
 
 ## Local development
 

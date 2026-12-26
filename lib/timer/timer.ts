@@ -33,7 +33,9 @@ export type TimerCommand
     | { type: "skip-break"; intervalId: string }
     | { type: "pause"; intervalId: string }
     | { type: "resume"; intervalId: string }
-    | { type: "reset"; intervalId: string };
+    | { type: "reset"; intervalId: string }
+    /** Names a focus session that was started without a task. */
+    | { type: "set-task"; intervalId: string; taskId: string };
 
 export type FocusRecord = {
   intervalId: string;
@@ -45,7 +47,10 @@ export type FocusRecord = {
 
 export type Transition = {
   state: TimerState;
-  /** Set once, by the transition that completes a focus session. */
+  /**
+   * Set by the transition that completes a focus session, and again if the
+   * completed session gets its task afterwards. The interval ID stays the same.
+   */
   credit: FocusRecord | null;
 };
 
@@ -58,10 +63,14 @@ export function createIdleTimer(completedFocusCount = 0): TimerState {
 /** Expiry is settled first, then the command applies to the result. */
 export function transition(state: TimerState, command: TimerCommand, now: number): Transition {
   const settled = settleExpiry(state, now);
+  const next = apply(settled.state, command, now);
+  const named = command.type === "set-task" && next !== settled.state && next.status === "completed";
 
   return {
-    state: apply(settled.state, command, now),
-    credit: settled.credit,
+    state: next,
+    credit: named
+      ? toCredit(next.interval, next.completedAt)
+      : settled.credit,
   };
 }
 
@@ -104,14 +113,18 @@ function settleExpiry(state: TimerState, now: number): Transition {
       completedFocusCount: state.completedFocusCount + (isFocus ? 1 : 0),
     },
     credit: isFocus
-      ? {
-          intervalId: interval.id,
-          workspaceId: interval.workspaceId,
-          ...(interval.taskId !== undefined && { taskId: interval.taskId }),
-          durationMs: interval.durationMs,
-          completedAt: deadline,
-        }
+      ? toCredit(interval, deadline)
       : null,
+  };
+}
+
+function toCredit({ id, workspaceId, taskId, durationMs }: Interval, completedAt: number): FocusRecord {
+  return {
+    intervalId: id,
+    workspaceId,
+    ...(taskId !== undefined && { taskId }),
+    durationMs,
+    completedAt,
   };
 }
 
@@ -174,6 +187,14 @@ function apply(state: TimerState, command: TimerCommand, now: number): TimerStat
       return state.status === "completed"
         ? state
         : createIdleTimer(completedFocusCount);
+
+    case "set-task":
+      return interval.kind === "focus" && interval.taskId === undefined
+        ? {
+            ...state,
+            interval: { ...interval, taskId: command.taskId },
+          }
+        : state;
 
     case "skip-break":
       return state.status === "completed" && interval.kind === "focus"

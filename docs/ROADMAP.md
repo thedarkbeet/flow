@@ -70,7 +70,7 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M3
 
-- [ ] **M4.1** Prepare licensed rain, fireplace and wind loops with attribution, file size and loop points. Test transitions on headphones.
+- [x] **M4.1** Prepare licensed rain, fireplace and wind loops with attribution, file size and loop points. Test transitions on headphones.
 - [x] **M4.2** Create one audio engine after user interaction. Add per-track gain, master volume, mute, fades and cleanup. Prevent duplicate sources after remount.
 - [x] **M4.3** Save named mixes with track levels. Restore silently and offer one explicit play action. Show individual failures without stopping other tracks.
 
@@ -80,10 +80,10 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M3, independent of M4
 
-- [ ] **M5.1** Add local task create, edit, complete and archive actions. Migrate an existing intention without erasing it. Link a session to a task ID at start.
-- [ ] **M5.2** Add Backlog, In Progress and Done. Persist ordering. Provide move buttons alongside drag and drop. Keep completed session history when a task is archived.
-- [ ] **M5.3** Add plain-text notes, autosave status and recovery after failed writes. Introduce Markdown preview only with safe rendering.
-- [ ] **M5.4** Test export and import of versioned local data. Preview counts, reject invalid backups and preserve current data on failure.
+- [x] **M5.1** Add local task create, edit, complete, archive and restore actions, and permanent deletion from the archive. Migrate an existing intention without erasing it. Link a session to a task ID at start.
+- [x] **M5.2** Add Backlog, In Progress and Done. Persist ordering. Provide move buttons alongside drag and drop. Keep completed session history when a task is archived.
+- [x] **M5.3** Add plain-text notes, autosave status and recovery after failed writes. Markdown preview waits until it is needed.
+- [x] **M5.4** Test export and import of versioned local data. Preview counts, reject invalid backups and preserve current data on failure.
 
 **Exit condition** Reorder tasks, record a session, archive its task and restore a backup in a fresh browser profile. Notes and historical totals survive.
 
