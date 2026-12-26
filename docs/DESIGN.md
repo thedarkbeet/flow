@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are proposed for M6. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved for M6. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -32,7 +32,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 3 | Design system, notices, mode changes, phone and tablet | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), F1 to F6 and G1 to G10 | Approved |
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
 | 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
-| 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Proposed |
+| 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Approved |
 | 7 | Studies for later releases | | Open |
 
 ## Decisions to make
@@ -164,7 +164,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Note editor | M5 | Approved, I2, I5, J2, J6 |
 | Backup | M5 | Approved, I6 |
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
-| Workspace switcher and window | M6 | Proposed, L1 to L6, N1 to N9, P1, P2 |
+| Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
 | Music source panel | M7 | Open |
 | History list and totals | M8 | Open |
 
@@ -257,7 +257,7 @@ Contrast measured on the rendered pixels over all three scenes at 1440×900 and 
 
 ### Workspaces
 
-**Proposed, L1 to L6 and N1 to N9. Do not implement before approval.** P1 and P2 show the alternatives for the place of the switcher.
+**Approved, L1 to L6, N1 to N9 and option A of P1 and P2.** The other options were not chosen.
 
 **Switching**
 
@@ -378,3 +378,11 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-24 | Mark done is added to the approved screen E3 | The task often ends with the session | |
 | 2026-12-24 | Restoring a backup replaces everything and sets the old data aside | Simple to understand, and nothing is deleted | |
 | 2026-12-24 | Notes are plain text, Markdown preview waits | Not needed for the first version | |
+| 2026-12-25 | Workspaces | The owner approved L1 to L6 and N1 to N9 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | The switcher is the first word in the dock (P1, option A) | The timer can be hidden, and a window of its own moves the board | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | Four columns in the phone dock (P2, option A), and two rows where a name does not fit in one | The height on a phone stays the same. Supersedes the three columns of K1 and the single row of G8 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | Examples are offered and not added. Existing data belongs to Home | Nothing appears that was not asked for | |
+| 2026-12-25 | Duplicating leaves out tasks and notes | It copies the surroundings, not the work | |
+| 2026-12-25 | The copy offered before deletion is the backup of all of Flow | The format exists. Restoring it replaces everything | |
+| 2026-12-25 | Sessions of a deleted workspace stay | Totals in M8 must not shrink | |
+| 2026-12-25 | All tabs show the same workspace | Scene and settings already work this way | |
