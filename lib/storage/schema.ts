@@ -4,6 +4,7 @@ import type { FocusRecord, Interval, TimerState } from "@/lib/timer/timer";
 import type { Settings } from "@/lib/workspaces/settings";
 
 import { isMixes } from "@/lib/audio/mix";
+import { isMusicSettings } from "@/lib/music/music";
 import { isNote } from "@/lib/notes/notes";
 import { isTask } from "@/lib/tasks/tasks";
 import { DEFAULT_SETTINGS } from "@/lib/workspaces/settings";
@@ -18,9 +19,9 @@ export const TIMER_VERSION = 2;
 
 /**
  * Version 2 added the scene and the weather, version 3 the sounds, version 4
- * the task in the timer and version 5 workspaces.
+ * the task in the timer, version 5 workspaces and version 6 music.
  */
-export const SETTINGS_VERSION = 5;
+export const SETTINGS_VERSION = 6;
 
 export type StoredSettings = Settings & { schemaVersion: number };
 
@@ -39,7 +40,7 @@ export type StoredNote = Note & { schemaVersion: number };
 export class UnreadableDataError extends Error {}
 
 export function parseSettings(value: unknown): Settings {
-  const { workspaceId, notify, volume, mixes, workspaces } = migrateSettings(value);
+  const { workspaceId, notify, volume, mixes, music, workspaces } = migrateSettings(value);
 
   if (
     typeof notify !== "boolean"
@@ -47,6 +48,7 @@ export function parseSettings(value: unknown): Settings {
     || (volume as number) < 0
     || (volume as number) > 100
     || !isMixes(mixes)
+    || !isMusicSettings(music)
     || !Array.isArray(workspaces)
     || !workspaces.every(isWorkspace)
     || new Set(workspaces.map(({ id }) => id)).size < workspaces.length
@@ -60,6 +62,15 @@ export function parseSettings(value: unknown): Settings {
     notify,
     volume: volume as number,
     mixes,
+    music: {
+      volume: music.volume,
+      links: music.links.map(({ id, kind, address, name }) => ({
+        id,
+        kind,
+        address,
+        name,
+      })),
+    },
     workspaces: workspaces.map(workspace => ({
       id: workspace.id,
       name: workspace.name,
@@ -74,6 +85,7 @@ export function parseSettings(value: unknown): Settings {
       weather: { kind: workspace.weather.kind, intensity: workspace.weather.intensity },
       levels: workspace.levels,
       mix: workspace.mix,
+      musicId: workspace.musicId,
       panels: {
         tool: workspace.panels.tool,
         timerHidden: workspace.panels.timerHidden,
@@ -93,12 +105,24 @@ export function hasOldIntention(value: unknown): boolean {
 
 /** Brings older settings to the current version. The next save writes the result. */
 function migrateSettings(value: unknown): Record<string, unknown> {
+  if (isRecord(value) && value.schemaVersion === 5) {
+    return {
+      ...value,
+      music: DEFAULT_SETTINGS.music,
+      workspaces: Array.isArray(value.workspaces)
+        ? value.workspaces.map(workspace => isRecord(workspace)
+            ? { ...workspace, musicId: DEFAULT_WORKSPACE_SETTINGS.musicId }
+            : workspace)
+        : value.workspaces,
+    };
+  }
+
   if (!isRecord(value) || ![1, 2, 3, 4].includes(value.schemaVersion as number)) {
     return asRecord(value, SETTINGS_VERSION);
   }
 
   // Until version 5 there was one workspace, and older versions lack its newer parts.
-  const { scene, weather, taskId, levels, mix, panels } = DEFAULT_WORKSPACE_SETTINGS;
+  const { scene, weather, taskId, levels, mix, musicId, panels } = DEFAULT_WORKSPACE_SETTINGS;
   const version = value.schemaVersion as number;
   const sounds = version < 3
     ? {
@@ -118,6 +142,7 @@ function migrateSettings(value: unknown): Record<string, unknown> {
     notify: value.notify,
     volume: sounds.volume,
     mixes: sounds.mixes,
+    music: DEFAULT_SETTINGS.music,
     workspaces: [
       {
         id: DEFAULT_WORKSPACE_ID,
@@ -135,6 +160,7 @@ function migrateSettings(value: unknown): Record<string, unknown> {
           : value.weather,
         levels: sounds.levels,
         mix: sounds.mix,
+        musicId,
         panels,
       },
     ],

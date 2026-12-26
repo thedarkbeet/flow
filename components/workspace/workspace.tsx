@@ -6,6 +6,8 @@ import { flushSync } from "react-dom";
 import { SceneBackdrop } from "@/components/scenes/scene-backdrop";
 import { WeatherCanvas } from "@/components/scenes/weather-canvas";
 import { Button } from "@/components/ui/button";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useMusic } from "@/hooks/use-music";
 import { useNoteDraft } from "@/hooks/use-note-draft";
 import { useOverlap } from "@/hooks/use-overlap";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -18,6 +20,7 @@ import { remainingMs } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
 
 import type { Tool } from "./dock";
+import type { SoundsPage } from "./sounds-window";
 import type { WorkspacesView } from "./workspaces-window";
 
 import { Dock } from "./dock";
@@ -46,7 +49,9 @@ export function Workspace() {
   const { loading, timer, settings, workspace, problem, readOnly } = controls;
   const scene = findScene(settings.scene);
   const reducedMotion = useReducedMotion();
+  const phone = useMediaQuery(PHONE);
   const sounds = useSounds(settings.sounds, !readOnly);
+  const music = useMusic(controls);
   const noteDraft = useNoteDraft(controls);
 
   const [mode, setMode] = useState<Mode>("workspace");
@@ -59,6 +64,10 @@ export function Workspace() {
   const [workspacesView, setWorkspacesView] = useState<WorkspacesView>({ type: "list" });
   const [shownId, setShownId] = useState<string | null>(null);
   const [sceneOpened, setSceneOpened] = useState(false);
+  const [soundsPage, setSoundsPage] = useState<SoundsPage>("ambient");
+  /** The player of YouTube or Spotify was taken into Focus. */
+  const [playerInFocus, setPlayerInFocus] = useState(false);
+  const [playerWasOpen, setPlayerWasOpen] = useState(false);
   const [toolCollapsed, setToolCollapsed] = useState(false);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const [failedSceneId, setFailedSceneId] = useState<string | null>(null);
@@ -112,8 +121,10 @@ export function Workspace() {
   const notesShown = toolShown && tool === "notes";
   const sceneShown = toolShown && tool === "scene";
   const workspacesShown = toolShown && tool === "workspaces";
-  const soundsShown = toolShown && tool === "sounds";
-  const timerIsCollapsed = timerCollapsed || (toolShown && squeezed === "timer");
+  const playerOnly = focusMode && playerInFocus && music.frameOpen;
+  const soundsShown = playerOnly || (toolShown && tool === "sounds");
+  const timerIsCollapsed = timerCollapsed || ((toolShown || playerOnly) && squeezed === "timer");
+  const playerOpen = music.frameOpen && soundsPage === "music";
   const toolIsCollapsed = toolCollapsed || (timerShown && squeezed === "tool");
   const timerOpen = timerShown && !timerIsCollapsed;
 
@@ -122,7 +133,7 @@ export function Workspace() {
 
   // Notices and tools share a corner. The timer title keeps the warning, and
   // the notice returns once the tool is closed. Zen shows no windows.
-  const cornerFree = !zen && !toolShown;
+  const cornerFree = !zen && !toolShown && !playerOnly;
   const noticeShown = notSaved && cornerFree && !(noticeHidden && problem === "unavailable");
   const sceneNoticeShown = failedSceneId === scene.id && !sceneNoticeHidden && cornerFree && !noticeShown;
 
@@ -133,8 +144,28 @@ export function Workspace() {
     sceneRef,
   });
 
+  // Providers want their players in sight, so out of sight they pause.
+  const playerInSight = playerOnly || (soundsShown && playerOpen && !(toolIsCollapsed && !phone));
+
+  useEffect(() => music.embed.setCovered("window", !playerInSight), [music.embed, playerInSight]);
+
+  // On a phone the player needs the space of the open timer.
+  if (playerWasOpen !== playerOpen) {
+    setPlayerWasOpen(playerOpen);
+
+    if (soundsShown && isPhone()) {
+      setSqueezed(playerOpen
+        ? "timer"
+        : null);
+    }
+  }
+
   function squeeze() {
-    if (!isPhone()) {
+    // In Focus a collapsed player would only be a paused one.
+    if (focusMode) {
+      setSqueezed("timer");
+    }
+    else if (!isPhone()) {
       setSqueezed(openedLast.current === "tool"
         ? "timer"
         : "tool");
@@ -190,8 +221,12 @@ export function Workspace() {
   // Each change below removes the control that caused it, so the new state is
   // applied first and focus then moves to a control that is still visible.
   function enterFocus() {
+    const playerShown = soundsShown && playerOpen && !toolIsCollapsed;
+
     flushSync(() => {
       setMode("focus");
+      // On a phone the sheet with the player has to close before Focus can be pressed.
+      setPlayerInFocus(playerShown || (isPhone() && music.frameOpen));
       setResettingId(null);
     });
     exitButtonRef.current?.focus();
@@ -200,6 +235,14 @@ export function Workspace() {
   function exitFocus() {
     flushSync(() => setMode("workspace"));
     focusButtonRef.current?.focus();
+  }
+
+  function hidePlayer() {
+    flushSync(() => {
+      setPlayerInFocus(false);
+      setSqueezed(null);
+    });
+    exitButtonRef.current?.focus();
   }
 
   function enterZen() {
@@ -231,7 +274,7 @@ export function Workspace() {
 
   /** What a tool needs from the timer on a phone. */
   function squeezeFor(next: Tool, detailOpen: boolean): "timer" | null {
-    return ((next === "notes" || next === "workspaces") && detailOpen && isPhone()) || ((next === "tasks" || next === "workspaces") && window.matchMedia(LOW_PHONE).matches)
+    return ((next === "notes" || next === "workspaces" || next === "sounds") && detailOpen && isPhone()) || ((next === "tasks" || next === "workspaces" || next === "sounds") && window.matchMedia(LOW_PHONE).matches)
       ? "timer"
       : null;
   }
@@ -246,7 +289,9 @@ export function Workspace() {
       setWorkspacesView(view);
       setSqueezed(squeezeFor(next, next === "workspaces"
         ? view.type !== "list"
-        : noteDraft.get() !== null));
+        : next === "sounds"
+          ? playerOpen
+          : noteDraft.get() !== null));
 
       if (next === "scene") {
         setSceneOpened(true);
@@ -547,7 +592,7 @@ export function Workspace() {
         openTool={toolShown
           ? tool
           : null}
-        soundsPlaying={sounds.playing}
+        soundsPlaying={sounds.playing || music.playing}
         timerShown={!timerHidden}
         toolButtonRefs={{
           tasks: tasksButtonRef,
@@ -616,12 +661,18 @@ export function Workspace() {
           ref={soundsWindowRef}
           shown={soundsShown}
           collapsed={soundsShown && toolIsCollapsed}
+          page={soundsPage}
+          playerOnly={playerOnly}
           sounds={settings.sounds}
           controls={sounds}
+          music={music}
           titleRef={soundsTitleRef}
           onToggleCollapsed={toggleToolCollapsed}
-          onHide={closeTool}
+          onHide={playerOnly
+            ? hidePlayer
+            : closeTool}
           onChange={controls.setSounds}
+          onChangePage={setSoundsPage}
         />
       )}
       {!readOnly && (
@@ -661,6 +712,7 @@ export function Workspace() {
         {SOUNDS.filter(({ id }) => sounds.status[id] === "failed").map(({ id, name }) => (
           <p key={id} className="sr-only">{`${name} did not load`}</p>
         ))}
+        {music.problem && <p className="sr-only">{music.problem.title}</p>}
         {sceneNoticeShown && (
           <SceneNotice
             name={scene.name}

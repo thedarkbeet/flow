@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Music from round 7 is approved and not built yet. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -33,7 +33,9 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 4 | Sounds | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), H1 to H3 | Approved |
 | 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
 | 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Approved |
-| 7 | Studies for later releases | | Open |
+| 7 | Music | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), Q1 to Q4, R1 to R7, option A of S1 | Approved |
+| 7, second pass | Spotify and the link field | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), T1 to T5 | Approved |
+| 8 | Studies for later releases | | Open |
 
 ## Decisions to make
 
@@ -165,7 +167,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Backup | M5 | Approved, I6 |
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
-| Music source panel | M7 | Open |
+| Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, T1 to T5, option A of S1 |
 | History list and totals | M8 | Open |
 
 ## Interaction patterns
@@ -322,6 +324,63 @@ The design did not define these points, and they were chosen while building:
 
 Contrast measured on the rendered pixels: at least 4.5:1 in the menu, the window and the timer line. Create and open is below it while it is disabled.
 
+### Music
+
+**Approved, Q1 to Q4, R1 to R7 and option A of S1.** The owner changed one point: Spotify is an embedded player, and a link is pasted into a field with a button beside it. T1 to T5 show this and are approved too, see [below](#spotify-and-the-link-field).
+
+**Place**
+
+- Music is a second page of the Sounds window, next to Ambient. The dock does not change. Option B is a word of its own, which needs a third row on a phone.
+- With a video chosen the window is 520 px wide, so that the player is 480×270. On a phone and in a short window it goes from edge to edge and is at least 200 px high. In a short window the switch takes the place of the title.
+
+**Sources**
+
+| Source | How it is added | Behavior |
+| --- | --- | --- |
+| Radio | A direct https address of a stream | Plays in every mode, also with the window closed |
+| Own files | Choose files | Play in order and start again. They are not copied, so after a reload they are chosen again |
+| YouTube video | Its link | The official player with its own controls. It connects only after Play |
+| Spotify | Its link | An embedded player with its own controls, see below |
+
+- One source plays at a time. Ambient sounds have their own page, volume and Stop, and can play with it.
+- Saved links and the volume are shared by all workspaces. Each workspace remembers which link is chosen. If music plays during switching, the choice of the new workspace takes over, and music stops if there is none.
+- A reload is silent. The dock says On while either kind of sound plays.
+- Ambient Sleeping Pill is offered as an example and not added by itself. Its site publishes direct links for players.
+
+**Video**
+
+- YouTube does not allow a player that is not in sight. The video pauses when its window is collapsed, closed or replaced by another tool or page, in Zen, and when the browser tab is hidden. Continue resumes it.
+- In Focus the playing video stays in its place, without the list and the buttons. Other sources need no window there.
+
+**Problems.** A station that does not answer, a video that its owner allows only on YouTube, a file that cannot be played and an unsupported link each get a message inside the window. The timer and ambient sounds continue.
+
+The provider rules behind this are in [Security](SECURITY.md#music-providers).
+
+#### Spotify and the link field
+
+**Approved, T1 to T5.**
+
+- A field for a link with a refresh button is always on the Music page. Pressing the button saves the link and shows its player. It replaces Add a link and its form in Q1, Q2, Q4 and R1 to R7. With an empty field the button loads the current player again.
+- Spotify and YouTube links get the name they have there. For a station Flow asks for a name.
+- The Spotify player is 352 px high with the list of tracks, and 152 px without it on a phone and in a short window.
+- After a reload the player is not loaded until Show player is pressed.
+- Like a video, the Spotify player stays in Focus and pauses when it leaves the screen. It continues when another browser tab is open, because Spotify has no rule about that.
+- Without a Spotify sign-in in the same browser it plays short previews only. A line under the player says so.
+
+The design did not define these points, and they were chosen while building:
+
+- The Sounds window opens on Ambient after a reload and on the last page after that.
+- A pasted video plays at once and a pasted Spotify link shows its player. A station waits for Play, unless music plays already.
+- Another choice in the list takes over if music plays. Otherwise it only becomes the chosen one.
+- While a player is paused, Continue is the main button and Stop stands beside it. Stop removes the player.
+- Switching to a workspace with another YouTube or Spotify link stops the music and does not connect to it. This narrows the rule above, because providers connect only after a press.
+- The list shows four rows and scrolls, two and a part of the next beside the tall Spotify player.
+- On a phone the sheet with the player covers the dock, so it closes before Focus is pressed. Focus then shows the player again, paused.
+- In Focus the timer collapses if the player needs its space.
+- A menu that opens over the player pauses it.
+- In a short window the Sounds window has no collapse button, and the page buttons take the place of the title.
+- The line about previews is not shown on a phone and in a short window, as in T3 and T4.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.
@@ -398,4 +457,8 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-25 | Duplicating leaves out tasks and notes | It copies the surroundings, not the work | |
 | 2026-12-25 | The copy offered before deletion is the backup of all of Flow | The format exists. Restoring it replaces everything | |
 | 2026-12-25 | Sessions of a deleted workspace stay | Totals in M8 must not shrink | |
+| 2026-12-25 | Music is a second page of the Sounds window (S1, option A) | The owner approved Q1 to Q4 and R1 to R7 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | Spotify is embedded, and a link is pasted into a field with a refresh button | Owner request, T1 to T5 approved. Supersedes the external link to Spotify and the Add a link form | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | A person can add the https address of a station | Flow has no station list to maintain, and few stations allow being listed | |
+| 2026-12-25 | Own files are not copied into the browser | They can be large. The price is choosing them again after a reload | |
 | 2026-12-25 | All tabs show the same workspace | Scene and settings already work this way | |
