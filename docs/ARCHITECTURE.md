@@ -66,7 +66,7 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 
 ## Music
 
-Only the logic exists. The interface waits for the approval of the [link field](DESIGN.md#spotify-and-the-link-field).
+Only the logic exists. The [interface](DESIGN.md#music) is approved and not built yet.
 
 - lib/music/link.ts turns pasted text into a kind and one canonical address, or refuses it. YouTube and Spotify addresses are rebuilt from checked IDs, so nothing else from the text reaches a frame.
 - lib/music/music.ts holds the shared list of links and `CAPABILITIES`, which says what each source can do and when its player has to pause.

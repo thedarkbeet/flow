@@ -3,13 +3,13 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M7 — Add music sources incrementally. The design is approved, except for Spotify and the link field. M0 to M6 are done
-- Next task: review of T1 to T5, then the Music page for M7.1 and M7.2
+- Active milestone: M7 — Add music sources incrementally. The design is approved, and the logic of links, stations and files exists. M0 to M6 are done
+- Next task: M7.1 and M7.2, the Music page with stations and files
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup and workspaces
 
 ## Current objective
 
-Review [Spotify and the link field](DESIGN.md#spotify-and-the-link-field). The Music page is not built before that, because the field is part of it.
+Build the approved [Music page](DESIGN.md#music) on top of lib/music/: stations and files first, then YouTube, then Spotify.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens and the proposed T1 to T5, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -53,7 +53,7 @@ Read this before implementing or changing the design.
 | Music: station, video, Focus, other states | Q1 to Q4 |
 | Music: phone, tablet, short window | R1 to R7 |
 | Choice: place of music | S1, option A chosen |
-| Spotify and the link field, proposed | T1 to T5 |
+| Spotify and the link field | T1 to T5 |
 
 **Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
@@ -65,7 +65,6 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] The owner reviews T1 to T5.
 - [ ] M7.1 and M7.2: build the Music page on top of lib/music/, starting with a hook that owns the player above the windows.
 - [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
@@ -279,6 +278,12 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Found: headless Edge 159 starts live MP3 streams, the example station included, only after 47 to 58 seconds. Chrome starts them in less than 2, and Edge plays AAC and Ogg at once. The player now waits while data arrives. In a trial, reading the same streams through Media Source started them in Edge in less than 2 seconds. Add this with the Music page, for stations that allow cross-origin reading.
 - Remaining: approval of T1 to T5, the interface, the YouTube and Spotify players. The delay in Edge was not checked in an ordinary window.
 - Next: apply the review, then build the Music page.
+
+### 2026-12-25 · M7 design · done
+
+- The owner approved T1 to T5: the embedded Spotify player and the link field. T1 to T5 replace Add a link and its form where Q1, Q2, Q4 and R1 to R7 still show them.
+- Checks: lint. Documentation only.
+- Next: M7.1 and M7.2. Write a hook that owns the player of lib/music/player.ts above the windows, as hooks/use-sounds.ts does for sounds.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Music from round 7 is approved, except for Spotify and the link field, which are proposed. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Music from round 7 is approved and not built yet. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -34,7 +34,7 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 5 | Tasks, notes and backup | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), I1 to I6, J1 to J6, option A of K1 | Approved |
 | 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Approved |
 | 7 | Music | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), Q1 to Q4, R1 to R7, option A of S1 | Approved |
-| 7, second pass | Spotify and the link field | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), T1 to T5 | Proposed |
+| 7, second pass | Spotify and the link field | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), T1 to T5 | Approved |
 | 8 | Studies for later releases | | Open |
 
 ## Decisions to make
@@ -167,7 +167,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Backup | M5 | Approved, I6 |
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
-| Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, option A of S1. Link field and Spotify player proposed, T1 to T5 |
+| Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, T1 to T5, option A of S1 |
 | History list and totals | M8 | Open |
 
 ## Interaction patterns
@@ -326,7 +326,7 @@ Contrast measured on the rendered pixels: at least 4.5:1 in the menu, the window
 
 ### Music
 
-**Approved, Q1 to Q4, R1 to R7 and option A of S1.** The owner changed one point: Spotify is an embedded player, and a link is pasted into a field with a button beside it. T1 to T5 show this and are **proposed**, see [below](#spotify-and-the-link-field).
+**Approved, Q1 to Q4, R1 to R7 and option A of S1.** The owner changed one point: Spotify is an embedded player, and a link is pasted into a field with a button beside it. T1 to T5 show this and are approved too, see [below](#spotify-and-the-link-field).
 
 **Place**
 
@@ -358,7 +358,7 @@ The provider rules behind this are in [Security](SECURITY.md#music-providers).
 
 #### Spotify and the link field
 
-**Proposed, T1 to T5. Not ready for implementation.**
+**Approved, T1 to T5.**
 
 - A field for a link with a refresh button is always on the Music page. Pressing the button saves the link and shows its player. It replaces Add a link and its form in Q1, Q2, Q4 and R1 to R7. With an empty field the button loads the current player again.
 - Spotify and YouTube links get the name they have there. For a station Flow asks for a name.
@@ -444,7 +444,7 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-25 | The copy offered before deletion is the backup of all of Flow | The format exists. Restoring it replaces everything | |
 | 2026-12-25 | Sessions of a deleted workspace stay | Totals in M8 must not shrink | |
 | 2026-12-25 | Music is a second page of the Sounds window (S1, option A) | The owner approved Q1 to Q4 and R1 to R7 | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
-| 2026-12-25 | Spotify is embedded, and a link is pasted into a field with a refresh button | Owner request. Supersedes the external link to Spotify | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
+| 2026-12-25 | Spotify is embedded, and a link is pasted into a field with a refresh button | Owner request, T1 to T5 approved. Supersedes the external link to Spotify and the Add a link form | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |
 | 2026-12-25 | A person can add the https address of a station | Flow has no station list to maintain, and few stations allow being listed | |
 | 2026-12-25 | Own files are not copied into the browser | They can be large. The price is choosing them again after a reload | |
 | 2026-12-25 | All tabs show the same workspace | Scene and settings already work this way | |
