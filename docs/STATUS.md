@@ -3,17 +3,17 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M6 — Release v0.2 with reusable workspaces. M0 to M5 are done
-- Next task: M6.1. Its design is approved
-- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes and backup
+- Active milestone: M6 — Release v0.2 with reusable workspaces. Built and awaiting the owner's review. M0 to M5 are done
+- Next task: review of M6, then M7.1
+- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup and workspaces
 
 ## Current objective
 
-Build the approved [workspaces](DESIGN.md#workspaces).
+Review the [workspaces](DESIGN.md#workspaces) that were built in M6.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib/notes/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/ and saving in lib/storage/.
 
 ## Design handoff
 
@@ -61,7 +61,8 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] M6.1: build [workspaces](DESIGN.md#workspaces), starting with the data and its migration.
+- [ ] The owner reviews and merges the pull request with M6.
+- [ ] M7.1: decide with the owner whether music sources come next, because M8 does not need them.
 - [ ] Check by hand what scripts could not, listed in the last log entry.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
@@ -248,6 +249,15 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - The owner approved L1 to L6 and N1 to N9 with every recommendation: option A of P1 and P2, examples on request, duplicates without tasks and notes, a full backup before deletion, sessions kept, and one workspace for all tabs. Recorded in [Design](DESIGN.md#workspaces).
 - Checks: lint. Documentation only.
 - Next: M6.1, starting with the data and its migration.
+
+### 2026-12-25 · M6.1 to M6.3 · done
+
+- Workspaces are the first word in the dock. They can be created from Blank or an example, renamed, duplicated and deleted. Each one has its own scene, weather, sounds, lengths, session count, tasks, notes and open windows. A running session stays with its owner, and the timer leads back to it.
+- Settings are at version 5, the timer at version 2 and the backup file at version 2. Everything from before belongs to Home, and older backups can be restored. No dependencies were added.
+- Points that the design left open are listed in [Design](DESIGN.md#workspaces). One of them changes an earlier behavior: an open tool returns after a reload.
+- Checks: lint, typecheck, 210 unit tests and build. Scripts drove the production build in Edge on Windows through the [workspaces checklist](TESTING.md#workspaces-checklist) and repeated the checks of the timer, scenes, sounds, tasks, notes, backup and storage, with a real five minute session and break. All passed. Two groups failed only while many ran at once: the tasks script passed twice alone, and the timer script had too strict a limit for the seconds of a break. Contrast is at least 4.5:1 except on the disabled Create and open button.
+- Not tested: a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, including sound with a locked screen, Safari and Firefox.
+- Next: apply the review of M6.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

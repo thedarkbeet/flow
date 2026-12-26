@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved for M6. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -224,7 +224,7 @@ The design did not define these points, and they were chosen while building:
 
 - A sound that is still loading shows "…" in place of its percentage.
 - On a phone the mixes show two rows and scroll. The dock does not say On there, but screen readers hear it.
-- The dock has less padding under 768 px and from 1024 to 1279 px. From 1024 to 1119 px an open tool also hides On and the time of a hidden timer.
+- The dock has less padding where its words barely fit. The widths changed with the [workspaces](#workspaces).
 - Notices sit above the dock up to 1023 px instead of 863 px, because the dock is wider.
 
 ### Tasks and notes
@@ -238,7 +238,7 @@ The design did not define these points, and they were chosen while building:
 - After a session, Mark done beside the task completes it. The rest of E3 does not change.
 - A note is plain text. It has no separate title, its first line is the name. The bottom row says whether it is saved.
 - Backup is at the end of the timer settings. Restoring replaces the data, and the old data is set aside.
-- The dock has two rows where one row does not fit: on phones and in short windows under 1024 px.
+- The dock has two rows where one row does not fit, see [workspaces](#workspaces).
 - Menus use a solid `#151e30`, because text behind them would show through.
 
 The design did not define these points, and they were chosen while building:
@@ -309,6 +309,19 @@ On a phone a tool does not open by itself after switching. The timer does not hi
 - It has one row from 768 to 1023 px and from 1280 px, and two rows at other widths. This changes G8 and the widths from 640 to 767 and from 1024 to 1279 px, where one row with a name no longer fits.
 - Where the deletion window is low, a sentence replaces the table, so that the offer of a copy stays in sight.
 
+The design did not define these points, and they were chosen while building:
+
+- Pressing a row leaves the Workspaces window open, so that several can be compared. On a phone it closes the sheet, which would cover the result.
+- Closing the Workspaces window brings back the tool that it replaced. A new workspace starts without open tools.
+- Tools that were open return after a reload, because they belong to the workspace.
+- A break of another workspace shows as "On break" in the menu, and its line has no Go back.
+- In a two-row dock Sounds does not say On, and Timer does not show the time while it is hidden. Screen readers still hear that sound is on. From 768 to 895 px the time is hidden too, and from 1280 to 1439 px both are hidden beside an open tool.
+- On phones lower than 700 px the timer collapses when Workspaces opens. For a new workspace and for deletion it collapses on every phone.
+- Choosing an example whose name is taken offers the next number, such as Study 2.
+- Restoring a backup keeps the timer settings open, so that its result stays in sight.
+
+Contrast measured on the rendered pixels: at least 4.5:1 in the menu, the window and the timer line. Create and open is below it while it is disabled.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.
@@ -317,7 +330,7 @@ On a phone a tool does not open by itself after switching. The timer does not hi
 | --- | --- | --- | --- |
 | Under 640 px wide | 12 | Timer on top at full width, dock at the bottom in two rows. The timer collapses but does not hide. A tool is a sheet over the dock | D5, G1 to G6, J1 to J3 |
 | 640 to 1023 px | 24 | Timer at the top left. Scene above the dock on the left. Tasks above the dock at full width from 768 px | G7, J4 |
-| 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right | G8 |
+| 1024 to 1279 px | 24 | As on a laptop: Scene at the bottom right. The dock has two rows | G8 |
 | 1280 px and wider | 48 | Timer top left, dock bottom left, Scene and notices bottom right. Tasks to the right of the timer, aligned at the top | D1 to E8, I1 |
 | 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
 | Under 560 px high, 640 px or wider | 12 | Under 1024 px the dock has two rows. A tool opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |

@@ -21,7 +21,7 @@ Inject a fake clock. Exercise the reducer without waiting for a real timer.
 | T09 | Import invalid data and retry a valid import                  | No partial writes or duplicate session IDs            |
 | T10 | Finish at 23:59 and recover after midnight                    | Credit belongs to the deadline day in the chosen zone |
 
-T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T07 covers the duration, and the workspace part waits for M6. T09 is in lib/storage/backup.test.ts and repository.test.ts. T10 belongs to a later milestone. Task and note commands, conflicts and the note draft are tested in lib/tasks/ and lib/notes/. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts. The sound catalog, mixes and the engine with a fake audio context are tested in lib/audio/.
+T01, T02, T04 and T05 are in lib/timer/timer.test.ts. T03, T06, T07 and T08 are in lib/storage/, against fake-indexeddb. T09 is in lib/storage/backup.test.ts and repository.test.ts. T10 belongs to a later milestone. Workspace commands, ownership and migration are tested in lib/storage/repository.test.ts, and names, examples and patches in lib/workspaces/. Task and note commands, conflicts and the note draft are tested in lib/tasks/ and lib/notes/. The scene catalog, crossfade steps and particle positions are tested in lib/scenes/, and the migration of settings in lib/storage/repository.test.ts. The sound catalog, mixes and the engine with a fake audio context are tested in lib/audio/.
 
 ## v0.1 browser checklist
 
@@ -63,8 +63,22 @@ Run by scripts against the production build in Edge on Windows on 2026-12-24.
 - [x] The board and an open note do not change while the timer ticks.
 - [ ] Drag and use the card menu on a real touch device.
 
+## Workspaces checklist
+
+Run by scripts against the production build in Edge on Windows on 2026-12-25.
+
+- [x] Create a workspace from Blank and from an example, rename, duplicate and delete it with the mouse and the keyboard.
+- [x] Switch between workspaces. Each one brings back its scene, lengths, sounds, tasks, notes and open windows, also after a reload.
+- [x] Switch during a session, after it and during its break. Time, task, credit and Mark done stay with the owner. The next session belongs to the open workspace.
+- [x] An open note is saved when another workspace opens, in the same tab and in another one.
+- [x] Delete the open workspace, the last one and one with a running session. Save a copy first, fail to save it, and restore it.
+- [x] Data and a backup from before workspaces open as Home.
+- [x] Two tabs show the same workspace. A read-only tab has no switcher.
+- [x] All sizes above, plus 320×640, 640×900, 768×1024, 1023×500, 1024×768 and 1280×720, also with 30 workspaces and the longest name.
+- [ ] Switch on a real touch device and with a screen reader.
+
 ## Later releases
 
-Block a media request during a session. Switch providers rapidly. Test two workspaces with identically named tasks. For optional sync, attempt cross-account reads and writes in disposable fixtures and verify access is denied.
+Block a media request during a session. Switch providers rapidly. For optional sync, attempt cross-account reads and writes in disposable fixtures and verify access is denied.
 
 Record browser, OS, viewport, task ID, steps, expected and actual results in [Status](STATUS.md). Distinguish automated, manual and untested scenarios. Aim to cover Chromium and WebKit before the pilot, then Firefox before v1.0.

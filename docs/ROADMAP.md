@@ -91,9 +91,9 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M4 and M5
 
-- [ ] **M6.1** Create, rename, duplicate and delete workspaces. Store scene, mix, timer defaults and panel preferences. Keep tasks and notes scoped by workspace ID.
-- [ ] **M6.2** Add Coding, Study and Reading examples with editable defaults. Switching during focus keeps the running interval and its original task owner intact.
-- [ ] **M6.3** Protect the last workspace. Preview affected records before deletion and offer export. Test missing media and stale preset references.
+- [x] **M6.1** Create, rename, duplicate and delete workspaces. Store scene, mix, timer defaults and panel preferences. Keep tasks and notes scoped by workspace ID.
+- [x] **M6.2** Add Coding, Study and Reading examples with editable defaults. Switching during focus keeps the running interval and its original task owner intact.
+- [x] **M6.3** Protect the last workspace. Preview affected records before deletion and offer export. Test missing media and stale preset references.
 
 **Exit condition** Switch between Study and Coding in one action. Returning restores the correct tasks, notes and preferences with no cross-workspace session credit.
 

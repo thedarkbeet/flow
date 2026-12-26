@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/workspaces/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
@@ -16,13 +16,13 @@ The application uses the root app/ directory, components/ui/, components/workspa
 | components/scenes/    | Scene rendering and weather lifecycle                     |
 | lib/scenes/           | Scene catalog, crossfade steps and particle positions     |
 | lib/audio/            | Sound catalog, audio engine and mixes                     |
-| lib/workspaces/       | Selection, ownership and preset application               |
+| lib/workspaces/       | Workspaces, their settings, names and examples            |
 
 Keep server-rendered markup deterministic. Read browser state after hydration, show a neutral loading state and prevent default settings from overwriting stored values before loading finishes. Start with a reducer and narrow subscriptions. Introduce Zustand only when shared consumers justify it. Never rerender the entire scene on each timer tick.
 
 ## Timer contract
 
-Use integer milliseconds internally. Model interval kind separately from status. Store a stable interval ID, kind, duration, workspace ID, optional task ID and timestamps. Snapshot the task and duration when starting. Before M6, use a stable default workspace ID.
+Use integer milliseconds internally. Model interval kind separately from status. Store a stable interval ID, kind, duration, workspace ID, optional task ID and timestamps. Snapshot the task and duration when starting.
 
 | State             | Event                | Result                                                                |
 | ----------------- | -------------------- | --------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ Reconcile expiry before processing any command. Ignore invalid transitions. Comp
 The reducer in lib/timer/timer.ts returns the new state and, once per completed focus session, a credit to record. Commands other than a start name the interval they were meant for, and a command for another interval is ignored. Also:
 
 - Skipping a break and ending it early both return to idle. Neither gives credit or asks for confirmation.
-- The count of completed focus sessions continues across days, resets and skipped breaks.
+- The count of completed focus sessions is kept for each workspace and continues across days, resets and skipped breaks.
 - A session can get its task later, with `set-task`. If it has already been completed, the credit is issued again and replaces the record with the same interval ID.
 - Focus can last 5 to 180 minutes, a long break 5 to 60 minutes, both in steps of 5. A short break lasts 1 to 30 minutes.
 - Only the components that show the time rerender each second. A small worker reports the end of an interval, because browsers delay timers of hidden pages by up to a minute. It loads with the page, so a session needs no network.
@@ -74,18 +74,29 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - A note is saved together with the text it started from. If the saved text is different by then, another tab changed it, and that version becomes a separate note. A blank note is not kept.
 - Neither the board nor a note changes when the timer ticks.
 
+## Workspaces
+
+- lib/workspaces/workspaces.ts describes a workspace: name, timer lengths, the chosen task or typed text, scene, weather, sound levels and open windows. lib/workspaces/settings.ts puts them beside what all workspaces share: the open workspace, notifications, volume and saved mixes.
+- All of this is one settings record, so opening, creating and deleting are atomic. Workspaces are created, renamed and deleted with commands. Everything else is a patch that names its workspace, so a late change cannot land in the workspace opened since. Changes for a workspace that another tab has deleted are dropped.
+- Everything from before workspaces belongs to the workspace with the ID `default`, named Home.
+- Tasks, notes, sessions and the session count carry a workspace ID. The order of tasks is separate for each workspace.
+- The active session belongs to the workspace where it was started, and opening another one does not change it. The hook in hooks/use-timer.ts gives the windows the open workspace, and the timer the owner of the session.
+- Deleting a workspace removes its tasks, notes and count in the same transaction. Completed sessions stay. The last workspace and the owner of a running or paused session are refused inside that transaction too.
+- A mix is shown as chosen only while it exists and has the same levels as the workspace. A scene that has left the catalog shows the default.
+- The open windows are React state, copied to the workspace when they change and read when a workspace opens or the page loads.
+
 ## Backup
 
-- lib/storage/backup.ts writes one JSON file with format version 1: settings, tasks, notes and completed sessions. It is not encrypted. The active session is not included.
-- A file is read in full before anything changes. One invalid record rejects the whole file. A file from a newer Flow gets its own message. The limit is 50 MB.
+- lib/storage/backup.ts writes one JSON file with format version 2: settings, tasks, notes and completed sessions. It is not encrypted. The active session is not included.
+- A file is read in full before anything changes. One invalid record rejects the whole file. A file from a newer Flow gets its own message. Version 1 has one session count and no workspaces, and is restored into Home. The limit is 50 MB.
 - Restoring writes a new database and switches to it only after success. The old database stays, as with Start fresh. On failure the new one is deleted.
 - Restoring is refused during a session, and backup is not available while saving does not work. Other tabs switch to the restored data by themselves.
 
 ## Persistence
 
-lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 4. Version 2 added the scene and the weather, version 3 the sounds, and version 4 the chosen task. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 5. Version 2 added the scene and the weather, version 3 the sounds, version 4 the chosen task, and version 5 workspaces. The timer is at version 2, which counts sessions for each workspace. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
 
-- **Several tabs.** Every change is applied to the saved data inside one transaction, which can cover a timer command, a task, a note and settings together, so all tabs can control the timer. BroadcastChannel tells the others to read again.
+- **Several tabs.** Every change is applied to the saved data inside one transaction, which can cover a timer command, a workspace, a task, a note and settings together, so all tabs can control the timer. BroadcastChannel tells the others to read again.
 - **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.
 - **Data cannot be read.** Nothing is overwritten. Start fresh creates a new database and stores its name in localStorage under flow:database. The old database stays as it is.
 
@@ -93,7 +104,7 @@ The rules below also apply to later milestones.
 
 Prefer IndexedDB for records that must change atomically. Keep one active interval per browser origin across workspaces. A transaction reads the latest revision, verifies ID and status, writes a completion keyed by interval ID and updates active state. Broadcast changes after commit. Other tabs refresh from storage. A stale action must not resurrect a completed session.
 
-- Settings store schema version, selected workspace, scene, weather, durations, sound levels, volume and mixes. The scene is an ID. If it has left the catalog, the default is shown and the saved ID stays.
+- Settings store schema version, open workspace, volume, mixes, notifications and the list of workspaces with their own settings. The scene is an ID. If it has left the catalog, the default is shown and the saved ID stays.
 - A completed focus record includes interval ID, workspace ID, optional task ID, duration and completion timestamp. Derive totals from records.
 - A workspace owns task and note IDs. A preset contains presentation choices and duration defaults only. Never copy private records when sharing a preset.
 - Store instants in UTC. Group history in the selected display timezone, initially the device timezone. Use the actual deadline when recovering a late completion.
