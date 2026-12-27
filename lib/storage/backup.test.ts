@@ -201,6 +201,22 @@ it("a backup from before workspaces is restored into Home", async () => {
   ]);
 });
 
+it("a backup from before music is restored without links", async () => {
+  const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));
+  const { settings: { music, workspaces, ...settings }, ...others } = file;
+  const backup = parseBackup(JSON.stringify({
+    ...others,
+    settings: {
+      ...settings,
+      schemaVersion: 5,
+      workspaces: workspaces.map(({ musicId, ...workspace }: Record<string, unknown>) => workspace),
+    },
+  }));
+
+  expect(music.links).toEqual([]);
+  expect(backup).toEqual(parseBackup(JSON.stringify(file)));
+});
+
 describe("t09: a file", () => {
   async function changed(change: (file: any) => void) {
     const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));

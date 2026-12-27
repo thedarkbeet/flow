@@ -3,23 +3,23 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M6 — Release v0.2 with reusable workspaces. Built and awaiting the owner's review. M0 to M5 are done
-- Next task: review of M6, then M7.1
-- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup and workspaces
+- Active milestone: M7 is built and waits for the review of the owner. M0 to M6 are done
+- Next task: apply the review of M7, then M8.1
+- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces and music
 
 ## Current objective
 
-Review the [workspaces](DESIGN.md#workspaces) that were built in M6.
+Get M7 reviewed and merged.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/, sounds in lib/audio/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/ and saving in lib/storage/.
 
 ## Design handoff
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -50,6 +50,10 @@ Read this before implementing or changing the design.
 | Workspaces: switcher, switching in a session, window, other states | L1 to L6 |
 | Workspaces: phone, tablet, short window | N1 to N9 |
 | Choices: place of the switcher, phone dock | P1 and P2, option A chosen in both |
+| Music: station, video, Focus, other states | Q1 to Q4 |
+| Music: phone, tablet, short window | R1 to R7 |
+| Choice: place of music | S1, option A chosen |
+| Spotify and the link field | T1 to T5 |
 
 **Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
 
@@ -61,9 +65,9 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] The owner reviews and merges the pull request with M6.
-- [ ] M7.1: decide with the owner whether music sources come next, because M8 does not need them.
-- [ ] Check by hand what scripts could not, listed in the last log entry.
+- [ ] Try Spotify with a signed-in account and music on a real phone.
+- [ ] Before a public release, settle the open risk of the Spotify widget terms, see [Security](SECURITY.md#music-providers).
+- [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
 
 ## Session entry point
@@ -258,6 +262,48 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 210 unit tests and build. Scripts drove the production build in Edge on Windows through the [workspaces checklist](TESTING.md#workspaces-checklist) and repeated the checks of the timer, scenes, sounds, tasks, notes, backup and storage, with a real five minute session and break. All passed. Two groups failed only while many ran at once: the tasks script passed twice alone, and the timer script had too strict a limit for the seconds of a break. Contrast is at least 4.5:1 except on the disabled Create and open button.
 - Not tested: a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, including sound with a locked screen, Safari and Firefox.
 - Next: apply the review of M6.
+
+### 2026-12-25 · M7 design · partial, awaiting review
+
+- The owner merged pull request 14 with M6 and has no remarks on it. The owner chose M7 as the next milestone.
+- Reviewed the rules of YouTube, Spotify and several radio stations and recorded them in [Security](SECURITY.md#music-providers). Added twelve screens for music to the same canvas on a new page. Approved screens were not changed, and the canvas has no comments. Recorded the proposal in [Design](DESIGN.md#music). No application code changed.
+- Checks: lint. Rendered every new screen in Edge and inspected it for cut text and overlaps. The stream of the example station answered over https. Contrast was not measured, because the screens use approved colors. The screens were not opened in the canvas itself.
+- Remaining: owner approval of the screens and of five points: the place of music (S1), own station addresses, YouTube with its pauses, Spotify as a link only, and files that are chosen again after a reload.
+- Next: apply the review, then M7.1.
+
+### 2026-12-25 · M7 design approved, M7.1 and M7.2 · partial
+
+- The owner approved Q1 to Q4, R1 to R7, option A of S1 and the recommendations, and asked for an embedded Spotify player with a link field and a refresh button. Added T1 to T5 to the canvas for this. Recorded a possible conflict with the Spotify widget terms in [Security](SECURITY.md#music-providers).
+- Added lib/music/ with link parsing, the list of links, the capabilities of each source and the player of stations and files. Settings moved to version 6, and older settings and backups are migrated. Nothing of this is visible yet. No dependencies were added.
+- Checks: lint, typecheck, unit tests and build. The scripts for workspaces, storage, tasks, notes, sounds and the timer passed against the production build in Edge, also with settings of version 5. The player alone was run in Edge and Chrome with a live station, files, damaged files, a missing station and one that sends nothing.
+- Found: headless Edge 159 starts live MP3 streams, the example station included, only after 47 to 58 seconds. Chrome starts them in less than 2, and Edge plays AAC and Ogg at once. The player now waits while data arrives. In a trial, reading the same streams through Media Source started them in Edge in less than 2 seconds. Add this with the Music page, for stations that allow cross-origin reading.
+- Remaining: approval of T1 to T5, the interface, the YouTube and Spotify players. The delay in Edge was not checked in an ordinary window.
+- Next: apply the review, then build the Music page.
+
+### 2026-12-25 · M7 design · done
+
+- The owner approved T1 to T5: the embedded Spotify player and the link field. T1 to T5 replace Add a link and its form where Q1, Q2, Q4 and R1 to R7 still show them.
+- Checks: lint. Documentation only.
+- Next: M7.1 and M7.2. Write a hook that owns the player of lib/music/player.ts above the windows, as hooks/use-sounds.ts does for sounds.
+
+### 2026-12-25 · M7.1 to M7.4 · partial, preparation only
+
+- No application code changed. Checked the provider interfaces before building the Music page.
+- Names: oEmbed of YouTube and Spotify allows cross-origin reading. A missing Spotify playlist answers 404 without that permission, so it looks like a network error. A missing YouTube video answers 400. The example station allows cross-origin reading, so it can use Media Source.
+- YouTube: errors 101 and 150 mean that embedding is not allowed, 100 that the video is missing or private, 153 that the referrer is missing. `onAutoplayBlocked` tells when the browser refused to play. An automatic start is allowed only while more than half of the player is visible.
+- Spotify: the iFrame API documents `ready`, `playback_started` and `playback_update`, but no error event, so a player that does not open has to be found by a time limit. `createController` documents no theme option.
+- Checks: lint. The players themselves were not run.
+- Next: M7.1 and M7.2. Write hooks/use-music.ts on the model of hooks/use-sounds.ts, then split the Sounds window into Ambient and Music.
+
+### 2026-12-26 · M7.1 to M7.5 · done, awaiting review
+
+- The Sounds window has a second page, Music: stations, own files, YouTube and Spotify, with a link field and a refresh button. One source plays at a time, beside ambient sounds. [Architecture](ARCHITECTURE.md#music) describes the parts. The data format did not change, and no dependencies were added.
+- Points that the design left open are listed in [Design](DESIGN.md#spotify-and-the-link-field). One narrows an approved rule: switching workspaces does not connect to YouTube or Spotify by itself.
+- Live MP3 stations are read through Media Source. In headless Edge the example station started in 1.4 seconds instead of about 50.
+- Found and fixed while checking: windows that overlapped only after their opening movement were not noticed, and in Focus the timer did not make room.
+- Checks: lint, typecheck, 287 unit tests and build. Scripts drove the production build through the [music checklist](TESTING.md#music-checklist) and repeated the checks of the timer, scenes, sounds, tasks, notes, storage and workspaces. All passed. Contrast is at least 4.5:1, apart from list rows that were scrolled partly out of sight and could not be measured. A real five minute session with a pause and reloads, and its break, ended within half a second of the deadline.
+- Not tested: Spotify with an account, an ordinary Edge window, a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, Safari and Firefox.
+- Next: apply the review of M7, then M8.1.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

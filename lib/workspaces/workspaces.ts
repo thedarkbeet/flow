@@ -37,6 +37,8 @@ export type WorkspaceSettings = {
   levels: Levels;
   /** Name of the saved mix that the levels come from. The mix may have changed since. */
   mix: string | null;
+  /** The chosen music link. It may have been removed since. */
+  musicId: string | null;
   panels: Panels;
 };
 
@@ -59,6 +61,7 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   weather: DEFAULT_WEATHER,
   levels: DEFAULT_SOUNDS.levels,
   mix: null,
+  musicId: null,
   panels: { tool: null, timerHidden: false, timerCollapsed: false },
 };
 
@@ -142,13 +145,14 @@ export function freeName(workspaces: Workspace[], name: string, ending = ""): st
 }
 
 /** Everything that a copy takes over. The task in the timer stays with the original. */
-export function copySettings({ durations, scene, weather, levels, mix, panels }: Workspace): Partial<WorkspaceSettings> {
+export function copySettings({ durations, scene, weather, levels, mix, musicId, panels }: Workspace): Partial<WorkspaceSettings> {
   return {
     durations,
     scene,
     weather,
     levels,
     mix,
+    musicId,
     panels,
   };
 }
@@ -173,6 +177,7 @@ export function isWorkspace(value: unknown): value is Workspace {
     && isWeather(value.weather)
     && isLevels(value.levels)
     && (value.mix === null || typeof value.mix === "string")
+    && (value.musicId === null || typeof value.musicId === "string")
     && isPanels(value.panels);
 }
 

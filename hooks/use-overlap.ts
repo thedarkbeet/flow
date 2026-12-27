@@ -26,11 +26,18 @@ export function useOverlap(
     const listener = () => check();
     const observer = new ResizeObserver(listener);
 
-    [first, second].forEach(ref => ref.current && observer.observe(ref.current));
+    const windows = [first.current, second.current].filter(element => element !== null);
+
+    windows.forEach((element) => {
+      observer.observe(element);
+      // An opening window is a little lower until it has risen.
+      element.addEventListener("transitionend", listener);
+    });
     window.addEventListener("resize", listener);
 
     return () => {
       observer.disconnect();
+      windows.forEach(element => element.removeEventListener("transitionend", listener));
       window.removeEventListener("resize", listener);
     };
   }, [first, second, active]);

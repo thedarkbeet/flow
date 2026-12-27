@@ -1,6 +1,8 @@
 import type { Mix, SoundSettings } from "@/lib/audio/mix";
+import type { MusicSettings } from "@/lib/music/music";
 
 import { DEFAULT_SOUNDS, findMix, sameLevels } from "@/lib/audio/mix";
+import { DEFAULT_MUSIC, findLink } from "@/lib/music/music";
 
 import type { Workspace, WorkspaceSettings } from "./workspaces";
 
@@ -12,6 +14,7 @@ export type SharedSettings = {
   notify: boolean;
   volume: number;
   mixes: Mix[];
+  music: MusicSettings;
 };
 
 export type Settings = SharedSettings & {
@@ -28,6 +31,7 @@ export type SettingsPatch = Partial<SharedSettings> & {
 export type OpenSettings = WorkspaceSettings & {
   notify: boolean;
   sounds: SoundSettings;
+  music: MusicSettings;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   notify: false,
   volume: DEFAULT_SOUNDS.volume,
   mixes: DEFAULT_SOUNDS.mixes,
+  music: DEFAULT_MUSIC,
   workspaces: [HOME],
 };
 
@@ -86,8 +91,8 @@ export function mergePatches(first: SettingsPatch, second: SettingsPatch): Setti
 }
 
 export function toOpenSettings(settings: Settings): OpenSettings {
-  const { id, name, levels, mix, ...workspace } = openWorkspace(settings);
-  const { notify, volume, mixes } = settings;
+  const { id, name, levels, mix, musicId, ...workspace } = openWorkspace(settings);
+  const { notify, volume, mixes, music } = settings;
   const sounds = { volume, levels, mixes, mix };
   const saved = mix === null
     ? undefined
@@ -97,7 +102,10 @@ export function toOpenSettings(settings: Settings): OpenSettings {
     ...workspace,
     levels,
     mix,
+    // The link may have been removed from another workspace.
+    musicId: findLink(music, musicId)?.id ?? null,
     notify,
+    music,
     // From another workspace the mix may have been deleted or saved with other levels.
     sounds: {
       ...sounds,

@@ -378,6 +378,73 @@
     }
   }
 
+  /* The same for the pages of sounds. */
+  @media (width < 40rem) {
+    .tool-window.sounds-window {
+      max-height: max(290px, 100dvh - var(--edge-top) - var(--timer-height) - 14px);
+    }
+  }
+
+  /* A tall player leaves room for the collapsed timer. */
+  @media (40rem <= width < 64rem) and (height >= 35rem) {
+    .tool-window.sounds-window {
+      max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - var(--dock-height) - 86px);
+    }
+  }
+
+  /* In Focus only the player stays, and Exit focus takes the place of the dock. */
+  @media (width < 40rem) {
+    .tool-window[data-in-focus="true"] {
+      right: var(--edge-x);
+      bottom: calc(var(--edge-bottom) + 72px);
+      left: var(--edge-x);
+      max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 152px);
+      border-width: 1px;
+      border-radius: 16px;
+    }
+  }
+
+  /* The official players. YouTube asks for at least 200 by 200 px, and recommends 480 by 270. */
+  .music-frame {
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .music-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    /* A page without a dark mode would get a white background. */
+    color-scheme: normal;
+  }
+  .music-frame[data-kind="none"] {
+    display: none;
+  }
+  .music-frame[data-kind="youtube"] {
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .music-frame[data-kind="spotify"] {
+    height: 352px;
+    background: var(--secondary);
+    border-radius: 12px;
+  }
+  @media (width < 40rem), (height < 35rem) {
+    .music-frame[data-kind="youtube"] {
+      height: max(200px, 56.25vw);
+      margin-inline: -20px;
+      aspect-ratio: auto;
+    }
+    .music-frame[data-kind="spotify"] {
+      height: 152px;
+    }
+  }
+  @media (width >= 40rem) and (height < 35rem) {
+    .music-frame[data-kind="youtube"] {
+      height: 200px;
+    }
+  }
+
   /* Height of the text, so that the row below it stays in sight. */
   .note-text {
     height: max(96px, 100dvh - var(--edge-top) - var(--timer-height) - 132px);
