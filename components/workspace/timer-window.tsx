@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Coffee, Copy, Pause, Play, Settings2, TriangleA
 import { useEffect, useRef } from "react";
 
 import type { TimerControls } from "@/hooks/use-timer";
+import type { WindowMove } from "@/hooks/use-windows";
 
 import { Button } from "@/components/ui/button";
 import { useRemainingSeconds } from "@/hooks/use-remaining-seconds";
@@ -15,7 +16,8 @@ import { ResetConfirmation, TimerActions } from "./timer-actions";
 import { TimerProgress } from "./timer-progress";
 import { TimerSettings } from "./timer-settings";
 import { TimerTask } from "./timer-task";
-import { windowSurface } from "./window";
+import { titleRow, windowSurface } from "./window";
+import { WindowHandle } from "./window-handle";
 
 const SETTINGS_ID = "timer-settings";
 
@@ -35,6 +37,9 @@ type TimerWindowProps = {
   resetButtonRef: Ref<HTMLButtonElement>;
   keepButtonRef: Ref<HTMLButtonElement>;
   notSavedRef: Ref<HTMLButtonElement>;
+  move: WindowMove;
+  /** The window is in use, so it comes to the front. */
+  onActivate: () => void;
   onToggleCollapsed: () => void;
   onToggleSettings: () => void;
   onHide: () => void;
@@ -62,6 +67,8 @@ export function TimerWindow({
   resetButtonRef,
   keepButtonRef,
   notSavedRef,
+  move,
+  onActivate,
   onToggleCollapsed,
   onToggleSettings,
   onHide,
@@ -91,6 +98,7 @@ export function TimerWindow({
     <section
       ref={ref}
       aria-label="Timer"
+      data-window="timer"
       data-shown={shown}
       className={cn(
         windowSurface,
@@ -99,15 +107,21 @@ export function TimerWindow({
         // On a phone the timer collapses but does not hide.
         !zen && "max-sm:visible! max-sm:opacity-100!",
       )}
+      onPointerDownCapture={onActivate}
+      onFocusCapture={onActivate}
       onFocus={onFocus}
       onBlur={onBlur}
     >
       <div
         className={cn(
+          titleRow,
           "relative z-10 flex shrink-0 items-center pr-1 transition-[height] duration-200 ease-flow",
           collapsed ? "h-13.5 gap-3 pl-5" : "h-12 pl-5 sm:pl-6",
         )}
+        onPointerDown={move.onPointerDown}
+        onDoubleClick={move.onDoubleClick}
       >
+        <WindowHandle name="timer" move={move} />
         {collapsed
           ? (
               <>

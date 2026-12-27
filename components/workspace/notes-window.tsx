@@ -46,6 +46,7 @@ export function NotesWindow({ controls, draft, titleRef, onOpenChange, ...state 
 
   return (
     <ToolWindow
+      tool="notes"
       title="Notes"
       className="[--tool-width:440px]"
       tall={note !== null}

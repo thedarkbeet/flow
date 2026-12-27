@@ -7,6 +7,7 @@ import { isMixes } from "@/lib/audio/mix";
 import { isMusicSettings } from "@/lib/music/music";
 import { isNote } from "@/lib/notes/notes";
 import { isTask } from "@/lib/tasks/tasks";
+import { migratePanels, toPanels } from "@/lib/windows/windows";
 import { DEFAULT_SETTINGS } from "@/lib/workspaces/settings";
 import { DEFAULT_WORKSPACE_ID } from "@/lib/workspaces/workspace-id";
 import { DEFAULT_WORKSPACE_SETTINGS, HOME, isWorkspace } from "@/lib/workspaces/workspaces";
@@ -19,9 +20,10 @@ export const TIMER_VERSION = 2;
 
 /**
  * Version 2 added the scene and the weather, version 3 the sounds, version 4
- * the task in the timer, version 5 workspaces and version 6 music.
+ * the task in the timer, version 5 workspaces, version 6 music and version 7
+ * several open windows with their places.
  */
-export const SETTINGS_VERSION = 6;
+export const SETTINGS_VERSION = 7;
 
 export type StoredSettings = Settings & { schemaVersion: number };
 
@@ -86,11 +88,7 @@ export function parseSettings(value: unknown): Settings {
       levels: workspace.levels,
       mix: workspace.mix,
       musicId: workspace.musicId,
-      panels: {
-        tool: workspace.panels.tool,
-        timerHidden: workspace.panels.timerHidden,
-        timerCollapsed: workspace.panels.timerCollapsed,
-      },
+      panels: toPanels(workspace.panels),
     })),
   };
 }
@@ -105,13 +103,23 @@ export function hasOldIntention(value: unknown): boolean {
 
 /** Brings older settings to the current version. The next save writes the result. */
 function migrateSettings(value: unknown): Record<string, unknown> {
-  if (isRecord(value) && value.schemaVersion === 5) {
+  if (isRecord(value) && (value.schemaVersion === 5 || value.schemaVersion === 6)) {
+    const beforeMusic = value.schemaVersion === 5;
+
     return {
       ...value,
-      music: DEFAULT_SETTINGS.music,
+      music: beforeMusic
+        ? DEFAULT_SETTINGS.music
+        : value.music,
       workspaces: Array.isArray(value.workspaces)
         ? value.workspaces.map(workspace => isRecord(workspace)
-            ? { ...workspace, musicId: DEFAULT_WORKSPACE_SETTINGS.musicId }
+            ? {
+                ...workspace,
+                musicId: beforeMusic
+                  ? DEFAULT_WORKSPACE_SETTINGS.musicId
+                  : workspace.musicId,
+                panels: migratePanels(workspace.panels),
+              }
             : workspace)
         : value.workspaces,
     };

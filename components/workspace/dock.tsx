@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { useRef } from "react";
 
 import type { TimerControls } from "@/hooks/use-timer";
+import type { ToolName } from "@/lib/windows/windows";
 
 import { Button } from "@/components/ui/button";
 import { useRemainingSeconds } from "@/hooks/use-remaining-seconds";
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { windowSurface } from "./window";
 import { WorkspaceMenu } from "./workspace-menu";
 
-/** Windows that open from the dock, one at a time. */
+/** Windows that open from the dock. */
 const TOOLS = [
   ["tasks", "Tasks"],
   ["notes", "Notes"],
@@ -22,13 +23,10 @@ const TOOLS = [
 
 export type DockTool = typeof TOOLS[number][0];
 
-/** Workspaces open from the menu of the workspace name. */
-export type Tool = DockTool | "workspaces";
-
 type DockProps = {
   shown: boolean;
   controls: TimerControls;
-  openTool: Tool | null;
+  openTools: ToolName[];
   /** Sound is on, also when its window is closed. */
   soundsPlaying: boolean;
   timerShown: boolean;
@@ -48,7 +46,7 @@ type DockProps = {
 export function Dock({
   shown,
   controls,
-  openTool,
+  openTools,
   soundsPlaying,
   timerShown,
   toolButtonRefs,
@@ -70,14 +68,14 @@ export function Dock({
       ref={dockRef}
       aria-label="Workspace"
       data-shown={shown}
-      data-tool={openTool !== null}
+      data-tool={openTools.length > 0}
       // A tab that only shows the timer does not offer the tools.
       data-tools={!controls.readOnly}
       className={cn(
         windowSurface,
         "dock presence absolute bottom-(--edge-bottom) left-(--edge-x) items-center p-1.25 max-sm:right-(--edge-x)",
         // On a phone an open sheet takes its place.
-        openTool && "max-sm:invisible",
+        openTools.length > 0 && "max-sm:invisible",
       )}
     >
       {!controls.readOnly && (
@@ -99,13 +97,13 @@ export function Dock({
           data-tool={tool}
           variant="ghost"
           size="dock"
-          aria-pressed={openTool === tool}
+          aria-pressed={openTools.includes(tool)}
           className="aria-pressed:bg-secondary"
           onClick={() => onToggleTool(tool)}
         >
           {name}
-          {openTool === tool && <DockMark />}
-          {tool === "sounds" && soundsPlaying && openTool !== tool && (
+          {openTools.includes(tool) && <DockMark />}
+          {tool === "sounds" && soundsPlaying && !openTools.includes(tool) && (
             <span className="dock-extra ml-1.5 text-ring max-sm:sr-only">On</span>
           )}
         </Button>

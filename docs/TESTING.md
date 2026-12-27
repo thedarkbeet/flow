@@ -92,6 +92,22 @@ Run by scripts against the production build on Windows on 2026-12-26. The rules 
 - [ ] Spotify with a signed-in account.
 - [ ] A real phone, Safari and Firefox.
 
+## Moving windows checklist
+
+Run by scripts against the production build in Edge on Windows on 2026-12-26.
+
+- [x] Open every tool. Each takes its usual place, a free one, or lies over the others in sight.
+- [x] Move with a mouse and with emulated touch, by the title and by the handle. A window stays on the screen and off the dock. Escape during a drag puts it back.
+- [x] Move with arrows, Shift and every item of the menu without a mouse. The new place is announced.
+- [x] The dock opens a window, brings a covered one to the front and closes it. Escape closes the window with the focus and returns to the dock.
+- [x] Places, order and open windows return after a reload, after switching workspaces and in a copy of a workspace.
+- [x] Change the size of the browser down to a phone and back. Nothing is lost.
+- [x] A player stays in front, and its frame does not load again when windows move or change their order. In Focus the timer and the player keep their places.
+- [x] Settings and backups from before open windows open with their one tool.
+- [x] Two tabs, a notice, blocked storage and a read-only tab.
+- [x] All sizes above, plus 1024×560, 1024×768, 1280×720 and 2560×1440. Layouts without moving behave as before.
+- [ ] Move windows on a real touch screen and with a screen reader.
+
 ## Later releases
 
 Block a media request during a session. Switch providers rapidly. For optional sync, attempt cross-account reads and writes in disposable fixtures and verify access is denied.

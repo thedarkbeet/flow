@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import type { ToolName, WindowLayout, WindowName } from "@/lib/windows/windows";
+
 import { SceneBackdrop } from "@/components/scenes/scene-backdrop";
 import { WeatherCanvas } from "@/components/scenes/weather-canvas";
 import { Button } from "@/components/ui/button";
@@ -13,13 +15,15 @@ import { useOverlap } from "@/hooks/use-overlap";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSounds } from "@/hooks/use-sounds";
 import { useTimer } from "@/hooks/use-timer";
+import { useWindows } from "@/hooks/use-windows";
 import { useZenControls } from "@/hooks/use-zen-controls";
 import { SOUNDS } from "@/lib/audio/catalog";
 import { findScene } from "@/lib/scenes/catalog";
 import { remainingMs } from "@/lib/timer/timer";
 import { cn } from "@/lib/utils";
+import { closeTools, closeWindow, DEFAULT_PANELS, forgetFound, isTool, openOnly, openWindow, placeWindow, raiseWindow, toPanels } from "@/lib/windows/windows";
 
-import type { Tool } from "./dock";
+import type { DockTool } from "./dock";
 import type { SoundsPage } from "./sounds-window";
 import type { WorkspacesView } from "./workspaces-window";
 
@@ -41,6 +45,9 @@ type Mode = "workspace" | "focus" | "zen";
 /** Below this width one panel shows at a time, and a tool is a sheet over the dock. */
 const PHONE = "(width < 40rem)";
 
+/** Several tools can be open, and every window can be moved. The same as movable: in globals.css. */
+const MOVABLE = "(width >= 64rem) and (height >= 35rem)";
+
 /** On a lower phone the open timer leaves too little room for a list. */
 const LOW_PHONE = "(width < 40rem) and (height < 700px)";
 
@@ -50,17 +57,16 @@ export function Workspace() {
   const scene = findScene(settings.scene);
   const reducedMotion = useReducedMotion();
   const phone = useMediaQuery(PHONE);
+  const movable = useMediaQuery(MOVABLE);
   const sounds = useSounds(settings.sounds, !readOnly);
   const music = useMusic(controls);
   const noteDraft = useNoteDraft(controls);
 
   const [mode, setMode] = useState<Mode>("workspace");
-  const [timerHidden, setTimerHidden] = useState(false);
-  const [timerCollapsed, setTimerCollapsed] = useState(false);
+  const [layout, setLayout] = useState<WindowLayout>(DEFAULT_PANELS);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resettingId, setResettingId] = useState<string | null>(null);
   const [noticeHidden, setNoticeHidden] = useState(false);
-  const [tool, setTool] = useState<Tool | null>(null);
   const [workspacesView, setWorkspacesView] = useState<WorkspacesView>({ type: "list" });
   const [shownId, setShownId] = useState<string | null>(null);
   const [sceneOpened, setSceneOpened] = useState(false);
@@ -68,13 +74,13 @@ export function Workspace() {
   /** The player of YouTube or Spotify was taken into Focus. */
   const [playerInFocus, setPlayerInFocus] = useState(false);
   const [playerWasOpen, setPlayerWasOpen] = useState(false);
-  const [toolCollapsed, setToolCollapsed] = useState(false);
+  const [collapsedTools, setCollapsedTools] = useState<ToolName[]>([]);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const [failedSceneId, setFailedSceneId] = useState<string | null>(null);
   const [sceneNoticeHidden, setSceneNoticeHidden] = useState(false);
 
-  // In a small window the timer and the open tool can cover each other. The one
-  // that was opened first then shows collapsed until the other one closes.
+  // Where windows do not move, the timer and the open tool can cover each other. The
+  // one that was opened first then shows collapsed until the other one closes.
   const [squeezed, setSqueezed] = useState<"timer" | "tool" | null>(null);
   const openedLast = useRef<"timer" | "tool">("timer");
 
@@ -115,18 +121,23 @@ export function Workspace() {
     && timer.interval.id === resettingId;
   const focusMode = mode === "focus";
   const zen = mode === "zen";
+  const timerHidden = !layout.open.includes("timer");
   const timerShown = focusMode || (mode === "workspace" && !timerHidden);
-  const toolShown = mode === "workspace" && tool !== null && !readOnly;
-  const tasksShown = toolShown && tool === "tasks";
-  const notesShown = toolShown && tool === "notes";
-  const sceneShown = toolShown && tool === "scene";
-  const workspacesShown = toolShown && tool === "workspaces";
+  const openTools = layout.open.filter(isTool);
+  const shownTools = mode !== "workspace" || readOnly
+    ? []
+    : movable
+      ? openTools
+      : openTools.slice(-1);
+  const toolShown = shownTools.length > 0;
   const playerOnly = focusMode && playerInFocus && music.frameOpen;
-  const soundsShown = playerOnly || (toolShown && tool === "sounds");
-  const timerIsCollapsed = timerCollapsed || ((toolShown || playerOnly) && squeezed === "timer");
+  const soundsShown = playerOnly || shownTools.includes("sounds");
+  const timerSqueezed = !movable && (toolShown || playerOnly) && squeezed === "timer";
+  const timerIsCollapsed = layout.timerCollapsed || timerSqueezed;
   const playerOpen = music.frameOpen && soundsPage === "music";
-  const toolIsCollapsed = toolCollapsed || (timerShown && squeezed === "tool");
+  const toolSqueezed = !movable && timerShown && squeezed === "tool";
   const timerOpen = timerShown && !timerIsCollapsed;
+  const isCollapsed = (tool: ToolName) => toolSqueezed || collapsedTools.includes(tool);
 
   // Only the tab that controls the timer has anything to save.
   const notSaved = problem !== null && !readOnly;
@@ -145,7 +156,27 @@ export function Workspace() {
   });
 
   // Providers want their players in sight, so out of sight they pause.
-  const playerInSight = playerOnly || (soundsShown && playerOpen && !(toolIsCollapsed && !phone));
+  const playerInSight = playerOnly || (soundsShown && playerOpen && !(isCollapsed("sounds") && !phone));
+
+  const windows = useWindows({
+    mainRef,
+    movable,
+    shown: [
+      // Focus also shows a hidden timer.
+      ...timerShown && timerHidden
+        ? ["timer" as const]
+        : [],
+      ...layout.open.filter(name => isTool(name)
+        ? shownTools.includes(name) || (playerOnly && name === "sounds")
+        : timerShown),
+    ],
+    // Nothing may cover a player.
+    pinned: playerInSight
+      ? "sounds"
+      : null,
+    places: layout.places,
+    onPlace: places => changeLayout(current => places.reduce((next, { name, place }) => placeWindow(next, name, place), current)),
+  });
 
   useEffect(() => music.embed.setCovered("window", !playerInSight), [music.embed, playerInSight]);
 
@@ -172,11 +203,11 @@ export function Workspace() {
     }
   }
 
-  useOverlap(timerWindowRef, tasksWindowRef, timerShown && tasksShown, squeeze);
-  useOverlap(timerWindowRef, notesWindowRef, timerShown && notesShown, squeeze);
-  useOverlap(timerWindowRef, sceneWindowRef, timerShown && sceneShown, squeeze);
-  useOverlap(timerWindowRef, workspacesWindowRef, timerShown && workspacesShown, squeeze);
-  useOverlap(timerWindowRef, soundsWindowRef, timerShown && soundsShown, squeeze);
+  useOverlap(timerWindowRef, tasksWindowRef, !movable && timerShown && shownTools.includes("tasks"), squeeze);
+  useOverlap(timerWindowRef, notesWindowRef, !movable && timerShown && shownTools.includes("notes"), squeeze);
+  useOverlap(timerWindowRef, sceneWindowRef, !movable && timerShown && shownTools.includes("scene"), squeeze);
+  useOverlap(timerWindowRef, workspacesWindowRef, !movable && timerShown && shownTools.includes("workspaces"), squeeze);
+  useOverlap(timerWindowRef, soundsWindowRef, !movable && timerShown && soundsShown, squeeze);
 
   // On a phone a sheet can take exactly the space below the timer.
   useEffect(() => {
@@ -200,16 +231,26 @@ export function Workspace() {
   // and a sheet on a phone never opens by itself.
   if (!loading && shownId !== workspace.id) {
     const { panels } = workspace;
+    const open = panels.open.filter(name => !isTool(name) || !isPhone());
+    // Restoring a backup can open another workspace, and the settings show the result.
+    const timerNeeded = timer.status !== "idle" || settingsOpen;
 
     setShownId(workspace.id);
-    setTool(tool === "workspaces"
-      ? tool
-      : rememberedTool());
-    setSceneOpened(sceneOpened || panels.tool === "scene");
-    // Restoring a backup can open another workspace, and the settings show the result.
-    setTimerHidden(panels.timerHidden && timer.status === "idle" && !settingsOpen);
-    setTimerCollapsed(panels.timerCollapsed && !settingsOpen);
-    setToolCollapsed(false);
+    setLayout({
+      open: [
+        ...timerNeeded && !open.includes("timer")
+          ? ["timer" as const]
+          : [],
+        ...open,
+        ...layout.open.includes("workspaces")
+          ? ["workspaces" as const]
+          : [],
+      ],
+      places: { ...panels.places, workspaces: layout.places.workspaces },
+      timerCollapsed: panels.timerCollapsed && !settingsOpen,
+    });
+    setSceneOpened(sceneOpened || panels.open.includes("scene"));
+    setCollapsedTools([]);
     setResettingId(null);
     setSqueezed(null);
   }
@@ -221,7 +262,7 @@ export function Workspace() {
   // Each change below removes the control that caused it, so the new state is
   // applied first and focus then moves to a control that is still visible.
   function enterFocus() {
-    const playerShown = soundsShown && playerOpen && !toolIsCollapsed;
+    const playerShown = soundsShown && playerOpen && !isCollapsed("sounds");
 
     flushSync(() => {
       setMode("focus");
@@ -229,11 +270,22 @@ export function Workspace() {
       setPlayerInFocus(playerShown || (isPhone() && music.frameOpen));
       setResettingId(null);
     });
+
+    if (timerHidden) {
+      windows.settle("timer");
+    }
+
     exitButtonRef.current?.focus();
   }
 
   function exitFocus() {
-    flushSync(() => setMode("workspace"));
+    flushSync(() => {
+      setMode("workspace");
+
+      if (timerHidden) {
+        changeLayout(current => forgetFound(current, "timer"));
+      }
+    });
     focusButtonRef.current?.focus();
   }
 
@@ -259,33 +311,54 @@ export function Workspace() {
     zenButtonRef.current?.focus();
   }
 
-  function rememberedTool(): Tool | null {
-    return isPhone()
-      ? null
-      : workspace.panels.tool;
+  /**
+   * Changes the windows on the page and what the workspace remembers of them.
+   * The two can differ: a phone opens no tools by itself, and a running session
+   * shows a hidden timer.
+   */
+  function changeLayout(update: (layout: WindowLayout) => WindowLayout) {
+    // Before the data is read, the change would replace what is saved.
+    if (loading) {
+      return;
+    }
+
+    setLayout(update);
+    controls.changePanels(panels => toPanels(update(panels)));
   }
 
-  /** The workspace opens with this tool next time. Its list is only passing by. */
-  function remember(next: Tool | null) {
-    if (next !== "workspaces" && !readOnly && next !== workspace.panels.tool) {
-      void controls.setPanels({ tool: next });
+  /** The window that is in use comes to the front. */
+  function activate(name: WindowName) {
+    if (movable) {
+      changeLayout(current => raiseWindow(current, name));
     }
   }
 
+  function focusTool(name: ToolName) {
+    ({
+      tasks: tasksTitleRef,
+      notes: notesTitleRef,
+      scene: sceneTitleRef,
+      sounds: soundsTitleRef,
+      workspaces: workspacesTitleRef,
+    })[name].current?.focus();
+  }
+
   /** What a tool needs from the timer on a phone. */
-  function squeezeFor(next: Tool, detailOpen: boolean): "timer" | null {
+  function squeezeFor(next: ToolName, detailOpen: boolean): "timer" | null {
     return ((next === "notes" || next === "workspaces" || next === "sounds") && detailOpen && isPhone()) || ((next === "tasks" || next === "workspaces" || next === "sounds") && window.matchMedia(LOW_PHONE).matches)
       ? "timer"
       : null;
   }
 
-  function openTool(next: Tool, view: WorkspacesView = { type: "list" }) {
+  function openTool(next: ToolName, view: WorkspacesView = { type: "list" }) {
     openedLast.current = "tool";
-    remember(next);
     flushSync(() => {
       setMode("workspace");
-      setTool(next);
-      setToolCollapsed(false);
+      // The list of workspaces is only passing by, and the tool below it returns.
+      changeLayout(current => movable || next === "workspaces"
+        ? openWindow(current, next)
+        : openOnly(current, next));
+      setCollapsedTools(collapsedTools.filter(name => name !== next));
       setWorkspacesView(view);
       setSqueezed(squeezeFor(next, next === "workspaces"
         ? view.type !== "list"
@@ -301,45 +374,49 @@ export function Workspace() {
         setSettingsOpen(false);
       }
     });
+    windows.settle(next);
 
     // The name field of a new workspace has taken the focus.
-    if (view.type === "new") {
-      return;
+    if (view.type !== "new") {
+      focusTool(next);
     }
-
-    ({
-      tasks: tasksTitleRef,
-      notes: notesTitleRef,
-      scene: sceneTitleRef,
-      sounds: soundsTitleRef,
-      workspaces: workspacesTitleRef,
-    })[next].current?.focus();
   }
 
-  function closeTool() {
-    const button = tool && {
+  function closeTool(name: ToolName) {
+    const button = {
       tasks: tasksButtonRef,
       notes: notesButtonRef,
       scene: sceneButtonRef,
       sounds: soundsButtonRef,
       workspaces: workspaceButtonRef,
-    }[tool];
-
-    // The list of workspaces took the place of another tool, which now returns.
-    const next = tool === "workspaces"
-      ? rememberedTool()
-      : null;
-
-    if (tool !== "workspaces") {
-      remember(null);
-    }
+    }[name];
 
     flushSync(() => {
-      setTool(next);
-      setWorkspacesView({ type: "list" });
+      changeLayout(current => movable || name === "workspaces"
+        ? closeWindow(current, name)
+        : closeTools(current));
+
+      if (name === "workspaces") {
+        setWorkspacesView({ type: "list" });
+      }
+
       setSqueezed(null);
     });
-    button?.current?.focus();
+    button.current?.focus();
+  }
+
+  /** A word in the dock opens its window, brings it to the front or closes it. */
+  function toggleTool(name: DockTool) {
+    if (!shownTools.includes(name)) {
+      openTool(name);
+    }
+    else if (windows.isCovered(name)) {
+      activate(name);
+      focusTool(name);
+    }
+    else {
+      closeTool(name);
+    }
   }
 
   /** On a phone the sheet would cover the workspace that it opens. */
@@ -347,7 +424,7 @@ export function Workspace() {
     void controls.openWorkspace(id);
 
     if (isPhone()) {
-      flushSync(() => setTool(null));
+      flushSync(() => changeLayout(current => closeWindow(current, "workspaces")));
       workspaceButtonRef.current?.focus();
     }
   }
@@ -355,7 +432,7 @@ export function Workspace() {
   /** A new workspace starts without open tools. */
   function showNewWorkspace() {
     flushSync(() => {
-      setTool(null);
+      changeLayout(current => closeWindow(current, "workspaces"));
       setWorkspacesView({ type: "list" });
       setSqueezed(null);
     });
@@ -370,13 +447,19 @@ export function Workspace() {
     }
   }
 
-  function toggleToolCollapsed() {
-    if (toolIsCollapsed) {
+  function toggleToolCollapsed(name: ToolName) {
+    const collapsed = isCollapsed(name);
+    const others = collapsedTools.filter(other => other !== name);
+
+    if (collapsed) {
       openedLast.current = "tool";
       setSqueezed(null);
     }
 
-    setToolCollapsed(!toolIsCollapsed);
+    windows.keepTitle(name);
+    setCollapsedTools(collapsed
+      ? others
+      : [...others, name]);
   }
 
   /** Choosing the scene that failed tries it again. */
@@ -395,8 +478,8 @@ export function Workspace() {
       setSqueezed(null);
     }
 
-    setTimerCollapsed(!timerIsCollapsed);
-    void controls.setPanels({ timerCollapsed: !timerIsCollapsed });
+    windows.keepTitle("timer");
+    changeLayout(current => ({ ...current, timerCollapsed: !timerIsCollapsed }));
   }
 
   function toggleSettings() {
@@ -407,29 +490,41 @@ export function Workspace() {
     setSqueezed(null);
 
     if (isPhone()) {
-      remember(null);
-      setTool(null);
+      changeLayout(closeTools);
     }
   }
 
   function hideTimer() {
-    void controls.setPanels({ timerHidden: true });
     flushSync(() => {
-      setTimerHidden(true);
+      changeLayout(current => closeWindow(current, "timer"));
       setSqueezed(null);
     });
     timerButtonRef.current?.focus();
   }
 
   function toggleTimer() {
-    if (!timerHidden) {
+    if (!timerHidden && !windows.isCovered("timer")) {
       hideTimer();
       return;
     }
 
     openedLast.current = "timer";
-    void controls.setPanels({ timerHidden: false });
-    flushSync(() => setTimerHidden(false));
+    flushSync(() => changeLayout(current => movable
+      ? openWindow(current, "timer")
+      // It stays behind the tool, which is the one that shows here.
+      : {
+          ...current,
+          // Another tab may have shown it already.
+          open: [
+            "timer",
+            ...current.open.filter(isTool),
+          ],
+        }));
+
+    if (timerHidden) {
+      windows.settle("timer");
+    }
+
     (titleRef.current ?? collapseButtonRef.current)?.focus();
   }
 
@@ -467,10 +562,9 @@ export function Workspace() {
   }
 
   function showNotice() {
-    remember(null);
     flushSync(() => {
       setNoticeHidden(false);
-      setTool(null);
+      changeLayout(closeTools);
       setSqueezed(null);
     });
     noticeTitleRef.current?.focus();
@@ -503,14 +597,19 @@ export function Workspace() {
       return;
     }
 
-    if (confirmingReset && timerOpen) {
+    const focused = shownTools.find(name => document.activeElement?.closest(`[data-window="${name}"]`));
+
+    if (movable && focused) {
+      closeTool(focused);
+    }
+    else if (confirmingReset && timerOpen) {
       cancelReset();
     }
     else if (settingsOpen && timerOpen && !focusMode && !readOnly) {
       closeSettings();
     }
-    else if (toolShown) {
-      closeTool();
+    else if (!movable && toolShown) {
+      closeTool(shownTools[0]!);
     }
     else if (zen && !zenControls.visible) {
       zenControls.wake();
@@ -530,6 +629,15 @@ export function Workspace() {
 
     return () => window.removeEventListener("keydown", listener);
   }, []);
+
+  const getToolState = (name: ToolName, shown = shownTools.includes(name)) => ({
+    shown,
+    collapsed: shown && isCollapsed(name),
+    move: windows.getMove(name),
+    onActivate: () => activate(name),
+    onToggleCollapsed: () => toggleToolCollapsed(name),
+    onHide: () => closeTool(name),
+  });
 
   return (
     <main ref={mainRef} className="relative h-dvh overflow-clip">
@@ -566,6 +674,8 @@ export function Workspace() {
         resetButtonRef={resetButtonRef}
         keepButtonRef={keepButtonRef}
         notSavedRef={notSavedRef}
+        move={windows.getMove("timer")}
+        onActivate={() => activate("timer")}
         onToggleCollapsed={toggleTimerCollapsed}
         onToggleSettings={toggleSettings}
         onHide={hideTimer}
@@ -579,7 +689,7 @@ export function Workspace() {
         data-shown={focusMode}
         className={cn(
           windowSurface,
-          "presence absolute right-(--edge-x) flex p-1.25 max-sm:bottom-(--edge-bottom) max-sm:left-(--edge-x) sm:top-(--edge-top)",
+          "presence absolute flex right-(--edge-x) p-1.25 max-sm:bottom-(--edge-bottom) max-sm:left-(--edge-x) sm:top-(--edge-top) movable:top-auto movable:right-auto movable:bottom-(--edge-bottom) movable:left-(--edge-x)",
         )}
       >
         <Button ref={exitButtonRef} variant="ghost" size="dock" className="max-sm:flex-1 sm:h-11" onClick={exitFocus}>
@@ -589,9 +699,7 @@ export function Workspace() {
       <Dock
         shown={mode === "workspace"}
         controls={controls}
-        openTool={toolShown
-          ? tool
-          : null}
+        openTools={shownTools}
         soundsPlaying={sounds.playing || music.playing}
         timerShown={!timerHidden}
         toolButtonRefs={{
@@ -604,9 +712,7 @@ export function Workspace() {
         timerButtonRef={timerButtonRef}
         focusButtonRef={focusButtonRef}
         zenButtonRef={zenButtonRef}
-        onToggleTool={next => toolShown && tool === next
-          ? closeTool()
-          : openTool(next)}
+        onToggleTool={toggleTool}
         onCreateWorkspace={() => openTool("workspaces", { type: "new" })}
         onManageWorkspaces={() => openTool("workspaces")}
         onToggleTimer={toggleTimer}
@@ -617,11 +723,8 @@ export function Workspace() {
         <TasksWindow
           ref={tasksWindowRef}
           controls={controls}
-          shown={tasksShown}
-          collapsed={tasksShown && toolIsCollapsed}
+          {...getToolState("tasks")}
           titleRef={tasksTitleRef}
-          onToggleCollapsed={toggleToolCollapsed}
-          onHide={closeTool}
         />
       )}
       {!readOnly && (
@@ -629,11 +732,8 @@ export function Workspace() {
           ref={notesWindowRef}
           controls={controls}
           draft={noteDraft}
-          shown={notesShown}
-          collapsed={notesShown && toolIsCollapsed}
+          {...getToolState("notes")}
           titleRef={notesTitleRef}
-          onToggleCollapsed={toggleToolCollapsed}
-          onHide={closeTool}
           onOpenChange={noteOpen => setSqueezed(current => isPhone()
             ? squeezeFor("notes", noteOpen)
             : current)}
@@ -642,16 +742,13 @@ export function Workspace() {
       {!readOnly && (
         <SceneWindow
           ref={sceneWindowRef}
-          shown={sceneShown}
-          collapsed={sceneShown && toolIsCollapsed}
+          {...getToolState("scene")}
           withPictures={sceneOpened}
           sceneId={scene.id}
           failedSceneId={failedSceneId}
           weather={settings.weather}
           reducedMotion={reducedMotion}
           titleRef={sceneTitleRef}
-          onToggleCollapsed={toggleToolCollapsed}
-          onHide={closeTool}
           onChooseScene={chooseScene}
           onChangeWeather={controls.setWeather}
         />
@@ -659,18 +756,16 @@ export function Workspace() {
       {!readOnly && (
         <SoundsWindow
           ref={soundsWindowRef}
-          shown={soundsShown}
-          collapsed={soundsShown && toolIsCollapsed}
+          {...getToolState("sounds", soundsShown)}
           page={soundsPage}
           playerOnly={playerOnly}
           sounds={settings.sounds}
           controls={sounds}
           music={music}
           titleRef={soundsTitleRef}
-          onToggleCollapsed={toggleToolCollapsed}
           onHide={playerOnly
             ? hidePlayer
-            : closeTool}
+            : () => closeTool("sounds")}
           onChange={controls.setSounds}
           onChangePage={setSoundsPage}
         />
@@ -680,11 +775,8 @@ export function Workspace() {
           ref={workspacesWindowRef}
           controls={controls}
           view={workspacesView}
-          shown={workspacesShown}
-          collapsed={workspacesShown && toolIsCollapsed}
+          {...getToolState("workspaces")}
           titleRef={workspacesTitleRef}
-          onToggleCollapsed={toggleToolCollapsed}
-          onHide={closeTool}
           onChangeView={changeWorkspacesView}
           onOpenWorkspace={chooseWorkspace}
           onCreated={showNewWorkspace}
@@ -697,6 +789,7 @@ export function Workspace() {
         visible={zenControls.visible}
         onExit={exitZen}
       />
+      <p role="status" className="sr-only">{windows.message}</p>
       {/* Always present, so that screen readers notice when a message appears. */}
       <div role="status">
         {noticeShown && (

@@ -109,6 +109,17 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Exit condition** Every exposed source passes its own smoke test. Document deferred sources explicitly. Never make a provider account mandatory for the timer.
 
+## MW · Movable windows
+
+**Requires** M7. The owner moved it from the backlog ahead of M8 on 2026-12-26
+
+- [x] **MW.1** Design moving and several open windows on the canvas. The owner approves the screens and the rules in [Design](DESIGN.md#moving-windows).
+- [x] **MW.2** Let several tools stay open. Save the open windows, their order and places for each workspace, with a migration of settings and backups.
+- [x] **MW.3** Move windows with a pointer, the menu and the keyboard. Keep them on the screen and off the dock at every size.
+- [x] **MW.4** Keep players in front and adapt Focus. Verify every layout, reload, switching workspaces and old backups.
+
+**Exit condition** Every window can be placed without a mouse, none can get lost, and layouts without moving behave as before.
+
 ## M8 · Release v0.3 and validate with friends
 
 **Requires** M6, M7 optional
@@ -144,5 +155,5 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 - Expand the scene collection with Rainy Tokyo, Calgary Downtown, Space Station, Cozy Workspace and Japanese Countryside. Prioritize based on pilot choices.
 - Try fog, leaves, fireflies and day/night variants within the established rendering budget.
-- Add movable windows, which the owner has approved for a later release. Consider subtasks, estimates, stopwatch, automatic cycles, a command palette and installable offline support individually.
+- Consider subtasks, estimates, stopwatch, automatic cycles, a command palette and installable offline support individually.
 - Public presets should contain allowlisted presentation settings only. Shared rooms, synced timers and native companions each need separate scoping.

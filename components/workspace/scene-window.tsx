@@ -44,7 +44,7 @@ export function SceneWindow({
   const weatherTitleId = useId();
 
   return (
-    <ToolWindow title="Scene" className="[--tool-width:468px]" {...state}>
+    <ToolWindow tool="scene" title="Scene" className="[--tool-width:468px]" {...state}>
       <div className="flex flex-col gap-4 px-5 pt-3 pb-3.5 max-sm:pb-6">
         <div className="grid grid-cols-3 gap-2.5">
           {SCENES.map(scene => (

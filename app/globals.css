@@ -9,6 +9,9 @@
 /* Short windows where the dock has two rows. The timer gets smaller, so that its main button stays in sight. */
 @custom-variant short (@media (40rem <= width < 64rem) and (height < 35rem));
 
+/* Room to move windows. Everywhere else they keep their places. */
+@custom-variant movable (@media (width >= 64rem) and (height >= 35rem));
+
 /* Too low for a table with a question under it. */
 @custom-variant low (@media (height < 35rem));
 
@@ -20,6 +23,7 @@
   --foreground: #eef3fb;
   --card: rgba(12, 18, 31, 0.84);
   --card-foreground: #eef3fb;
+  --card-solid: #0c121f;
   --popover: rgba(12, 18, 31, 0.84);
   --menu: #151e30;
   --drag: #202b42;
@@ -105,6 +109,7 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-card-solid: var(--card-solid);
   --color-popover: var(--popover);
   --color-menu: var(--menu);
   --color-drag: var(--drag);
@@ -140,6 +145,7 @@
 
   --shadow-menu: 0 16px 40px rgba(2, 5, 12, 0.6);
   --shadow-window: 0 16px 40px rgba(2, 5, 12, 0.42);
+  --shadow-moving: 0 24px 56px rgba(2, 5, 12, 0.6);
   --ease-flow: cubic-bezier(0.2, 0, 0, 1);
   --breakpoint-ultrawide: 160rem;
 }
@@ -351,7 +357,7 @@
       top: var(--edge-top);
       bottom: auto;
       left: calc(var(--edge-x) + 440px);
-      width: auto;
+      width: calc(100vw - 2 * var(--edge-x) - 440px);
       max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - var(--dock-height) - 16px);
     }
   }

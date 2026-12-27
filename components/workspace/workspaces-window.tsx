@@ -113,6 +113,7 @@ export function WorkspacesWindow({ controls, view, titleRef, onChangeView, onOpe
   const shared = {
     ...state,
     titleRef,
+    tool: "workspaces" as const,
     name: "workspaces",
     className: "workspaces-window [--tool-width:440px]",
   };

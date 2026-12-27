@@ -63,6 +63,7 @@ The values below come from round 2. [Variables](#variables) completes the set. S
 | Window | `rgba(12, 18, 31, 0.84)`, no blur | Approved |
 | Window border | 1 px `rgba(164, 190, 235, 0.24)` | Approved |
 | Window corners and shadow | 16 px, `0 16px 40px rgba(2, 5, 12, 0.42)` | Approved |
+| Shadow of a window while it moves | `0 24px 56px rgba(2, 5, 12, 0.6)` | Approved in U3 |
 | Raised area | `rgba(150, 180, 235, 0.12)`, 12 px corners | Approved |
 | Text and muted text | `#eef3fb`, `#b3c0d6` | Approved |
 | Accent, text on it, accent as text | `#4f8fff`, `#050d1c`, `#8db8ff` | Approved |
@@ -77,6 +78,7 @@ The values below come from round 2. [Variables](#variables) completes the set. S
 | background | `#0a101d` | Page behind the scene. Each scene also records its own fallback color |
 | foreground, card-foreground, popover-foreground, secondary-foreground, accent-foreground | `#eef3fb` | Text |
 | card, popover | `rgba(12, 18, 31, 0.84)` | Windows |
+| card-solid (new) | `#0c121f` | A window that lies over another |
 | secondary, muted | `rgba(150, 180, 235, 0.12)` | Raised areas, secondary buttons, fields |
 | accent | `rgba(150, 180, 235, 0.2)` | Hover on a raised area. Not the brand accent |
 | muted-foreground | `#b3c0d6` | Secondary text and quiet icons |
@@ -168,6 +170,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
 | Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, T1 to T5, option A of S1 |
+| Moving windows | MW | Approved, U1 to U7, see [below](#moving-windows) |
 | History list and totals | M8 | Open |
 
 ## Interaction patterns
@@ -179,7 +182,7 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 | Session completion | The message replaces the digits and stays until the person acts | Approved in E3 and E5 |
 | Changing modes | See below, F6 is a working prototype | Approved |
 | Opening panels | A window fades in and rises 8 px, and fades out in place. Focus moves to its title, and returns to the control that opened it | Approved |
-| Escape | Closes one thing at a time: confirmation, timer settings, Scene window, then Focus. It never hides the timer. In Zen it first shows the controls and then leaves | Approved |
+| Escape | Closes one thing at a time: confirmation, timer settings, tool window, then Focus. Where windows move, it closes the tool that holds the focus and no other. It never hides the timer. In Zen it first shows the controls and then leaves | Approved |
 | Changing scenes | Crossfade once the new image has loaded. The old scene stays until then | Approved |
 | Problems | See [notices](#notices) | Approved |
 
@@ -189,7 +192,7 @@ Behavior already required by the [Product brief](PRODUCT.md) applies in every di
 | --- | --- | --- | --- |
 | Stays | Everything | Timer window in the same place, collapse, Pause or Resume | Scene and weather |
 | Leaves | | Dock, Scene window, timer settings, hide, Reset | Every window |
-| Appears | | Exit focus: top right, on a phone in place of the dock | Zen controls at the bottom |
+| Appears | | Exit focus: in place of the dock where windows move and on a phone, otherwise top right | Zen controls at the bottom |
 
 - What stays does not move. The rest fades, and Pause widens into the space of Reset.
 - Leaving a mode restores the windows that were open before it. A hidden timer appears in Focus and hides again afterwards.
@@ -214,7 +217,7 @@ The Scene window uses the same corner as notices. While it is open, a saving pro
 
 ### Sounds
 
-**Approved, H1 to H3.** The window sits in the same corner as Scene, so opening one closes the other.
+**Approved, H1 to H3.** The window sits in the same corner as Scene. In layouts [without moving](#moving-windows), opening one closes the other.
 
 - Saved mixes are buttons above the sliders. The selected one has a delete button. Changing a level clears the selection.
 - A level of zero reads Off. A failed sound shows its message and Try again in place of its slider.
@@ -233,7 +236,7 @@ The design did not define these points, and they were chosen while building:
 
 **Approved, I1 to I6, J1 to J6 and option A of K1.** K2 was not chosen.
 
-- The board stands to the right of the timer. Where three columns do not fit, it shows one column and a switch. Notes share the corner with Scene and Sounds. One tool is open at a time.
+- The board stands to the right of the timer. Where three columns do not fit, it shows one column and a switch. Notes share the corner with Scene and Sounds. One tool is open at a time in layouts [without moving](#moving-windows).
 - A card has a button that completes it and a menu with every other action, moves included. Dragging is an addition for a mouse.
 - Text typed in the timer becomes a task in In Progress on Start. The existing intention becomes the first task and stays chosen in the timer.
 - A task is archived first and deleted only from the archive.
@@ -381,6 +384,52 @@ The design did not define these points, and they were chosen while building:
 - In a short window the Sounds window has no collapse button, and the page buttons take the place of the title.
 - The line about previews is not shown on a phone and in a short window, as in T3 and T4.
 
+### Moving windows
+
+**Approved, U1 to U7.** U7 is a working prototype.
+
+**Several windows**
+
+- Every tool of the dock can be open at the same time. This replaces the rule that opening one closes another.
+- A window opens in its usual place. If that is taken, it takes the nearest free one. If nothing is free, it opens over the others, 32 px up and to the left.
+- The active window is in front. A window that lies over another is solid `#0c121f`, because text would show through.
+- Pressing a word in the dock opens its window, brings it to the front if another covers it, or closes it.
+- Windows no longer collapse each other here. In the layouts without moving they still do.
+
+**Moving**
+
+- The title row moves the window. A handle with six dots, taken from D4, shows this. The timer moves too. The dock and notices do not.
+- A window stays 12 px inside the screen and beside the dock. While it moves, its border is lighter and its shadow deeper.
+- A press on the handle opens a menu: four corners, Usual place and All to usual places. This serves everyone who cannot drag. A double-click on the title row is Usual place.
+- With the handle in focus, arrows move by 16 px, with Shift by 64 px, and the new place is read aloud. Escape during a drag puts the window back.
+- Windows cannot be resized and do not snap.
+
+**What stays**
+
+- Places, open windows and their order belong to the workspace and return after a reload. A copy of a workspace takes them over.
+- A place is measured from the nearest edges, so that a window in a corner stays there when the browser changes its size. A place that does not fit is moved for display only.
+
+**Other rules that change**
+
+- A window with a YouTube or Spotify player stays in front of all others, because nothing may cover the player.
+- Focus keeps the timer and the player where they were put, and both can be moved. Exit focus takes the place of the dock instead of the top right, where a window can now stand.
+- Escape closes the window that holds the focus.
+- Moving works from 1024 px wide and 560 px high. Phones, upright tablets and low windows stay as they are.
+
+The design did not define these points, and they were chosen while building:
+
+- A place that Flow found is kept through a reload and forgotten when the window closes. A place that a person chose is kept after closing too.
+- Usual place can put a window over another. All to usual places arranges the open windows beside each other, the timer first.
+- A window in the middle of the screen keeps its title in place when it collapses. One that rests at the bottom stays at the bottom.
+- After a reload tools are expanded, as before. Only the timer stays collapsed.
+- The Workspaces window opens beside the others and stays open when the workspace changes. Its place is not saved.
+- In layouts without moving only the front tool shows. Opening another replaces all of them. Changing the size of the browser alone loses nothing.
+- Notices still wait until no tool is open, and Not saved closes the tools to show one. The timer steps aside from a notice only while it is there.
+- A window covered only by a player closes from the dock, because it cannot come in front.
+- With the focus outside the tools, Escape closes none of them. In Focus it leaves Focus.
+- The menu of the handle can cover a player, which then pauses, as under any other menu.
+- In a read-only tab the timer can be moved, but its place is not saved.
+
 ## Layouts
 
 **Approved.** Positions follow the size of the window, not the device.
@@ -394,7 +443,7 @@ The design did not define these points, and they were chosen while building:
 | 2560 px and wider | 320 at the sides, 120 at the top and 72 at the bottom | Timer 536 px wide. Tools stay closer to the center | D4 |
 | Under 560 px high, 640 px or wider | 12 | Under 1024 px the dock has two rows. A tool opens to the right of the dock. The timer collapses if the two would overlap | G9, G10 |
 
-A window taller than the free space scrolls inside. If the timer and Scene would overlap at any size, the one opened first shows collapsed until the other closes. A laptop at 200% zoom gets the short layout.
+A window taller than the free space scrolls inside. From 1024 px wide and 560 px high, windows [move](#moving-windows) and can cover each other. In the other layouts, if the timer and Scene would overlap, the one opened first shows collapsed until the other closes. A laptop at 200% zoom gets the short layout.
 
 ## Review and handoff checklist
 
@@ -462,3 +511,4 @@ Keyboard use, screen readers, touch and real zoom still have to be tested in the
 | 2026-12-25 | A person can add the https address of a station | Flow has no station list to maintain, and few stations allow being listed | |
 | 2026-12-25 | Own files are not copied into the browser | They can be large. The price is choosing them again after a reload | |
 | 2026-12-25 | All tabs show the same workspace | Scene and settings already work this way | |
+| 2026-12-26 | Several windows open at once, and all of them move, U1 to U7 | The owner approved the screens and rules. Supersedes one open tool at a time and Exit focus at the top right in these layouts | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow) |

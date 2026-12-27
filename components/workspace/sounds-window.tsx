@@ -47,6 +47,7 @@ export function SoundsWindow({ page, playerOnly, sounds, controls, music, onChan
 
   return (
     <ToolWindow
+      tool="sounds"
       title={playerOnly && link
         ? link.name
         : "Sounds"}
