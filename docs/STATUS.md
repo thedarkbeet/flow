@@ -3,17 +3,17 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: MW, movable windows. M0 to M7 are done
-- Next task: MW.2, start with the format of open windows in lib/workspaces/workspaces.ts
-- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces and music
+- Active milestone: M8, history and pilot. M0 to M7 and MW are done
+- Next task: M8.1, start with a pure function in lib/ that groups completed sessions by local day
+- Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces, music and movable windows
 
 ## Current objective
 
-Build movable windows, MW.2 to MW.4, on the branch movable-windows.
+Show history and totals, M8.1 and M8.2. The history list has no approved design yet, so screens go to the canvas before its interface is built.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/, window places in lib/windows/ and saving in lib/storage/.
 
 ## Design handoff
 
@@ -68,6 +68,7 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 - [x] Try Spotify with a signed-in account. The owner did this on 2026-12-26 and it works.
 - [ ] Try music on a real phone.
+- [ ] Move windows on a real touch screen.
 - [ ] Before a public release, settle the open risk of the Spotify widget terms, see [Security](SECURITY.md#music-providers).
 - [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
@@ -313,6 +314,14 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Added page Round 8 to the canvas: U1 to U7, with a working prototype in U7. The rules are in [Design](DESIGN.md#moving-windows). The owner approved all of it. No application code changed.
 - Checks: every screen was rendered for overflow. A script drove the prototype in Edge: dragging, the edges and the dock, order, the dock buttons, the menu, the keyboard and Escape.
 - Next: MW.2. Start with the format of open windows in lib/workspaces/workspaces.ts.
+
+### 2026-12-26 · MW.2 to MW.4 · done
+
+- Several tools stay open, and every window moves with a pointer, a menu and the keyboard. Each workspace saves its open windows, their order and places in settings version 7. Older settings and backups are migrated. Players stay in front, and Focus keeps the places. Points chosen while building are in [Design](DESIGN.md#moving-windows).
+- Checks: lint, typecheck, 320 unit tests and build. Scripts ran every checklist of [Testing](TESTING.md) that they cover against the production build in Edge, about 1,580 checks in 78 parts at all sizes, with contrast, and YouTube, Spotify, radio and files with the real services in Edge and Chrome. A real focus session and break ran on a real clock. One old check failed now and then because it read the digits and the tab title in two steps. It now reads both at once and passed five runs in a row.
+- After a very fast swipe, Chromium ignores the next tap. A page without Flow does the same.
+- Remaining: a real touch screen, Safari, Firefox, screen readers, browser zoom at 200%, sleep of the computer and a tab hidden for more than 5 minutes.
+- Next: M8.1. Group completed sessions by local day in a pure function with tests for midnight and daylight saving.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

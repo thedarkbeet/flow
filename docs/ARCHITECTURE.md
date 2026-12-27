@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/music/, lib/workspaces/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/music/, lib/workspaces/, lib/windows/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
@@ -18,6 +18,7 @@ The application uses the root app/ directory, components/ui/, components/workspa
 | lib/audio/            | Sound catalog, audio engine and mixes                     |
 | lib/music/            | Links, what each source can do, radio and file player     |
 | lib/workspaces/       | Workspaces, their settings, names and examples            |
+| lib/windows/          | Open windows, their order and places                      |
 
 Keep server-rendered markup deterministic. Read browser state after hydration, show a neutral loading state and prevent default settings from overwriting stored values before loading finishes. Start with a reducer and narrow subscriptions. Introduce Zustand only when shared consumers justify it. Never rerender the entire scene on each timer tick.
 
@@ -101,6 +102,16 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - A mix is shown as chosen only while it exists and has the same levels as the workspace. A scene that has left the catalog shows the default.
 - The open windows are React state, copied to the workspace when they change and read when a workspace opens or the page loads.
 
+## Windows
+
+- lib/windows/windows.ts holds the open windows from back to front, their places and whether the timer is collapsed. A hidden timer is missing from the list. A place says whether a person chose it or Flow found it.
+- lib/windows/geometry.ts is pure. A place is a distance from the nearest edges. `fit` keeps a window on the screen and off the dock and notices, and `findFree` looks for a place that covers no other window.
+- Usual places stay in the CSS. hooks/use-windows.ts measures them and writes other places directly to the elements, so nothing rerenders during a drag. The place is saved once, when the drag ends.
+- A place that does not fit is corrected on the screen only. The saved one returns when there is room again.
+- The order is z-index. Elements never change their place in the DOM, because that would load a player again. A window with a YouTube or Spotify player is always in front.
+- The `movable` variant in app/globals.css and the media query in components/workspace/workspace.tsx have to name the same size. In smaller layouts the front tool shows alone, and the saved list stays until the person opens or closes something.
+- What a page shows can differ from what the workspace remembers: a phone opens no tools by itself, and a session shows a hidden timer.
+
 ## Backup
 
 - lib/storage/backup.ts writes one JSON file with format version 2: settings, tasks, notes and completed sessions. It is not encrypted. The active session is not included.
@@ -110,7 +121,7 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 
 ## Persistence
 
-lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 6. Version 2 added the scene and the weather, version 3 the sounds, version 4 the chosen task, version 5 workspaces, and version 6 music links with the one that each workspace has chosen. The timer is at version 2, which counts sessions for each workspace. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
+lib/storage/repository.ts keeps one IndexedDB database with the stores settings, timer, completions, tasks and notes. The database is at version 2, which added the last two. Each record holds a schema version and is validated when read. Settings are at version 7. Version 2 added the scene and the weather, version 3 the sounds, version 4 the chosen task, version 5 workspaces, version 6 music links with the one that each workspace has chosen, and version 7 several open windows with their order and places. The timer is at version 2, which counts sessions for each workspace. An intention from an older version becomes a task in In Progress and stays chosen. Older versions are migrated on reading and written back with the next change. The other records are at version 1. An older Flow reports newer settings as unreadable and leaves them alone. lib/storage/flow-store.ts keeps one tab in step with it.
 
 - **Several tabs.** Every change is applied to the saved data inside one transaction, which can cover a timer command, a workspace, a task, a note and settings together, so all tabs can control the timer. BroadcastChannel tells the others to read again.
 - **Storage fails.** The tab continues in memory and warns. Web Locks make sure that only one such tab controls the timer, and the others show it read-only. Try again saves what happened meanwhile. Without Web Locks, for example on plain HTTP, such tabs are independent.
