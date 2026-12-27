@@ -168,6 +168,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
 | Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, T1 to T5, option A of S1 |
+| Moving windows | MW | Proposed, U1 to U7, see [below](#moving-windows) |
 | History list and totals | M8 | Open |
 
 ## Interaction patterns
@@ -380,6 +381,38 @@ The design did not define these points, and they were chosen while building:
 - A menu that opens over the player pauses it.
 - In a short window the Sounds window has no collapse button, and the page buttons take the place of the title.
 - The line about previews is not shown on a phone and in a short window, as in T3 and T4.
+
+### Moving windows
+
+**Proposed, U1 to U7.** Not to be built before the owner approves it. U7 is a working prototype.
+
+**Several windows**
+
+- Every tool of the dock can be open at the same time. This replaces the rule that opening one closes another.
+- A window opens in its usual place. If that is taken, it takes the nearest free one. If nothing is free, it opens over the others, 32 px up and to the left.
+- The active window is in front. A window that lies over another is solid `#0c121f`, because text would show through.
+- Pressing a word in the dock opens its window, brings it to the front if another covers it, or closes it.
+- Windows no longer collapse each other here. In the layouts without moving they still do.
+
+**Moving**
+
+- The title row moves the window. A handle with six dots, taken from D4, shows this. The timer moves too. The dock and notices do not.
+- A window stays 12 px inside the screen and beside the dock. While it moves, its border is lighter and its shadow deeper.
+- A press on the handle opens a menu: four corners, Usual place and All to usual places. This serves everyone who cannot drag. A double-click on the title row is Usual place.
+- With the handle in focus, arrows move by 16 px, with Shift by 64 px, and the new place is read aloud. Escape during a drag puts the window back.
+- Windows cannot be resized and do not snap.
+
+**What stays**
+
+- Places, open windows and their order belong to the workspace and return after a reload. A copy of a workspace takes them over.
+- A place is measured from the nearest edges, so that a window in a corner stays there when the browser changes its size. A place that does not fit is moved for display only.
+
+**Other rules that change**
+
+- A window with a YouTube or Spotify player stays in front of all others, because nothing may cover the player.
+- Focus keeps the timer and the player where they were put, and both can be moved. Exit focus takes the place of the dock instead of the top right, where a window can now stand.
+- Escape closes the window that holds the focus.
+- Moving works from 1024 px wide and 560 px high. Phones, upright tablets and low windows stay as they are.
 
 ## Layouts
 

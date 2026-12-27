@@ -3,13 +3,13 @@
 ## Current status
 
 - Project phase: Development
-- Active milestone: M7 is built and waits for the review of the owner. M0 to M6 are done
-- Next task: apply the review of M7, then M8.1
+- Active milestone: MW, movable windows. M0 to M7 are done
+- Next task: MW.1, the owner reviews U1 to U7. Then MW.2
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces and music
 
 ## Current objective
 
-Get M7 reviewed and merged.
+Get the design of movable windows approved.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 8 holds the proposed movable windows. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -54,8 +54,9 @@ Read this before implementing or changing the design.
 | Music: phone, tablet, short window | R1 to R7 |
 | Choice: place of music | S1, option A chosen |
 | Spotify and the link field | T1 to T5 |
+| Movable windows, proposed: usual and own places, moving, states, Focus, small laptop, prototype | U1 to U7 |
 
-**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). Only the D4 study shows grips for moving windows, because moving is planned for a later release.
+**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). The grips of the D4 study return in U1 to U7, which are proposed.
 
 **Next.** Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
 
@@ -65,7 +66,8 @@ Decided by the owner: studies of notes, workspaces, music and history wait until
 
 ## Next tasks
 
-- [ ] Try Spotify with a signed-in account and music on a real phone.
+- [x] Try Spotify with a signed-in account. The owner did this on 2026-12-26 and it works.
+- [ ] Try music on a real phone.
 - [ ] Before a public release, settle the open risk of the Spotify widget terms, see [Security](SECURITY.md#music-providers).
 - [ ] Check by hand what scripts could not, listed in the log entry of M6.1 to M6.3.
 - [ ] MD.1: the owner has not commented on the [Design brief](DESIGN_BRIEF.md) itself. Later decisions replaced its open questions, so this does not block M3.
@@ -304,6 +306,13 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Checks: lint, typecheck, 287 unit tests and build. Scripts drove the production build through the [music checklist](TESTING.md#music-checklist) and repeated the checks of the timer, scenes, sounds, tasks, notes, storage and workspaces. All passed. Contrast is at least 4.5:1, apart from list rows that were scrolled partly out of sight and could not be measured. A real five minute session with a pause and reloads, and its break, ended within half a second of the deadline.
 - Not tested: Spotify with an account, an ordinary Edge window, a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, Safari and Firefox.
 - Next: apply the review of M7, then M8.1.
+
+### 2026-12-26 · MW.1 · partial, awaiting review
+
+- The owner merged M7, confirmed that Spotify works with an account, and moved movable windows ahead of M8. Several tools may be open at once.
+- Added page Round 8 to the canvas: U1 to U7, with a working prototype in U7. The rules are in [Design](DESIGN.md#moving-windows) as Proposed. No application code changed.
+- Checks: every screen was rendered for overflow. A script drove the prototype in Edge: dragging, the edges and the dock, order, the dock buttons, the menu, the keyboard and Escape.
+- Next: apply the review, then MW.2. Start with the format of open windows in lib/workspaces/workspaces.ts.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
