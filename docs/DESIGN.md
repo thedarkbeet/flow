@@ -168,7 +168,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Dock with seven words | M5 | Approved, J3, J5, option A of K1 |
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
 | Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, T1 to T5, option A of S1 |
-| Moving windows | MW | Proposed, U1 to U7, see [below](#moving-windows) |
+| Moving windows | MW | Approved, U1 to U7, see [below](#moving-windows) |
 | History list and totals | M8 | Open |
 
 ## Interaction patterns
@@ -384,7 +384,7 @@ The design did not define these points, and they were chosen while building:
 
 ### Moving windows
 
-**Proposed, U1 to U7.** Not to be built before the owner approves it. U7 is a working prototype.
+**Approved, U1 to U7.** U7 is a working prototype.
 
 **Several windows**
 

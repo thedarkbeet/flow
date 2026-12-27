@@ -4,12 +4,12 @@
 
 - Project phase: Development
 - Active milestone: MW, movable windows. M0 to M7 are done
-- Next task: MW.1, the owner reviews U1 to U7. Then MW.2
+- Next task: MW.2, start with the format of open windows in lib/workspaces/workspaces.ts
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces and music
 
 ## Current objective
 
-Get the design of movable windows approved.
+Build movable windows, MW.2 to MW.4, on the branch movable-windows.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
@@ -19,7 +19,7 @@ the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 8 holds the proposed movable windows. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 8 holds the approved movable windows. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -54,9 +54,9 @@ Read this before implementing or changing the design.
 | Music: phone, tablet, short window | R1 to R7 |
 | Choice: place of music | S1, option A chosen |
 | Spotify and the link field | T1 to T5 |
-| Movable windows, proposed: usual and own places, moving, states, Focus, small laptop, prototype | U1 to U7 |
+| Movable windows: usual and own places, moving, states, Focus, small laptop, prototype | U1 to U7 |
 
-**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). The grips of the D4 study return in U1 to U7, which are proposed.
+**Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). The grips of the D4 study return in U1 to U7, which are approved.
 
 **Next.** Final scene art replaces the placeholders, see [Scene art](DESIGN.md#scene-art).
 
@@ -307,12 +307,12 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - Not tested: Spotify with an account, an ordinary Edge window, a notification on the screen, computer sleep, a tab hidden for over five minutes, real 200% zoom, screen readers, real phones, Safari and Firefox.
 - Next: apply the review of M7, then M8.1.
 
-### 2026-12-26 · MW.1 · partial, awaiting review
+### 2026-12-26 · MW.1 · done
 
 - The owner merged M7, confirmed that Spotify works with an account, and moved movable windows ahead of M8. Several tools may be open at once.
-- Added page Round 8 to the canvas: U1 to U7, with a working prototype in U7. The rules are in [Design](DESIGN.md#moving-windows) as Proposed. No application code changed.
+- Added page Round 8 to the canvas: U1 to U7, with a working prototype in U7. The rules are in [Design](DESIGN.md#moving-windows). The owner approved all of it. No application code changed.
 - Checks: every screen was rendered for overflow. A script drove the prototype in Edge: dragging, the edges and the dock, order, the dock buttons, the menu, the keyboard and Escape.
-- Next: apply the review, then MW.2. Start with the format of open windows in lib/workspaces/workspaces.ts.
+- Next: MW.2. Start with the format of open windows in lib/workspaces/workspaces.ts.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 

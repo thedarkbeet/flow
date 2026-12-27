@@ -113,7 +113,7 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M7. The owner moved it from the backlog ahead of M8 on 2026-12-26
 
-- [ ] **MW.1** Design moving and several open windows on the canvas. The owner approves the screens and the rules in [Design](DESIGN.md#moving-windows).
+- [x] **MW.1** Design moving and several open windows on the canvas. The owner approves the screens and the rules in [Design](DESIGN.md#moving-windows).
 - [ ] **MW.2** Let several tools stay open. Save the open windows, their order and places for each workspace, with a migration of settings and backups.
 - [ ] **MW.3** Move windows with a pointer, the menu and the keyboard. Keep them on the screen and off the dock at every size.
 - [ ] **MW.4** Keep players in front and adapt Focus. Verify every layout, reload, switching workspaces and old backups.
