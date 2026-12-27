@@ -8,6 +8,7 @@ import type { TimerCommand, TimerState } from "@/lib/timer/timer";
 import type { SettingsPatch } from "@/lib/workspaces/settings";
 import type { WorkspaceSettings } from "@/lib/workspaces/workspaces";
 
+import { EXAMPLE_LINK } from "@/lib/music/music";
 import { DEFAULT_DURATIONS } from "@/lib/timer/durations";
 import { createIdleTimer, remainingMs, transition } from "@/lib/timer/timer";
 import { DEFAULT_SETTINGS, openWorkspace } from "@/lib/workspaces/settings";
@@ -427,7 +428,11 @@ it("settings from the second version keep everything and gain the sounds", async
 
 it("settings from the fifth version keep every workspace and gain music", async () => {
   const { music, workspaces: [home], ...others } = DEFAULT_SETTINGS;
-  const { musicId, ...old } = { ...home!, scene: "evening-lake" };
+  const { musicId, panels, ...rest } = { ...home!, scene: "evening-lake" };
+  const old = {
+    ...rest,
+    panels: { tool: "notes", timerHidden: true, timerCollapsed: false },
+  };
   const fifth = {
     ...others,
     schemaVersion: 5,
@@ -446,16 +451,73 @@ it("settings from the fifth version keep every workspace and gain music", async 
     music,
     workspaceId: "s",
     workspaces: [
-      { ...old, musicId },
       {
-        ...old,
+        ...rest,
         musicId,
+        panels: {
+          ...panels,
+          open: ["notes"],
+        },
+      },
+      {
+        ...rest,
+        musicId,
+        panels: {
+          ...panels,
+          open: ["notes"],
+        },
         id: "s",
         name: "Study",
       },
     ],
   });
   expect(await readRaw("settings")).toEqual(fifth);
+});
+
+it("settings from the sixth version keep music and the open tool", async () => {
+  const music = {
+    volume: 40,
+    links: [
+      { ...EXAMPLE_LINK, id: "a" },
+    ],
+  };
+  const sixth = {
+    ...DEFAULT_SETTINGS,
+    schemaVersion: 6,
+    music,
+    workspaces: [
+      {
+        ...HOME,
+        musicId: "a",
+        panels: { tool: "sounds", timerHidden: false, timerCollapsed: true },
+      },
+    ],
+  };
+  const migrated = {
+    ...DEFAULT_SETTINGS,
+    music,
+    workspaces: [
+      {
+        ...HOME,
+        musicId: "a",
+        panels: {
+          open: ["timer", "sounds"],
+          places: {},
+          timerCollapsed: true,
+        },
+      },
+    ],
+  };
+
+  await tabA.load(nothing, START);
+  await writeRaw("settings", sixth);
+
+  expect((await tabA.load(nothing, START)).settings).toEqual(migrated);
+  expect(await readRaw("settings")).toEqual(sixth);
+
+  await tabA.saveSettings({ notify: true });
+
+  expect(await readRaw("settings")).toEqual({ ...migrated, schemaVersion: SETTINGS_VERSION, notify: true });
 });
 
 it("everything from before workspaces belongs to Home", async () => {

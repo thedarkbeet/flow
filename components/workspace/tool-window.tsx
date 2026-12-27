@@ -2,21 +2,29 @@ import type { ReactNode, Ref } from "react";
 
 import { ChevronDown, ChevronLeft, ChevronUp, X } from "lucide-react";
 
+import type { WindowMove } from "@/hooks/use-windows";
+import type { ToolName } from "@/lib/windows/windows";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { windowSurface } from "./window";
+import { titleRow, windowSurface } from "./window";
+import { WindowHandle } from "./window-handle";
 
 export type ToolWindowState = {
   ref: Ref<HTMLElement>;
   shown: boolean;
   collapsed: boolean;
   titleRef: Ref<HTMLHeadingElement>;
+  move: WindowMove;
+  /** The window is in use, so it comes to the front. */
+  onActivate: () => void;
   onToggleCollapsed: () => void;
   onHide: () => void;
 };
 
 type ToolWindowProps = ToolWindowState & {
+  tool: ToolName;
   title: string;
   /** The name in button labels. The title can change inside a window. */
   name?: string;
@@ -41,6 +49,7 @@ type ToolWindowProps = ToolWindowState & {
 /** A window that opens from the dock: a sheet on a phone, a corner window elsewhere. */
 export function ToolWindow({
   ref,
+  tool,
   title,
   name = title.toLowerCase(),
   shown,
@@ -55,6 +64,8 @@ export function ToolWindow({
   actions,
   footer,
   children,
+  move,
+  onActivate,
   onToggleCollapsed,
   onHide,
 }: ToolWindowProps) {
@@ -62,10 +73,15 @@ export function ToolWindow({
     <section
       ref={ref}
       aria-label={title}
+      // A press on an empty part of the window gives it the focus, which Escape needs.
+      tabIndex={-1}
+      data-window={tool}
       data-shown={shown}
       data-tall={tall}
       data-in-focus={inFocus}
-      className={cn(windowSurface, "tool-window presence flex flex-col data-[shown=false]:translate-y-2", className)}
+      className={cn(windowSurface, "tool-window presence flex flex-col outline-none data-[shown=false]:translate-y-2", className)}
+      onPointerDownCapture={onActivate}
+      onFocusCapture={onActivate}
       // Escape leads back first and closes the window after that.
       onKeyDown={(event) => {
         if (event.key === "Escape" && back && !event.defaultPrevented && !event.nativeEvent.isComposing) {
@@ -74,7 +90,13 @@ export function ToolWindow({
         }
       }}
     >
-      <div className={cn("relative z-10 flex shrink-0 items-center pr-1", header ? "h-14 gap-1 pl-2" : "h-12 data-[back=false]:pl-5 data-[back=true]:pl-1")} data-back={back !== undefined}>
+      <div
+        data-back={back !== undefined}
+        className={cn(titleRow, "relative z-10 flex shrink-0 items-center pr-1", header ? "h-14 gap-1 pl-2" : "h-12 data-[back=false]:pl-5 data-[back=true]:pl-1")}
+        onPointerDown={move.onPointerDown}
+        onDoubleClick={move.onDoubleClick}
+      >
+        <WindowHandle name={name} move={move} />
         {back && (
           <Button variant="ghost" size="icon" aria-label={back.label} onClick={back.onClick}>
             <ChevronLeft aria-hidden="true" />

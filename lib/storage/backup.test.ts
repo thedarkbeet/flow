@@ -201,6 +201,8 @@ it("a backup from before workspaces is restored into Home", async () => {
   ]);
 });
 
+const OLD_PANELS = { tool: null, timerHidden: false, timerCollapsed: false };
+
 it("a backup from before music is restored without links", async () => {
   const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));
   const { settings: { music, workspaces, ...settings }, ...others } = file;
@@ -209,12 +211,53 @@ it("a backup from before music is restored without links", async () => {
     settings: {
       ...settings,
       schemaVersion: 5,
-      workspaces: workspaces.map(({ musicId, ...workspace }: Record<string, unknown>) => workspace),
+      workspaces: workspaces.map(({ musicId, panels, ...workspace }: Record<string, unknown>) => ({ ...workspace, panels: OLD_PANELS })),
     },
   }));
 
   expect(music.links).toEqual([]);
   expect(backup).toEqual(parseBackup(JSON.stringify(file)));
+});
+
+it("a backup from before moving windows is restored with its open tool", async () => {
+  const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));
+  const { settings: { workspaces, ...settings }, ...others } = file;
+  const backup = parseBackup(JSON.stringify({
+    ...others,
+    settings: {
+      ...settings,
+      schemaVersion: 6,
+      workspaces: workspaces.map((workspace: object) => ({
+        ...workspace,
+        panels: { ...OLD_PANELS, tool: "notes" },
+      })),
+    },
+  }));
+
+  expect(backup.settings.workspaces.map(({ panels }) => panels.open)).toEqual(workspaces.map(() => ["timer", "notes"]));
+});
+
+it("keeps the places of windows", async () => {
+  const file = JSON.parse(serializeBackup(await (await openUsed()).collect(START)));
+  const panels = {
+    open: ["notes", "timer"],
+    places: {
+      notes: {
+        x: 12,
+        y: 40,
+        fromRight: true,
+        fromBottom: false,
+        chosen: true,
+      },
+    },
+    timerCollapsed: false,
+  };
+
+  file.settings.workspaces[0].panels = panels;
+
+  const backup = parseBackup(JSON.stringify(file));
+
+  expect(JSON.parse(serializeBackup(backup)).settings.workspaces[0].panels).toEqual(panels);
 });
 
 describe("t09: a file", () => {

@@ -7,7 +7,8 @@ import type { Weather } from "@/lib/scenes/weather";
 import type { Channel, FlowStore } from "@/lib/storage/flow-store";
 import type { Task, TaskCommand } from "@/lib/tasks/tasks";
 import type { Durations } from "@/lib/timer/durations";
-import type { Panels, WorkspaceSettings } from "@/lib/workspaces/workspaces";
+import type { Panels } from "@/lib/windows/windows";
+import type { WorkspaceSettings } from "@/lib/workspaces/workspaces";
 
 import { createId } from "@/lib/id";
 import { chosenTask, taskInTimer, whyKept } from "@/lib/storage/flow-data";
@@ -158,13 +159,16 @@ export function useTimer() {
         ? null
         : openWorkspace(left).name;
     },
-    setPanels: (panels: Partial<Panels>) => change({
-      panels: {
-        // Two changes can come before the next render.
-        ...(findWorkspace(store.getSnapshot().settings, workspace.id) ?? workspace).panels,
-        ...panels,
-      },
-    }),
+    changePanels: (update: (panels: Panels) => Panels) => {
+      // Two changes can come before the next render.
+      const { panels } = findWorkspace(store.getSnapshot().settings, workspace.id) ?? workspace;
+      const next = update(panels);
+
+      // Every press in a window brings it to the front, and most change nothing.
+      if (JSON.stringify(next) !== JSON.stringify(panels)) {
+        void change({ panels: next });
+      }
+    },
     getWorkspaceId: () => store.getSnapshot().settings.workspaceId,
     setIntention: (intention: string) => change({ intention }),
     setNotify: (notify: boolean) => store.changeSettings({ notify }),

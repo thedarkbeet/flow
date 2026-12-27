@@ -83,6 +83,7 @@ export function TasksWindow({ controls, titleRef, ...state }: TasksWindowProps) 
 
   return (
     <ToolWindow
+      tool="tasks"
       title={archiveOpen ? "Archive" : "Tasks"}
       name="tasks"
       className="tasks-window [--tool-width:440px]"

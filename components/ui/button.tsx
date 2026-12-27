@@ -23,6 +23,7 @@ const buttonVariants = cva(
         warning: "h-11 gap-1.75 px-2.5 text-[15px] [&_svg]:size-4",
         quiet: "h-11 px-3 text-[15px]",
         step: "size-11 [&_svg]:size-4.5",
+        handle: "h-11 w-9 text-muted-foreground hover:text-foreground active:text-foreground [&_svg]:size-4.5",
         icon: "size-11 text-muted-foreground hover:text-foreground active:text-foreground [&_svg]:size-4.5",
       },
     },

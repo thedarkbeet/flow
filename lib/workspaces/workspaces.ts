@@ -1,29 +1,20 @@
 import type { Levels } from "@/lib/audio/mix";
 import type { Weather } from "@/lib/scenes/weather";
 import type { Durations } from "@/lib/timer/durations";
+import type { Panels } from "@/lib/windows/windows";
 
 import { DEFAULT_SOUNDS, isLevels } from "@/lib/audio/mix";
 import { DEFAULT_SCENE_ID } from "@/lib/scenes/catalog";
 import { DEFAULT_WEATHER, isWeather } from "@/lib/scenes/weather";
 import { MAX_TITLE_LENGTH } from "@/lib/tasks/tasks";
 import { DEFAULT_DURATIONS, isDuration } from "@/lib/timer/durations";
+import { DEFAULT_PANELS, isPanels } from "@/lib/windows/windows";
 
 import { DEFAULT_WORKSPACE_ID } from "./workspace-id";
 
 export const MAX_WORKSPACE_NAME_LENGTH = 40;
 
 const MAX_SCENE_ID_LENGTH = 64;
-
-const PANEL_TOOLS = ["tasks", "notes", "scene", "sounds"] as const;
-
-/** Tools that a workspace remembers as open. */
-export type PanelTool = typeof PANEL_TOOLS[number];
-
-export type Panels = {
-  tool: PanelTool | null;
-  timerHidden: boolean;
-  timerCollapsed: boolean;
-};
 
 export type WorkspaceSettings = {
   durations: Durations;
@@ -62,7 +53,7 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   levels: DEFAULT_SOUNDS.levels,
   mix: null,
   musicId: null,
-  panels: { tool: null, timerHidden: false, timerCollapsed: false },
+  panels: DEFAULT_PANELS,
 };
 
 export const HOME: Workspace = {
@@ -179,13 +170,6 @@ export function isWorkspace(value: unknown): value is Workspace {
     && (value.mix === null || typeof value.mix === "string")
     && (value.musicId === null || typeof value.musicId === "string")
     && isPanels(value.panels);
-}
-
-function isPanels(value: unknown): value is Panels {
-  return isRecord(value)
-    && (value.tool === null || PANEL_TOOLS.includes(value.tool as PanelTool))
-    && typeof value.timerHidden === "boolean"
-    && typeof value.timerCollapsed === "boolean";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
