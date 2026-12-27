@@ -2,7 +2,7 @@
 
 Source of truth for approved visual decisions, tokens, components and interaction patterns. Requirements and exploration goals live in the [Design brief](DESIGN_BRIEF.md). Delivery order lives in the [Roadmap](ROADMAP.md).
 
-**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Music from round 7 is approved and not built yet. Everything marked Open or Proposed below is not ready for implementation.
+**Current state:** the direction and the window style from round 2 are approved. The remaining timer states, breaks and Zen are approved too. Round 3 completes v0.1 and is approved: tokens, component states, notices, mode changes, phone, tablet and short windows. Scenes and Zen are built in M3. The Sounds window from round 4 is approved and built in M4. Tasks, notes and backup from round 5 are approved and built in M5. Workspaces from round 6 are approved and built in M6. Music from round 7 is approved and built in M7, and movable windows from round 8 in MW. History from round 9 is proposed. Everything marked Open or Proposed below is not ready for implementation.
 
 ## How to use this document
 
@@ -35,7 +35,8 @@ Source of truth for approved visual decisions, tokens, components and interactio
 | 6 | Workspaces | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), L1 to L6, N1 to N9, options A of P1 and P2 | Approved |
 | 7 | Music | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), Q1 to Q4, R1 to R7, option A of S1 | Approved |
 | 7, second pass | Spotify and the link field | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), T1 to T5 | Approved |
-| 8 | Studies for later releases | | Open |
+| 8 | Movable windows | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), U1 to U7 | Approved |
+| 9 | History | [Canvas](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), V1 to V3, W1 to W6 and the choice in X1 | Proposed |
 
 ## Decisions to make
 
@@ -171,7 +172,7 @@ Start from existing shadcn/ui and Base UI primitives. Each component needs defau
 | Workspace switcher and window | M6 | Approved, L1 to L6, N1 to N9, option A of P1 and P2 |
 | Music page of the Sounds window | M7 | Approved, Q1 to Q4, R1 to R7, T1 to T5, option A of S1 |
 | Moving windows | MW | Approved, U1 to U7, see [below](#moving-windows) |
-| History list and totals | M8 | Open |
+| History list and totals | M8 | Proposed, V1 to V3, W1 to W6 and X1, see [below](#history) |
 
 ## Interaction patterns
 
@@ -429,6 +430,44 @@ The design did not define these points, and they were chosen while building:
 - With the focus outside the tools, Escape closes none of them. In Focus it leaves Focus.
 - The menu of the handle can cover a player, which then pauses, as under any other menu.
 - In a read-only tab the timer can be moved, but its place is not saved.
+
+### History
+
+**Proposed, V1 to V3 and W1 to W6.** Awaits the owner's review, do not implement.
+
+**Place, X1**
+
+- Option A, recommended: a button with a clock icon in the title of the timer, before the settings. The dock does not change. It is absent where the settings are absent: in Focus, in a collapsed timer and in a read-only tab.
+- Option B is a word in the dock, which needs a third row on a phone. Option C is a second page of Tasks. Option D is an item in the menu of the workspace name.
+- With option A a hidden timer has to be shown first. On a phone 320 px wide, Not saved in the timer title becomes an icon.
+- The window is 440 px wide and has the usual place of Notes, Scene and Sounds. It moves like any other window. Each workspace remembers whether it is open and where, like the other tools.
+
+**Content**
+
+- One week at a time, for all workspaces together: the dates, the total time and the number of sessions. The arrows go to the nearest week with sessions, and always back to this week.
+- By day lists the days, the latest first. A day opens its sessions, the latest first, each with its task, workspace, time of completion and length. Today is open, and in an earlier week the latest day.
+- By task lists the same week by workspace, and by task inside it, the longest first.
+- Each bar is relative to the longest row of the list. The same time stands beside it in words, so the bar is hidden from screen readers and no separate table is needed.
+- Days without sessions are left out. There are no streaks, goals, averages or comparisons with another week.
+- A session belongs to the day on which it ended, in the time zone of the device.
+
+**Without a name**
+
+| Session of | Shown as |
+| --- | --- |
+| No task | No task |
+| An archived task | Its title, because the task still exists |
+| A deleted task | Deleted task. By task, those of one workspace share a row, Deleted tasks |
+| A deleted workspace | Deleted workspace. By task, all of them share one group at the end |
+
+The time of all of them still counts. Records hold no names, so a name cannot be shown after deletion. Keeping names would change the saved data and keep text that the person chose to delete.
+
+**States**
+
+- Before the first session a sentence replaces the switch and the week. A week without sessions says No sessions yet.
+- While saving does not work, the saved sessions cannot be read. The window says so and offers Try again.
+
+**Open question: the first day of the week.** Recommended: Monday for everyone and no setting. The alternatives are Sunday, or a setting. Following the language of the browser is not recommended, because it often differs from where a person lives.
 
 ## Layouts
 

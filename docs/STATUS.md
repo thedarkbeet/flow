@@ -4,22 +4,22 @@
 
 - Project phase: Development
 - Active milestone: M8, history and pilot. M0 to M7 and MW are done
-- Next task: M8.1, start with a pure function in lib/ that groups completed sessions by local day
+- Next task: the owner reviews the history screens for M8.2, then its interface
 - Implementation status: v0.1 is complete. After it, ambient sounds with saved mixes, a task board, notes, backup, workspaces, music and movable windows
 
 ## Current objective
 
-Show history and totals, M8.1 and M8.2. The history list has no approved design yet, so screens go to the canvas before its interface is built.
+Show history and totals. The totals of M8.1 are done in lib/history/ and are not visible yet. The screens for M8.2 are on the canvas as a proposal, and its interface waits for approval. M8.3 starts only when the owner says so.
 
 The project has been initialized with Next.js, TypeScript,
 Tailwind CSS and shadcn/ui. The workspace is in components/workspace/, scenes in components/scenes/ and lib/scenes/,
-the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/, window places in lib/windows/ and saving in lib/storage/.
+the timer in lib/timer/, sounds in lib/audio/, music in lib/music/, tasks in lib/tasks/, notes in lib/notes/, workspaces in lib/workspaces/, window places in lib/windows/, totals of sessions in lib/history/ and saving in lib/storage/.
 
 ## Design handoff
 
 Read this before implementing or changing the design.
 
-**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 8 holds the approved movable windows. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
+**Canvas.** [Flow: visual directions](https://claude.ai/artifact/UD6a7rbDQkaRBvqtVmcrow), private to the owner. Edit this canvas and do not create another. Page Round 9 holds the proposed history. Page Round 8 holds the approved movable windows. Pages Round 6, Round 5, Round 4, Round 3 and Round 2 hold the approved screens, page Round 7 holds the approved music screens, and page Round 1 is the record. The canvas holds the only durable source of the screens, so read its files before changing them. The owner may have edited or commented on it.
 
 | Screen | File under project/ |
 | --- | --- |
@@ -55,6 +55,9 @@ Read this before implementing or changing the design.
 | Choice: place of music | S1, option A chosen |
 | Spotify and the link field | T1 to T5 |
 | Movable windows: usual and own places, moving, states, Focus, small laptop, prototype | U1 to U7 |
+| History, proposed: by day, by task, other states | V1 to V3 |
+| History, proposed: phone, tablet, small laptop, short window | W1 to W6 |
+| Choice, open: place of history | X1 |
 
 **Style.** These screens are approved: D1 to D5, E1 to E8, F1 to F6, G1 to G10, H1 to H3, I1 to I6, J1 to J6, L1 to L6 and N1 to N9. Decisions and values are in [Design](DESIGN.md). The grips of the D4 study return in U1 to U7, which are approved.
 
@@ -91,6 +94,7 @@ Do not implement entries marked Open or Proposed in Design.
 
 ## Open questions
 
+- History, see [Design](DESIGN.md#history): where it opens (X1) and the first day of the week. Recommended are the button in the timer and Monday.
 - Flow is the working name from package.json. Confirm public branding before publishing.
 - Winter Bus Stop is the default scene. An original 3D render stands in for it, and two free photos stand in for the others. The owner will create the final art.
 - The owner wants layered scenes with switchable details, such as a passing train. The proposed model is in [Design](DESIGN.md#layered-scenes). Review it after v0.1.
@@ -322,6 +326,14 @@ Preflight inspected the manifest, tracked paths, starter page, lint workflow and
 - After a very fast swipe, Chromium ignores the next tap. A page without Flow does the same.
 - Remaining: a real touch screen, Safari, Firefox, screen readers, browser zoom at 200%, sleep of the computer and a tab hidden for more than 5 minutes.
 - Next: M8.1. Group completed sessions by local day in a pure function with tests for midnight and daylight saving.
+
+### 2026-12-27 · M8.1 · done, M8.2 design · partial, awaiting review
+
+- Added lib/history/ with local days, weeks and totals by day, week, task and workspace. Nothing in the application uses it yet, so its behavior did not change. No dependencies were added.
+- Added page Round 9 to the canvas: V1 to V3, W1 to W6 and the choice X1. Approved screens were not changed, and the canvas has no comments. The proposal is in [Design](DESIGN.md#history).
+- Checks: lint, typecheck, 352 unit tests and build. Every new screen was rendered in Edge and inspected for cut text and overlaps. Contrast was not measured, because the screens use approved colors. The screens were not opened in the canvas itself. Browser scripts were not run, because the application did not change.
+- Remaining: approval of the screens, the place of history and the first day of the week.
+- Next: apply the review, then M8.2. Start with reading completed sessions through lib/storage/repository.ts and flow-store.ts.
 
 Append one dated entry per meaningful handoff. Keep the current milestone and next task at the top accurate.
 
