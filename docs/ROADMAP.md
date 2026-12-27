@@ -124,7 +124,7 @@ Design v0.1 completely. Structural studies for later releases wait until v0.1 is
 
 **Requires** M6, M7 optional
 
-- [ ] **M8.1** Aggregate completed focus records by local day, week, task and workspace. Define day attribution by completion time. Exclude breaks, resets and duplicates.
+- [x] **M8.1** Aggregate completed focus records by local day, week, task and workspace. Define day attribution by completion time. Exclude breaks, resets and duplicates.
 - [ ] **M8.2** Add a simple history list and weekly totals with an accessible text view. Verify midnight, timezone and daylight-saving fixtures before adding a heatmap.
 - [ ] **M8.3** Prepare a private pilot build when authorized. Give two friends the same tasks from the product brief. Collect feedback voluntarily and rank defects by impact.
 

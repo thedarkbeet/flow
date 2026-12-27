@@ -2,7 +2,7 @@
 
 ## Baseline and proposed structure
 
-The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/music/, lib/workspaces/, lib/windows/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
+The application uses the root app/ directory, components/ui/, components/workspace/, components/scenes/, hooks/, lib/timer/, lib/scenes/, lib/audio/, lib/tasks/, lib/notes/, lib/music/, lib/workspaces/, lib/windows/, lib/history/ and lib/storage/. Keep those paths. Add features only as their milestones begin.
 
 | Proposed owner        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
@@ -19,6 +19,7 @@ The application uses the root app/ directory, components/ui/, components/workspa
 | lib/music/            | Links, what each source can do, radio and file player     |
 | lib/workspaces/       | Workspaces, their settings, names and examples            |
 | lib/windows/          | Open windows, their order and places                      |
+| lib/history/          | Local days and weeks, totals of completed sessions        |
 
 Keep server-rendered markup deterministic. Read browser state after hydration, show a neutral loading state and prevent default settings from overwriting stored values before loading finishes. Start with a reducer and narrow subscriptions. Introduce Zustand only when shared consumers justify it. Never rerender the entire scene on each timer tick.
 
@@ -111,6 +112,14 @@ The reducer in lib/timer/timer.ts returns the new state and, once per completed 
 - The order is z-index. Elements never change their place in the DOM, because that would load a player again. A window with a YouTube or Spotify player is always in front.
 - The `movable` variant in app/globals.css and the media query in components/workspace/workspace.tsx have to name the same size. In smaller layouts the front tool shows alone, and the saved list stays until the person opens or closes something.
 - What a page shows can differ from what the workspace remembers: a phone opens no tools by itself, and a session shows a hidden timer.
+
+## History
+
+- lib/history/calendar.ts turns an instant into a local day such as 2026-12-27 and finds the first day of its week. Only the first step needs a time zone. Days are then counted without a clock, because a local day can last 23 or 25 hours.
+- The time zone and the first day of the week are arguments. The device supplies the time zone.
+- lib/history/totals.ts adds up records by day, week, task and workspace. Nothing is saved. An interval ID counts once, and the later record wins, because a session can get its task after it ends.
+- Totals never look up a task or a workspace, so sessions of deleted ones stay in them.
+- The interface cannot read completed sessions yet. They stay in storage and in the backup, and are not part of `FlowData`. M8.2 has to add this.
 
 ## Backup
 
